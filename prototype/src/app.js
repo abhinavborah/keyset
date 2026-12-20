@@ -36,7 +36,10 @@ const WORDS = {
   "read opportunities": ["Read sales opportunities (stage, amount, close date)", ""],
   "webhook_endpoints:write": ["Create and change the endpoints that receive payment events", "high risk"],
   "charges:read": ["Read payment charges", "sensitive data"],
-  "customers:read": ["Read customer records", "sensitive data"]
+  "customers:read": ["Read customer records", "sensitive data"],
+  "schedules:read": ["Read on-call schedules", ""],
+  "metrics_write": ["Send metrics", ""],
+  "traces_write": ["Send traces", ""]
 };
 const tokens = s => String(s).replace(/\(.*?\)/g, "").split(";").map(t => t.trim()).filter(Boolean);
 const plainScopes = scopes => tokens(scopes).map(t => (WORDS[t] ? WORDS[t][0] : t)).join("; ");
@@ -147,7 +150,7 @@ function preview(r, newKeyPath) {
 const keyLine = (id, extra = "") => {
   const k = key(id);
   return `<div class="box" data-key="${esc(id)}"><b>${K(id)} ${esc(k.key_name)}</b> <span class="chip">${esc(k.tool)}</span>
-    <div class="row"><div class="k">Owner</div><div>${k.owner ? N(k.owner) : "<span class='flag'>no owner</span>"}</div></div>
+    <div class="row"><div class="k">Owner</div><div>${S.local.owner || k.owner ? N(S.local.owner || k.owner) : "<span class='flag'>no owner</span>"}</div></div>
     <div class="row"><div class="k">Created by</div><div>${N(k.created_by)} (${esc(k.creator_status)})</div></div>
     <div class="row"><div class="k">Last used</div><div>${esc(k.last_used_at)} (${ago(k.last_used_at)})</div></div>${extra}</div>`;
 };
@@ -180,7 +183,7 @@ const R = {
     }
     if (st.check === "duplicate") {
       check = `<div class="box"><h4>A key already does this</h4><div>${matches.length} existing keys post to ${esc(r.target)} with the same scopes.</div>${matches.map(m => keyLine(m)).join("")}
-        <div class="actions">${primary("Ask the owner to add your service to the existing bot")}${btn("I need a new key", "toggle_new")}</div>
+        <div class="actions">${S.local.sentnew ? "" : primary("Ask the owner to add your service to the existing bot")}${btn("I need a new key", "toggle_new", S.local.sentnew ? "disabled" : "")}</div>
         <div class="hint">No secret is shared. Reuse is the default.</div>
         ${S.local.newkey ? `<div class="field"><label>Why do you need a new key? (required)</label><textarea id="newreason" rows="2" placeholder="Required"${S.local.sentnew ? " readonly" : ""}></textarea></div>${preview(r, true)}${S.local.sentnew ? "" : `<div class="actions"><button type="button" id="sendnew" disabled data-act="send_new">Send to tool admin</button></div>`}${marked("sentnew", "Sent to the tool admin (mock).")}` : ""}</div>`;
     }
@@ -278,8 +281,9 @@ const R = {
     const g = narrow(r);
     const ta = S.dec.ta || "narrower";
     const toolDecision = sec ? `<div class="box"><h4>Tool admin decision</h4>${N(r.decider)} ${ta === "asked" ? "approved the request as asked." : "approved a narrower grant."} Reason: ${esc(g ? (ta === "asked" ? `The move needs admin rights. ${g.n === "the" ? "" : `Only ${g.n} repos are involved.`}` : g.reason) : r.purpose)}</div>` : "";
-    const askedBox = `<div class="box"><h4>${sec ? "Asked for (context)" : "Asked for"}: this key could</h4>${couldList(r.scopes_requested)}<div class="hint">${esc(r.target)}. ${esc(r.duration)}.</div></div>`;
-    const narrowBox = g ? `<div class="box sug"><h4>${sec ? "You approve this narrower grant" : "Suggested narrower grant"}: this key could</h4>${narrowList(g)}
+    const asked = sec && ta === "asked";
+    const askedBox = `<div class="box"><h4>${asked ? "You approve this, as the tool admin did" : sec ? "Asked for (context)" : "Asked for"}: this key could</h4>${couldList(r.scopes_requested)}<div class="hint">${esc(r.target)}. ${esc(r.duration)}.</div></div>`;
+    const narrowBox = g ? `<div class="box sug"><h4>${asked ? "Narrower option (you can apply it instead)" : sec ? "You approve this narrower grant" : "Suggested narrower grant"}: this key could</h4>${narrowList(g)}
         <div class="row"><div class="k">Cannot</div><div>${esc(g.cannot)}</div></div>
         <div class="row"><div class="k">Lasts</div><div>${esc(g.days)}</div></div>
         <div class="warnbox">Repo admin can still delete those ${esc(g.n)} repos. Check that the requester should be able to.</div></div>` : "";
@@ -289,7 +293,7 @@ const R = {
       <div class="row"><div class="k">Decider</div><div>You decide (backup at target time: ${backup})</div></div>
       <div class="row"><div class="k">Waiting</div><div>${sec ? `With you since the tool admin approved. Target: ${esc(TARGETS["3"])}` : `Just submitted. Target: ${esc(TARGETS[r.tier])}`}</div></div>
       <div class="row"><div class="k">Wants</div><div>${N(r.requester)} (${esc(r.team)}): ${esc(r.purpose)}. Duration: ${esc(r.duration)}.</div></div></div>`)}
-      ${toolDecision}${sec ? narrowBox + askedBox : askedBox + narrowBox}
+      ${toolDecision}${sec && !asked ? narrowBox + askedBox : askedBox + narrowBox}
       <div class="box"><h4>Context</h4>
         <div class="row"><div class="k">Duplicates</div><div>${r.matched_existing_key ? esc(r.matched_existing_key) : "None found"}</div></div>
         <div class="row"><div class="k">Their existing keys</div><div>${mine.length ? mine.map(k => `${K(k.key_id)} ${esc(k.key_name)}, last used ${ago(k.last_used_at)}`).join("<br>") : "None"}</div></div>
@@ -338,7 +342,7 @@ function afterReview(r) {
     <div class="row"><div class="k">Reviewer</div><div>${N(r.second_decider)} (security)</div></div>
     <div class="row"><div class="k">Requester</div><div>${N(r.requester)} (${esc(r.team)})</div></div>
     <div class="row"><div class="k">This key could</div><div>${couldList(r.scopes_requested)}</div></div>
-    <div class="row"><div class="k">Expired at</div><div>${expiryAt(r)} yesterday, ${esc(r.duration)} after the grant (mock clock). It cannot be renewed.</div></div>
+    <div class="row"><div class="k">Expired at</div><div>${expiryAt(r)} on the incident day, ${esc(r.duration)} after the grant (mock clock). It cannot be renewed.</div></div>
     <div class="row"><div class="k">Incident</div><div>${esc(r.incident_link)}</div></div>
     <div class="actions">${btn("Raise with requester", "mark", `data-group="raise" data-val="1"`)}</div>${marked("raise", `Message sent to ${r.requester} (mock).`)}</div>`)}
     <div class="warnbox"><b>Related key with no owner</b>${keyLine(k.key_id, `<div class="row"><div class="k">Depends on</div><div>${esc(k.depends_on)}</div></div>`)}
@@ -378,6 +382,7 @@ function claimDM(who, admin) {
       ${admin ? `<div class="row"><div class="k">Created by</div><div>${N(k.created_by)} (left Kestrel)</div></div>${k.depends_on ? `<div class="row"><div class="k">Depends on</div><div>${esc(k.depends_on)}</div></div>` : ""}` : ""}
       ${dup ? `<div class="row"><div class="k">Duplicate of</div><div>${K(dup)}, still in use, owned by ${N(key(dup).owner)}</div></div>` : ""}
       ${over ? `<div class="warnbox"><span class="flag">Over-privileged:</span> admin on the whole org. The purpose needs ${esc(k.flag.split("the purpose needs ").pop())}.</div>` : ""}
+      <div class="hint" data-pause>${daysAgo(k.last_used_at) <= 7 ? "No answer in 30 days: this goes to the tool admin and security. It is not paused while in use." : "No answer in 30 days: this key is paused (can be turned back on)."}</div>
       <div class="actions">${acts}</div>
       ${marked("c" + id, "Recorded (mock).")}</div>`;
   }).join("");
@@ -385,7 +390,6 @@ function claimDM(who, admin) {
     ? `Hi ${N(who)}, the creator of ${plural(ids.length, "key")} on your tool left Kestrel and nobody owns ${ids.length === 1 ? "it" : "them"}. Choose what happens to each one.`
     : `Hi ${N(who)}, you created ${plural(ids.length, "key")} that nobody owns. Choose what happens to each one.`;
   return msg("Keybot", "bot", `<div>${hello}</div>${rows}
-    <div class="hint">Keys with no answer in 30 days are paused (can be turned back on).</div>
     <div class="actions">${primary("Send answers")}</div>`);
 }
 
@@ -398,9 +402,10 @@ function render() {
   $("#role").innerHTML = "Viewing as: " + esc(mid) + (who && !S.local.sent ? ` (${N(who)})` : "");
   $("#count").textContent = `${S.i + 1} of ${scen().steps.length}`;
   $("#back").disabled = S.i === 0;
-  $("#next").disabled = S.i === scen().steps.length - 1 || !!S.local.sent;
+  const ended = !!(S.local.sent || S.local.sentnew);
+  $("#next").disabled = S.i === scen().steps.length - 1 || ended;
   const last = S.i === scen().steps.length - 1;
-  $("#stage").innerHTML = `<div class="why"><b>Why this screen:</b> ${esc(st.note)}</div>${R[st.t](st)}${S.local.sent ? `<div class="endnote">This request ends here. Pick another scenario in the top bar.</div>` : ""}${last && S.local.end ? `<div class="endnote">End of this scenario. Pick another scenario in the top bar.</div>` : ""}`;
+  $("#stage").innerHTML = `<div class="why"><b>Why this screen:</b> ${esc(S.local.sent ? `A decline names the reason and the next step${S.local.sent === "over" ? ", here a one-click narrower grant" : ""}.` : st.note)}</div>${R[st.t](st)}${ended ? `<div class="endnote">This request ends here. Pick another scenario in the top bar.</div>` : ""}${last && S.local.end ? `<div class="endnote">End of this scenario. Pick another scenario in the top bar.</div>` : ""}`;
 }
 function go(i) { S.i = Math.max(0, Math.min(scen().steps.length - 1, i)); S.local = {}; render(); }
 function pickScenario(i) { S.s = i; S.dec = {}; $("#scn").value = String(i); go(0); }
@@ -496,6 +501,7 @@ if (/[?&]selftest=1/.test(location.search)) {
             check($$(".declinedm .k").some(n => n.textContent === "Suggested") === (x.k === "over"), `${where}: Suggested row wrong for ${x.k}`);
             check($("#next").disabled, `${where}: Next stays on after a decline`);
             check(!$("[data-primary]"), `${where}: primary action after a decline`);
+            check(!/One request per card/.test($(".why").textContent), `${where}: decline DM keeps the card margin note`);
             validate(where + " decline " + x.k);
             $('[data-act="decline_cancel"]').click();
           });
@@ -509,7 +515,8 @@ if (/[?&]selftest=1/.test(location.search)) {
           validate(where + " new key path");
           $("#sendnew").click();
           check(!$("#sendnew") && $("#newreason").value === "x", `${where}: new key send state lost`);
-          $('[data-act="toggle_new"]').click();
+          check($("#next").disabled && !$("[data-primary]") && !!$(".endnote"), `${where}: Next or primary still on after sending a new key request`);
+          S.local = {}; render();
         }
         if (st.kind === "after_review" || st.t === "web_record") {
           if (st.t === "web_record") $('[data-act="pick_owner"]').click();
@@ -520,6 +527,7 @@ if (/[?&]selftest=1/.test(location.search)) {
           check(opts.length === want.length && want.every(w => opts.includes(w)), `${where}: owner list is not the active team people`);
           $("#newowner").selectedIndex = 1; $('[data-act="assign_owner"]').click();
           check($(".ok") && $(".ok").textContent.includes(want[0]) && $("#newowner").value === want[0], `${where}: owner set note does not name the person`);
+          if (st.kind === "after_review") check($$('[data-key] .row').some(rw => rw.firstElementChild.textContent === "Owner" && rw.lastElementChild.textContent.includes(want[0])), `${where}: key Owner row not updated after Set owner`);
         }
         const pb = $("[data-primary]");
         check(!!pb, `${where}: no primary button on screen`);
@@ -530,10 +538,18 @@ if (/[?&]selftest=1/.test(location.search)) {
     // Request 2: the clicked tool admin choice carries to the security card.
     pickScenario(1); go(3); $('[data-act="ta_asked"]').click();
     check(S.i === 4 && /approved the request as asked/.test($("#stage").textContent), "R2: tool admin choice did not carry forward");
+    check(/Narrower option \(you can apply it instead\)/.test($("#stage").textContent) && !/You approve this narrower grant/.test($("#stage").textContent), "R2: asked branch still tells security it approves the narrower grant");
+    check($$("#stage h4").findIndex(h => /You approve this, as the tool admin did/.test(h.textContent)) >= 0 && $$("#stage h4").findIndex(h => /You approve this, as the tool admin did/.test(h.textContent)) < $$("#stage h4").findIndex(h => /Narrower option/.test(h.textContent)), "R2: asked scope box is not first on the asked branch");
+    pickScenario(1); go(3); $('[data-act="ta_narrow"]').click();
+    check(/You approve this narrower grant/.test($("#stage").textContent) && !/Narrower option \(you can apply/.test($("#stage").textContent), "R2: narrower branch heading wrong");
     // Legacy claim.
     pickScenario(4);
     check(/K-004/.test($("#stage").textContent) && /K-010/.test($("#stage").textContent), "legacy: first claim misses K-004 or K-010");
-    check(/30 days are paused/.test($("#stage").textContent), "legacy: no 30 day line");
+    $$("#stage [data-key]").forEach(b => {
+      const used = daysAgo(key(b.dataset.key).last_used_at) <= 7, line = b.querySelector("[data-pause]").textContent;
+      check(used ? /goes to the tool admin and security/.test(line) && !/paused/.test(line.replace("It is not paused", "")) : /is paused/.test(line), `legacy: pause line wrong for ${b.dataset.key}`);
+    });
+    check(!/Keys with no answer in 30 days/.test($("#stage").textContent), "legacy: fixed 30 day line is back");
     go(1);
     check(/K-023/.test($("#stage").textContent) && /Turn off \(suggested\)/.test($("#stage").textContent), "legacy: second claim misses K-023 turn off");
     go(2);
