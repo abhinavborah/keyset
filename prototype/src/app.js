@@ -147,12 +147,12 @@ function preview(r, newKeyPath) {
   if (target) lines.push(["Target time", esc(target)]);
   return `<div class="box"><h4>Live preview</h4>${lines.map(([k, v]) => `<div class="row"><div class="k">${k}</div><div>${v}</div></div>`).join("")}</div>`;
 }
-const keyLine = (id, extra = "") => {
+const keyLine = (id, extra = "", dateOnly = false) => {
   const k = key(id);
   return `<div class="box" data-key="${esc(id)}"><b>${K(id)} ${esc(k.key_name)}</b> <span class="chip">${esc(k.tool)}</span>
     <div class="row"><div class="k">Owner</div><div>${S.local.owner || k.owner ? N(S.local.owner || k.owner) : "<span class='flag'>no owner</span>"}</div></div>
     <div class="row"><div class="k">Created by</div><div>${N(k.created_by)} (${esc(k.creator_status)})</div></div>
-    <div class="row"><div class="k">Last used</div><div>${esc(k.last_used_at)} (${ago(k.last_used_at)})</div></div>${extra}</div>`;
+    <div class="row"><div class="k">Last used</div><div>${esc(k.last_used_at)}${dateOnly ? "" : ` (${ago(k.last_used_at)})`}</div></div>${extra}</div>`;
 };
 const msg = (name, role, inner) => `<div class="msg"><div class="av">${esc(role)}</div><div class="body"><div class="who">${name}</div>${inner}</div></div>`;
 const slack = (chan, inner) => `<div class="slack"><aside class="side"><div class="on">${esc(chan)}</div><div>Channels</div><div>Direct messages</div>${["Keybot"].filter(x => x !== chan).map(x => `<div>${x}</div>`).join("")}</aside><div class="pane">${inner}</div></div>`;
@@ -265,7 +265,7 @@ const R = {
       inner = msg("Keybot", "bot", `<div>Hi ${N(own.owner)}, ${N(r.requester)} (${esc(r.team)}) asks to add a service to ${K(own.key_id)} ${esc(own.key_name)}.</div>
         <div class="box"><div class="row"><div class="k">Service</div><div>${esc(svc)}</div></div><div class="row"><div class="k">Change</div><div>Post to ${esc(r.target)} through this bot</div></div></div>
         ${keyLine(m[1], "<div class='row'><div class='k'>Note</div><div>This duplicate also posts to the same channel. It can be turned off after its creator claims it.</div></div>")}
-        <div class="actions">${primary("Add the service")}${mark("own", "no", "Not now")}</div>${marked("own", "Recorded (mock).")}`);
+        <div class="actions">${S.local.refused ? "" : primary("Add the service")}${btn("Not now", "mark", `data-group="refused" data-val="1"${S.local.refused ? " disabled" : ""}`)}</div>${marked("refused", `Recorded. ${r.requester}'s request goes to ${admins(r.tool)[0]} (tool admin) as a new-key request with the duplicate flag (mock).`)}`);
     } else if (st.kind === "claim") {
       inner = claimDM(st.who(), st.admin);
     }
@@ -300,8 +300,8 @@ const R = {
         <div class="row"><div class="k">Owner, fallback</div><div>${N(r.requester)}, ${N(r.manager)}</div></div></div>
       ${S.local.decline ? `<div class="box"><h4>Why decline?</h4><select id="reason">${reasons.map(x => `<option value="${x.k}">${esc(x.label)}</option>`).join("")}</select>
         <div class="actions">${btn("Send decline", "decline_send")}${btn("Cancel", "decline_cancel")}</div></div>` : ""}
-      <div class="actions">${sec ? primary(g ? "Approve narrower grant" : "Approve") : `<button type="button" class="primary" data-primary data-act="ta_narrow">${g ? "Approve narrower" : "Approve"}</button>`}${sec ? btn("Approve as asked", "mark", `data-group="asked" data-val="1"`) : btn("Approve as asked", "ta_asked")}${btn("Decline", "decline_open")}</div>
-      ${marked("asked", `Recorded. ${esc(r.requester)} would get the asked scope and ${esc(r.decider)} is told (mock). This prototype shows the narrower outcome next.`)}`;
+      <div class="actions">${sec ? (S.local.asked ? "" : primary(g ? "Approve narrower grant" : "Approve")) : `<button type="button" class="primary" data-primary data-act="ta_narrow">${g ? "Approve narrower" : "Approve"}</button>`}${sec ? btn("Approve as asked", "mark", `data-group="asked" data-val="1"`) : btn("Approve as asked", "ta_asked")}${btn("Decline", "decline_open")}</div>
+      ${marked("asked", `Recorded. ${esc(r.requester)} would get the asked scope and ${esc(r.decider)} is told (mock).`)}`;
     return slack(sec ? "#security-review" : "Keybot", inner);
   },
   web_record(st) {
@@ -333,7 +333,7 @@ const R = {
 };
 
 const ownerPick = (cands, label) => `<div class="field"><label>Assign an owner (${esc(label)})</label><select id="newowner"><option value="">Choose a person</option>${cands.map(p => `<option${S.local.owner === p.name ? " selected" : ""}>${esc(p.name)}</option>`).join("")}</select></div>
-  <div class="actions">${btn("Set owner", "assign_owner")}</div>${S.local.owner ? `<div class="ok">Owner set: ${N(S.local.owner)} (mock)</div>` : ""}`;
+  <div class="actions">${btn("Set owner", "assign_owner", S.local.owner ? "" : "disabled")}</div>${S.local.owner ? `<div class="ok">Owner set: ${N(S.local.owner)} (mock)</div>` : ""}`;
 
 function afterReview(r) {
   const k = key(r.related_key);
@@ -345,7 +345,7 @@ function afterReview(r) {
     <div class="row"><div class="k">Expired at</div><div>${expiryAt(r)} on the incident day, ${esc(r.duration)} after the grant (mock clock). It cannot be renewed.</div></div>
     <div class="row"><div class="k">Incident</div><div>${esc(r.incident_link)}</div></div>
     <div class="actions">${btn("Raise with requester", "mark", `data-group="raise" data-val="1"`)}</div>${marked("raise", `Message sent to ${r.requester} (mock).`)}</div>`)}
-    <div class="warnbox"><b>Related key with no owner</b>${keyLine(k.key_id, `<div class="row"><div class="k">Depends on</div><div>${esc(k.depends_on)}</div></div>`)}
+    <div class="warnbox"><b>Related key with no owner</b>${keyLine(k.key_id, `<div class="row"><div class="k">Depends on</div><div>${esc(k.depends_on)}</div></div>`, true)}
     ${ownerPick(cands, `${r.team} team`)}</div>
     <div class="actions"><button type="button" class="primary" data-primary data-act="primary">Mark reviewed</button></div>`;
 }
@@ -382,7 +382,7 @@ function claimDM(who, admin) {
       ${admin ? `<div class="row"><div class="k">Created by</div><div>${N(k.created_by)} (left Kestrel)</div></div>${k.depends_on ? `<div class="row"><div class="k">Depends on</div><div>${esc(k.depends_on)}</div></div>` : ""}` : ""}
       ${dup ? `<div class="row"><div class="k">Duplicate of</div><div>${K(dup)}, still in use, owned by ${N(key(dup).owner)}</div></div>` : ""}
       ${over ? `<div class="warnbox"><span class="flag">Over-privileged:</span> admin on the whole org. The purpose needs ${esc(k.flag.split("the purpose needs ").pop())}.</div>` : ""}
-      <div class="hint" data-pause>${daysAgo(k.last_used_at) <= 7 ? "No answer in 30 days: this goes to the tool admin and security. It is not paused while in use." : "No answer in 30 days: this key is paused (can be turned back on)."}</div>
+      <div class="hint" data-pause>${daysAgo(k.last_used_at) <= 7 ? `No answer in 30 days: this goes to ${admin ? "security" : "the tool admin and security"}. It is not paused while in use.` : "No answer in 30 days: this key is paused (can be turned back on)."}</div>
       <div class="actions">${acts}</div>
       ${marked("c" + id, "Recorded (mock).")}</div>`;
   }).join("");
@@ -402,7 +402,7 @@ function render() {
   $("#role").innerHTML = "Viewing as: " + esc(mid) + (who && !S.local.sent ? ` (${N(who)})` : "");
   $("#count").textContent = `${S.i + 1} of ${scen().steps.length}`;
   $("#back").disabled = S.i === 0;
-  const ended = !!(S.local.sent || S.local.sentnew);
+  const ended = !!(S.local.sent || S.local.sentnew || S.local.refused || S.local.asked);
   $("#next").disabled = S.i === scen().steps.length - 1 || ended;
   const last = S.i === scen().steps.length - 1;
   $("#stage").innerHTML = `<div class="why"><b>Why this screen:</b> ${esc(S.local.sent ? `A decline names the reason and the next step${S.local.sent === "over" ? ", here a one-click narrower grant" : ""}.` : st.note)}</div>${R[st.t](st)}${ended ? `<div class="endnote">This request ends here. Pick another scenario in the top bar.</div>` : ""}${last && S.local.end ? `<div class="endnote">End of this scenario. Pick another scenario in the top bar.</div>` : ""}`;
@@ -428,6 +428,9 @@ document.addEventListener("click", e => {
   else if (a === "decline_send") { S.local.sent = $("#reason").value; render(); }
   else if (a === "pick_owner") { S.local.pick = true; render(); }
   else if (a === "assign_owner") { if ($("#newowner").value) { S.local.owner = $("#newowner").value; render(); } }
+});
+document.addEventListener("change", e => {
+  if (e.target.id === "newowner") $('[data-act="assign_owner"]').disabled = !e.target.value;
 });
 document.addEventListener("input", e => {
   if (e.target.id === "newreason") $("#sendnew").disabled = !e.target.value.trim();
@@ -525,7 +528,11 @@ if (/[?&]selftest=1/.test(location.search)) {
           const opts = [...$("#newowner").options].slice(1).map(o => o.textContent);
           const want = D.people.filter(p => p.status === "active" && p.team === team).map(p => p.name);
           check(opts.length === want.length && want.every(w => opts.includes(w)), `${where}: owner list is not the active team people`);
-          $("#newowner").selectedIndex = 1; $('[data-act="assign_owner"]').click();
+          check($('[data-act="assign_owner"]').disabled, `${where}: Set owner enabled with no person picked`);
+          $('[data-act="assign_owner"]').click(); check(!$(".ok"), `${where}: Set owner worked with no person`);
+          $("#newowner").selectedIndex = 1; $("#newowner").dispatchEvent(new Event("change", { bubbles: true }));
+          check(!$('[data-act="assign_owner"]').disabled, `${where}: Set owner stays disabled after a pick`);
+          $('[data-act="assign_owner"]').click();
           check($(".ok") && $(".ok").textContent.includes(want[0]) && $("#newowner").value === want[0], `${where}: owner set note does not name the person`);
           if (st.kind === "after_review") check($$('[data-key] .row').some(rw => rw.firstElementChild.textContent === "Owner" && rw.lastElementChild.textContent.includes(want[0])), `${where}: key Owner row not updated after Set owner`);
         }
@@ -542,6 +549,17 @@ if (/[?&]selftest=1/.test(location.search)) {
     check($$("#stage h4").findIndex(h => /You approve this, as the tool admin did/.test(h.textContent)) >= 0 && $$("#stage h4").findIndex(h => /You approve this, as the tool admin did/.test(h.textContent)) < $$("#stage h4").findIndex(h => /Narrower option/.test(h.textContent)), "R2: asked scope box is not first on the asked branch");
     pickScenario(1); go(3); $('[data-act="ta_narrow"]').click();
     check(/You approve this narrower grant/.test($("#stage").textContent) && !/Narrower option \(you can apply/.test($("#stage").textContent), "R2: narrower branch heading wrong");
+    // R2 security "Approve as asked" ends the request (N12).
+    pickScenario(1); go(4); $('[data-act="mark"][data-group="asked"]').click();
+    check($("#next").disabled && !$("[data-primary]") && !!$(".endnote") && !/shows the narrower outcome/.test($("#stage").textContent), "R2: security Approve as asked does not end the request (N12)");
+    // R3 owner says "Not now" (N11).
+    pickScenario(2); go(2); $('[data-act="mark"][data-group="refused"]').click();
+    check($("#next").disabled && !$("[data-primary]") && !!$(".endnote") && $('[data-group="refused"]').disabled, "R3: Not now does not end the request (N11)");
+    check(/new-key request with the duplicate flag/.test($("#stage").textContent) && admins(req(RID[2]).tool).some(a => $("#stage").textContent.includes(a + " (tool admin)")), "R3: Not now does not say it goes to the tool admin as a new-key request (N11)");
+    validate("R3 Not now", null);
+    // R4 review step shows the date only (N14).
+    pickScenario(3); go(4);
+    check(!/\(today\)/.test($("#stage").textContent), "R4 review: K-027 still shows (today) (N14)");
     // Legacy claim.
     pickScenario(4);
     check(/K-004/.test($("#stage").textContent) && /K-010/.test($("#stage").textContent), "legacy: first claim misses K-004 or K-010");
@@ -553,6 +571,7 @@ if (/[?&]selftest=1/.test(location.search)) {
     go(1);
     check(/K-023/.test($("#stage").textContent) && /Turn off \(suggested\)/.test($("#stage").textContent), "legacy: second claim misses K-023 turn off");
     go(2);
+    check(/No answer in 30 days: this goes to security\. It is not paused/.test($("#stage").textContent) && !/goes to the tool admin and security/.test($("#stage").textContent), "legacy: tool admin claim still says the tool admin escalates to itself (N13)");
     check(/K-020/.test($("#stage").textContent) && /Take ownership/.test($("#stage").textContent), "legacy: tool admin claim misses K-020");
     validate("legacy admin claim", null);
     // Deep link clamp.
