@@ -39,5 +39,12 @@ Columns: request_id, requester, team, manager, tool, scopes_requested, target, a
 - tier_fn caps emergency: an emergency request with admin scope is "Emergency plus admin approval", per emergency_path.md.
 - Request 3: duration 90 days (Tier 2 default); matches both deploy-alerts keys by the subset rule; outcome is that the owner adds the requester's service to the existing bot.
 
+## Revision 3 2026-12-21 after the wave 4 review
+- data_sensitivity values: public, internal, customer, payment, employee, source_code.
+- Tier 3 is narrowed in decision_roles.md: admin or key-creating, org-wide, or write to sensitive data. Environment no longer sets the tier.
+- A per-target environment override (the catalog marks sandbox or test-mode targets non-production), used for the Stripe test-mode key.
+- org_wide is asserted yes when any org-wide scope is present (a named set in build_data.py).
+- stats add tier 1, 2 and 3 counts and the monthly load counts (auto, tool admin, security) for the brief to quote as counts.
+
 ## Derived numbers the brief quotes (computed by script, never typed by hand)
 Share of keys with no known purpose; share with no owner; share created by people who left; share unused over 90 days and over 180 days; count of duplicate pairs; count of admin keys where the purpose needs less; count of keys something depends on that have no owner. Scale only shares based on 5 or more keys to 600, marked as an estimate. Quote small counts as sample counts (for example 1 of 32). Also compute the tier mix and the monthly load at 40 requests: auto, tool admin decisions, security reviews.
