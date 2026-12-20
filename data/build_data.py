@@ -17,17 +17,21 @@ SCALE_TO = 600
 MIN_SCALE_COUNT = 5  # scale a share to 600 only when it rests on at least this many keys
 REQUESTS_PER_MONTH = 40
 
-A_COLS = ["key_id", "tool", "key_name", "scopes", "target", "access_level", "data_sensitivity",
-          "environment", "purpose", "created_by", "creator_status", "owner", "created_at",
+A_COLS = ["key_id", "tool", "key_name", "scopes", "target", "org_wide", "access_level",
+          "data_sensitivity", "environment", "purpose", "created_by", "creator_status", "owner", "created_at",
           "last_used_at", "depends_on", "duplicate_of", "tier", "flag"]
 B_COLS = ["request_id", "requester", "team", "manager", "tool", "scopes_requested", "target",
-          "access_level", "data_sensitivity", "environment", "purpose", "duration", "urgency",
+          "org_wide", "access_level", "data_sensitivity", "environment", "purpose", "duration", "urgency",
           "incident_link", "matched_existing_key", "related_key", "tier", "path", "decider",
           "second_decider", "outcome", "suggested_narrower_scope"]
 P_COLS = ["name", "team", "role", "manager", "status", "tools_admin"]
 TOOLS = ["Slack", "Salesforce", "GitHub", "Jira", "Zendesk", "Datadog", "PagerDuty",
          "Snowflake", "Stripe", "Google Workspace"]
 SPECIAL_DECIDERS = {"Auto-approve", "Self-serve", ""}  # "" = reuse path, the key owner acts
+# production = serves customers or moves money; set per tool (decision_roles.md), asserted per row
+PROD_TOOLS = {"GitHub", "Salesforce", "Zendesk", "Datadog", "PagerDuty", "Snowflake", "Stripe"}
+SENSITIVE = {"customer", "payment", "employee", "source_code"}
+SENS_VALUES = {"public", "internal"} | SENSITIVE
 # scopes that create keys or span the whole org: always Tier 3
 BROAD_SCOPES = {"admin:org", "admin.directory.user", "admin.directory.group", "api_keys:write"}
 
@@ -53,20 +57,33 @@ def days_ago(s):
 def tier_fn(row):
     """The one tier rule, from decision_roles.md (highest factor wins). Works on a row of either table.
 
-    Production = serves customers or moves money; the environment column carries that label
-    (Slack, Jira and Google Workspace are never prod).
-    Sensitive = customer or payment data.
+    Production comes from the per-tool map (the environment column is asserted against it).
+    Sensitive = customer, payment, employee personal data or private source code.
+    Org-wide = reaches every user, file, repo or record in the tool (the org_wide column).
     """
-    if row.get("urgency") == "emergency":
-        return "Emergency"
     scopes = {s.strip() for s in (row.get("scopes") or row["scopes_requested"]).split(";")}
     acc, sens, env = row["access_level"], row["data_sensitivity"], row["environment"]
-    sensitive = sens in ("customer", "payment")
-    if acc == "admin" or scopes & BROAD_SCOPES:
+    needs_admin = acc == "admin" or bool(scopes & BROAD_SCOPES)
+    if row.get("urgency") == "emergency":
+        return "Emergency plus admin approval" if needs_admin else "Emergency"
+    if needs_admin or row["org_wide"] == "yes":
         return "3"
+    sensitive = sens in SENSITIVE
     if acc == "write":
         return "3" if env == "prod" or sensitive else "2"
-    return "2" if sensitive else "1"  # read-only, one tool
+    return "2" if sensitive else "1"
+
+
+_e = {"urgency": "emergency", "scopes": "x", "access_level": "write", "data_sensitivity": "payment", "environment": "prod", "org_wide": "no"}
+assert tier_fn(_e) == "Emergency" and tier_fn({**_e, "access_level": "admin"}) == "Emergency plus admin approval"
+
+
+def dup_matches(tool, target, scopes, exclude=None):
+    """Duplicate rule (v1_scope.md): same tool and target, requested scopes a subset of the key's scopes."""
+    want = {x.strip() for x in scopes.split(";")}
+    return [k["key_id"] for k in a
+            if k["key_id"] != exclude and k["tool"] == tool and k["target"] == target
+            and want <= {x.strip() for x in k["scopes"].split(";")}]
 
 
 def pct(n, d):
@@ -105,9 +122,7 @@ for p in people_rows:
         check(p["status"] == "active", f"people: leaver {p['name']} is a tool admin")
 for t in TOOLS:
     check(admins.get(t), f"no tool admin for {t}")
-    check(len(admins.get(t, [])) <= 2, f"more than 2 admins for {t}")
-for t in ("Slack", "GitHub", "Salesforce", "Stripe"):
-    check(len(admins.get(t, [])) == 2, f"{t} needs 2 admins")
+    check(len(admins.get(t, [])) == 2, f"{t} needs exactly 2 admins, has {len(admins.get(t, []))}")
 
 # ---- table A row checks
 ids = {r["key_id"]: r for r in a}
@@ -115,8 +130,11 @@ for r in a:
     k = r["key_id"]
     check(r["tool"] in TOOLS, f"{k}: unknown tool {r['tool']}")
     check(r["access_level"] in ("read", "write", "admin"), f"{k}: access_level")
-    check(r["data_sensitivity"] in ("public", "internal", "customer", "payment"), f"{k}: sensitivity")
+    check(r["data_sensitivity"] in SENS_VALUES, f"{k}: sensitivity")
     check(r["environment"] in ("prod", "non-prod"), f"{k}: environment")
+    check(r["environment"] == ("prod" if r["tool"] in PROD_TOOLS else "non-prod"), f"{k}: environment differs from the per-tool map")
+    check(r["org_wide"] in ("yes", "no"), f"{k}: org_wide")
+    check(not ({x.strip() for x in r["scopes"].split(";")} & BROAD_SCOPES) or r["org_wide"] == "yes", f"{k}: broad scope but org_wide no")
     check(r["creator_status"] in ("active", "left"), f"{k}: creator_status")
     check(r["created_by"] in people, f"{k}: unknown creator {r['created_by']}")
     if r["created_by"] in people:
@@ -131,6 +149,7 @@ for r in a:
         check(r["duplicate_of"] != k, f"{k}: duplicate of itself")
         if r["duplicate_of"] in ids:
             check(ids[r["duplicate_of"]]["tool"] == r["tool"], f"{k}: duplicate across tools")
+            check(r["duplicate_of"] in dup_matches(r["tool"], r["target"], r["scopes"], exclude=k), f"{k}: not a subset match of {r['duplicate_of']}")
     check(r["tier"] == tier_fn(r), f"{k}: tier {r['tier']} but rules give {tier_fn(r)}")
 
 # ---- required rows
@@ -153,8 +172,10 @@ for r in b:
     check(q in expect_tier and r["tier"] == expect_tier[q], f"{q}: tier {r['tier']}")
     check(r["tier"] == tier_fn(r), f"{q}: tier {r['tier']} but rules give {tier_fn(r)}")
     check(r["access_level"] in ("read", "write", "admin"), f"{q}: access_level")
-    check(r["data_sensitivity"] in ("public", "internal", "customer", "payment"), f"{q}: sensitivity")
+    check(r["data_sensitivity"] in SENS_VALUES, f"{q}: sensitivity")
     check(r["environment"] in ("prod", "non-prod"), f"{q}: environment")
+    check(r["environment"] == ("prod" if r["tool"] in PROD_TOOLS else "non-prod"), f"{q}: environment differs from the per-tool map")
+    check(r["org_wide"] in ("yes", "no"), f"{q}: org_wide")
     check(r["target"] != "", f"{q}: empty target")
     if r["second_decider"]:
         sd = people.get(r["second_decider"])
@@ -175,17 +196,19 @@ for r in b:
         check(r["decider"] != r["requester"] and r["decider"] != r["manager"], f"{q}: decider conflict")
     check(r["suggested_narrower_scope"] != "", f"{q}: empty suggested_narrower_scope")
     check(bool(r["outcome"]), f"{q}: empty outcome")
-    if r["matched_existing_key"]:
-        m = ids.get(r["matched_existing_key"])
-        check(m is not None, f"{q}: matched key not in table A")
+    check(r["second_decider"] != r["requester"], f"{q}: requester is the second decider")
+    for mk in filter(None, r["matched_existing_key"].split(";")):
+        m = ids.get(mk)
+        check(m is not None, f"{q}: matched key {mk} not in table A")
         if m:
             check(m["tool"] == r["tool"], f"{q}: matched key is another tool")
+    check(sorted(filter(None, r["matched_existing_key"].split(";"))) == sorted(dup_matches(r["tool"], r["target"], r["scopes_requested"])),
+          f"{q}: matched_existing_key differs from the duplicate rule")
 by_id = {r["request_id"]: r for r in b}
-check(by_id["R-003"]["matched_existing_key"] == dup_original, "R-003 must match the original Slack deploy-alerts key")
-m3, r3 = ids[dup_original], by_id["R-003"]
-split = lambda x: {t.strip() for t in x.split(";")}
-check(m3["tool"] == r3["tool"] and split(m3["scopes"]) == split(r3["scopes_requested"]) and m3["target"] == r3["target"],
-      "R-003 must match K-002 on tool plus scopes plus target")
+r3 = by_id["R-003"]
+r3_matches = dup_matches(r3["tool"], r3["target"], r3["scopes_requested"])
+check(sorted(r3_matches) == sorted({dup_original, dups[0]["key_id"]}), f"R-003 must match both deploy-alerts keys, got {r3_matches}")
+check(r3["duration"] == "90 days", "R-003 duration must be 90 days")
 r1, k1 = by_id["R-001"], ids.get(by_id["R-001"]["related_key"], {})
 check(k1.get("created_by") == r1["requester"] and not k1.get("owner") and days_ago(k1["last_used_at"]) > 90,
       "R-001 related_key must be the requester's own unused key with no owner")
@@ -245,6 +268,8 @@ load = {
 stats["monthly_load_at_40"] = load
 stats["leavers"] = sum(1 for p in people_rows if p["status"] == "left")
 stats["table_b_tiers"] = {r["request_id"]: r["tier"] for r in b}
+stats["r003_duplicate_matches"] = r3_matches
+stats["by_org_wide"] = sum(1 for r in a if r["org_wide"] == "yes")
 stats["required_rows"] = {
     "creator_left": [r["key_id"] for r in left],
     "unused_over_180d": [r["key_id"] for r in a if days_ago(r["last_used_at"]) > 180],
@@ -270,6 +295,7 @@ md += ["", f"Tier mix in Table A: tier 1 {stats['by_tier']['1']}, tier 2 {stats[
        f"{load['auto_approved']} auto-approved, {load['tool_admin_decisions']} tool admin decisions (tier 2 and tier 3 first step), "
        f"{load['security_reviews']} security reviews (tier 3 second step). Emergency grants and their next-day review are not counted.",
        f"People who left: {stats['leavers']} of {len(people_rows)}.", "",
+       f"R-003 duplicate matches: {', '.join(r3_matches)}. Org-wide keys: {stats['by_org_wide']} of {n}.", "",
        "Required rows: " + "; ".join(f"{k}: {', '.join(v)}" for k, v in stats["required_rows"].items()) + ".", "",
        "Limit: the 32 keys are a mock sample built to look like a 500-person company. Scaling to 600 assumes the sample is representative. This is a guess, not a measurement.", ""]
 (HERE / "stats.md").write_text("\n".join(md), encoding="utf-8")

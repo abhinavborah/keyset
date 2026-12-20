@@ -6,6 +6,7 @@
       "key_name": "oncall-digest-bot",
       "scopes": "chat:write; channels:read",
       "target": "#eng-oncall",
+      "org_wide": "no",
       "access_level": "write",
       "data_sensitivity": "internal",
       "environment": "non-prod",
@@ -26,6 +27,7 @@
       "key_name": "deploy-alerts-bot",
       "scopes": "chat:write; channels:read",
       "target": "#deploys",
+      "org_wide": "no",
       "access_level": "write",
       "data_sensitivity": "internal",
       "environment": "non-prod",
@@ -46,8 +48,9 @@
       "key_name": "hr-onboarding-bot",
       "scopes": "users:read; users:read.email; chat:write",
       "target": "all workspace users (read); DMs to new hires",
+      "org_wide": "yes",
       "access_level": "write",
-      "data_sensitivity": "internal",
+      "data_sensitivity": "employee",
       "environment": "non-prod",
       "purpose": "",
       "created_by": "Fatima Zahra",
@@ -57,15 +60,16 @@
       "last_used_at": "2026-05-30",
       "depends_on": "",
       "duplicate_of": "",
-      "tier": "2",
+      "tier": "3",
       "flag": "no purpose; no owner; creator left; unused 205 days"
     },
     {
       "key_id": "K-004",
       "tool": "Slack",
       "key_name": "ci-deploy-notify",
-      "scopes": "chat:write",
+      "scopes": "chat:write; channels:read",
       "target": "#deploys",
+      "org_wide": "no",
       "access_level": "write",
       "data_sensitivity": "internal",
       "environment": "non-prod",
@@ -86,6 +90,7 @@
       "key_name": "account-health-feed",
       "scopes": "read accounts; read contacts",
       "target": "Account and Contact objects",
+      "org_wide": "no",
       "access_level": "read",
       "data_sensitivity": "customer",
       "environment": "prod",
@@ -106,6 +111,7 @@
       "key_name": "marketing-lead-import",
       "scopes": "create leads; edit leads",
       "target": "Lead object",
+      "org_wide": "no",
       "access_level": "write",
       "data_sensitivity": "customer",
       "environment": "prod",
@@ -126,6 +132,7 @@
       "key_name": "quarterly-forecast-export",
       "scopes": "read forecasts; read quotas",
       "target": "Forecast and Quota objects",
+      "org_wide": "no",
       "access_level": "read",
       "data_sensitivity": "internal",
       "environment": "prod",
@@ -146,6 +153,7 @@
       "key_name": "cases-to-crm-sync",
       "scopes": "read accounts; edit accounts",
       "target": "Account object",
+      "org_wide": "no",
       "access_level": "write",
       "data_sensitivity": "customer",
       "environment": "prod",
@@ -166,8 +174,9 @@
       "key_name": "ci-release-token",
       "scopes": "contents:write; actions:write",
       "target": "platform/release-pipeline repo",
+      "org_wide": "no",
       "access_level": "write",
-      "data_sensitivity": "internal",
+      "data_sensitivity": "source_code",
       "environment": "prod",
       "purpose": "Release pipeline publishes tagged builds",
       "created_by": "Arjun Mehta",
@@ -186,8 +195,9 @@
       "key_name": "license-audit-script",
       "scopes": "admin:org; repo; delete_repo",
       "target": "all repos in the org",
+      "org_wide": "yes",
       "access_level": "admin",
-      "data_sensitivity": "internal",
+      "data_sensitivity": "source_code",
       "environment": "prod",
       "purpose": "Read the repo list for the weekly license audit",
       "created_by": "Ravi Menon",
@@ -206,8 +216,9 @@
       "key_name": "dependabot-automerge",
       "scopes": "pull_requests:write; contents:write",
       "target": "all product repos",
+      "org_wide": "no",
       "access_level": "write",
-      "data_sensitivity": "internal",
+      "data_sensitivity": "source_code",
       "environment": "prod",
       "purpose": "Auto-merge dependency updates after tests pass",
       "created_by": "Ravi Menon",
@@ -226,6 +237,7 @@
       "key_name": "docs-site-build-reader",
       "scopes": "contents:read",
       "target": "docs-site repo",
+      "org_wide": "no",
       "access_level": "read",
       "data_sensitivity": "public",
       "environment": "prod",
@@ -246,6 +258,7 @@
       "key_name": "release-notes-bot",
       "scopes": "read:jira-work; write:jira-work",
       "target": "RELEASE project",
+      "org_wide": "no",
       "access_level": "write",
       "data_sensitivity": "internal",
       "environment": "non-prod",
@@ -266,6 +279,7 @@
       "key_name": "jira-board-export",
       "scopes": "read:jira-work",
       "target": "engineering boards",
+      "org_wide": "no",
       "access_level": "read",
       "data_sensitivity": "internal",
       "environment": "non-prod",
@@ -286,6 +300,7 @@
       "key_name": "support-escalation-sync",
       "scopes": "read:jira-work; write:jira-work",
       "target": "ENG project",
+      "org_wide": "no",
       "access_level": "write",
       "data_sensitivity": "internal",
       "environment": "non-prod",
@@ -306,6 +321,7 @@
       "key_name": "csat-report-reader",
       "scopes": "tickets:read; users:read",
       "target": "tickets and users (CSAT)",
+      "org_wide": "no",
       "access_level": "read",
       "data_sensitivity": "customer",
       "environment": "prod",
@@ -326,6 +342,7 @@
       "key_name": "zendesk-macro-updater",
       "scopes": "tickets:write; macros:write",
       "target": "macros",
+      "org_wide": "no",
       "access_level": "write",
       "data_sensitivity": "customer",
       "environment": "prod",
@@ -346,6 +363,7 @@
       "key_name": "helpcenter-article-sync",
       "scopes": "help_center:write",
       "target": "Help Center articles",
+      "org_wide": "no",
       "access_level": "write",
       "data_sensitivity": "public",
       "environment": "prod",
@@ -366,6 +384,7 @@
       "key_name": "dashboard-readonly",
       "scopes": "dashboards_read; metrics_read",
       "target": "service dashboards",
+      "org_wide": "no",
       "access_level": "read",
       "data_sensitivity": "internal",
       "environment": "prod",
@@ -386,6 +405,7 @@
       "key_name": "apm-ingest-key",
       "scopes": "metrics_write; traces_write",
       "target": "APM traces and metrics for all prod services",
+      "org_wide": "no",
       "access_level": "write",
       "data_sensitivity": "internal",
       "environment": "prod",
@@ -406,9 +426,10 @@
       "key_name": "synthetics-test-key",
       "scopes": "synthetics_read; synthetics_write",
       "target": "synthetic tests",
+      "org_wide": "no",
       "access_level": "write",
       "data_sensitivity": "internal",
-      "environment": "non-prod",
+      "environment": "prod",
       "purpose": "",
       "created_by": "Amara Nwosu",
       "creator_status": "active",
@@ -417,7 +438,7 @@
       "last_used_at": "2026-08-30",
       "depends_on": "",
       "duplicate_of": "",
-      "tier": "2",
+      "tier": "3",
       "flag": "no purpose; no owner; unused 112 days"
     },
     {
@@ -426,6 +447,7 @@
       "key_name": "incident-bridge-bot",
       "scopes": "incidents:write; services:read",
       "target": "services and incidents",
+      "org_wide": "no",
       "access_level": "write",
       "data_sensitivity": "internal",
       "environment": "prod",
@@ -446,6 +468,7 @@
       "key_name": "oncall-export",
       "scopes": "schedules:read",
       "target": "on-call schedules",
+      "org_wide": "no",
       "access_level": "read",
       "data_sensitivity": "internal",
       "environment": "prod",
@@ -466,6 +489,7 @@
       "key_name": "bi-revenue-loader",
       "scopes": "write to FINANCE.REVENUE; usage on LOAD_WH",
       "target": "FINANCE.REVENUE table",
+      "org_wide": "no",
       "access_level": "write",
       "data_sensitivity": "customer",
       "environment": "prod",
@@ -486,6 +510,7 @@
       "key_name": "analytics-readonly",
       "scopes": "select on ANALYTICS schema",
       "target": "ANALYTICS schema",
+      "org_wide": "no",
       "access_level": "read",
       "data_sensitivity": "internal",
       "environment": "prod",
@@ -506,9 +531,10 @@
       "key_name": "ml-feature-export",
       "scopes": "select on CUSTOMER schema; copy into stage",
       "target": "CUSTOMER schema",
+      "org_wide": "no",
       "access_level": "write",
       "data_sensitivity": "customer",
-      "environment": "non-prod",
+      "environment": "prod",
       "purpose": "",
       "created_by": "Li Wei",
       "creator_status": "active",
@@ -526,6 +552,7 @@
       "key_name": "payments-webhook-handler",
       "scopes": "webhook_endpoints:write; charges:read; customers:read",
       "target": "webhook endpoints, charges, customers",
+      "org_wide": "no",
       "access_level": "write",
       "data_sensitivity": "payment",
       "environment": "prod",
@@ -546,6 +573,7 @@
       "key_name": "finance-reconcile-reader",
       "scopes": "balance:read; charges:read; payouts:read",
       "target": "balance, charges, payouts",
+      "org_wide": "no",
       "access_level": "read",
       "data_sensitivity": "payment",
       "environment": "prod",
@@ -566,9 +594,10 @@
       "key_name": "checkout-test-sandbox",
       "scopes": "test mode: all resources write",
       "target": "test-mode account",
+      "org_wide": "no",
       "access_level": "write",
       "data_sensitivity": "internal",
-      "environment": "non-prod",
+      "environment": "prod",
       "purpose": "",
       "created_by": "Kavya Nair",
       "creator_status": "active",
@@ -577,7 +606,7 @@
       "last_used_at": "2026-12-16",
       "depends_on": "",
       "duplicate_of": "",
-      "tier": "2",
+      "tier": "3",
       "flag": "no purpose"
     },
     {
@@ -586,8 +615,9 @@
       "key_name": "user-provisioning-sync",
       "scopes": "admin.directory.user; admin.directory.group",
       "target": "user and group directory",
+      "org_wide": "yes",
       "access_level": "admin",
-      "data_sensitivity": "internal",
+      "data_sensitivity": "employee",
       "environment": "non-prod",
       "purpose": "Create and disable accounts from the HR feed",
       "created_by": "Vikram Rao",
@@ -606,6 +636,7 @@
       "key_name": "drive-audit-exporter",
       "scopes": "drive.readonly; admin.reports.audit.readonly",
       "target": "Drive files and audit reports",
+      "org_wide": "yes",
       "access_level": "read",
       "data_sensitivity": "internal",
       "environment": "non-prod",
@@ -617,7 +648,7 @@
       "last_used_at": "2026-10-05",
       "depends_on": "",
       "duplicate_of": "",
-      "tier": "1",
+      "tier": "3",
       "flag": "no purpose"
     },
     {
@@ -626,6 +657,7 @@
       "key_name": "calendar-room-booker",
       "scopes": "calendar.events",
       "target": "room calendars",
+      "org_wide": "no",
       "access_level": "write",
       "data_sensitivity": "internal",
       "environment": "non-prod",
@@ -650,6 +682,7 @@
       "tool": "Salesforce",
       "scopes_requested": "read opportunities (stage; amount; close date; no account names)",
       "target": "Opportunity object (stage, amount, close date)",
+      "org_wide": "no",
       "access_level": "read",
       "data_sensitivity": "internal",
       "environment": "prod",
@@ -674,8 +707,9 @@
       "tool": "GitHub",
       "scopes_requested": "admin:org",
       "target": "6 repos in the legacy org, moving to the main org",
+      "org_wide": "yes",
       "access_level": "admin",
-      "data_sensitivity": "internal",
+      "data_sensitivity": "source_code",
       "environment": "prod",
       "purpose": "Move 6 repos from the legacy org into the main org",
       "duration": "Until the move is done (about 2 weeks)",
@@ -698,21 +732,22 @@
       "tool": "Slack",
       "scopes_requested": "chat:write; channels:read",
       "target": "#deploys",
+      "org_wide": "no",
       "access_level": "write",
       "data_sensitivity": "internal",
       "environment": "non-prod",
       "purpose": "Post deploy alerts for the mobile app service to #deploys",
-      "duration": "12 months",
+      "duration": "90 days",
       "urgency": "normal",
       "incident_link": "",
-      "matched_existing_key": "K-002",
+      "matched_existing_key": "K-002;K-004",
       "related_key": "",
       "tier": "2",
-      "path": "Reuse existing key (duplicate match on tool, scopes, target)",
+      "path": "Reuse existing key (duplicate match on tool, target, scopes subset)",
       "decider": "",
       "second_decider": "",
-      "outcome": "Routed to reuse: owner Arjun Mehta extends K-002 to the requester's service; no new key",
-      "suggested_narrower_scope": "Reuse K-002 (chat:write on #deploys only); no new key"
+      "outcome": "Routed to reuse: the owner (Arjun Mehta) adds the requester's service to the existing deploy-alerts bot K-002; K-004 is its duplicate; no new key",
+      "suggested_narrower_scope": "Add the service to K-002's bot (chat:write on #deploys only); no new key"
     },
     {
       "request_id": "R-004",
@@ -722,6 +757,7 @@
       "tool": "Stripe",
       "scopes_requested": "webhook_endpoints:write",
       "target": "Webhook endpoints",
+      "org_wide": "no",
       "access_level": "write",
       "data_sensitivity": "payment",
       "environment": "prod",
@@ -807,10 +843,10 @@
       "formula": "count(keys with a known dependency and empty owner) / 32 * 100"
     },
     "tier_3": {
-      "count": 13,
+      "count": 17,
       "of": 32,
-      "percent": 40.6,
-      "estimate_at_600": 244,
+      "percent": 53.1,
+      "estimate_at_600": 319,
       "formula": "count(keys in tier 3) / 32 * 100"
     },
     "healthy": {
@@ -833,15 +869,15 @@
       "formula": "count(owner empty OR purpose empty) / 32 * 100"
     },
     "by_tier": {
-      "1": 7,
-      "2": 12,
-      "3": 13
+      "1": 6,
+      "2": 9,
+      "3": 17
     },
     "monthly_load_at_40": {
       "requests_per_month": 40,
-      "auto_approved": 9,
-      "tool_admin_decisions": 31,
-      "security_reviews": 16,
+      "auto_approved": 8,
+      "tool_admin_decisions": 32,
+      "security_reviews": 21,
       "formula": "40 * tier share in Table A; tool admin = tier 2 + tier 3 (first step); security = tier 3 (second step); emergency grants not counted",
       "is_estimate": true
     },
@@ -852,6 +888,11 @@
       "R-003": "2",
       "R-004": "Emergency"
     },
+    "r003_duplicate_matches": [
+      "K-002",
+      "K-004"
+    ],
+    "by_org_wide": 4,
     "required_rows": {
       "creator_left": [
         "K-002",
@@ -1159,6 +1200,46 @@
       "manager": "Sofia Marchetti",
       "status": "active",
       "tools_admin": "Stripe"
+    },
+    {
+      "name": "Hui Min Tan",
+      "team": "IT",
+      "role": "Jira Administrator",
+      "manager": "Vikram Rao",
+      "status": "active",
+      "tools_admin": "Jira"
+    },
+    {
+      "name": "Oluwaseun Adeyemi",
+      "team": "IT",
+      "role": "Workspace Administrator",
+      "manager": "Vikram Rao",
+      "status": "active",
+      "tools_admin": "Google Workspace"
+    },
+    {
+      "name": "Camille Dubois",
+      "team": "Customer Support",
+      "role": "Support Tools Specialist",
+      "manager": "Grace Thompson",
+      "status": "active",
+      "tools_admin": "Zendesk"
+    },
+    {
+      "name": "Ines Almeida",
+      "team": "Platform Engineering",
+      "role": "Site Reliability Engineer",
+      "manager": "Daniel Okafor",
+      "status": "active",
+      "tools_admin": "Datadog;PagerDuty"
+    },
+    {
+      "name": "Mateo Rojas",
+      "team": "Data",
+      "role": "Data Platform Engineer",
+      "manager": "Rohan Desai",
+      "status": "active",
+      "tools_admin": "Snowflake"
     }
   ],
   "tool_admins": {
@@ -1175,26 +1256,32 @@
       "Tobias Weber"
     ],
     "Jira": [
-      "Vikram Rao"
+      "Vikram Rao",
+      "Hui Min Tan"
     ],
     "Zendesk": [
-      "Suresh Patil"
+      "Suresh Patil",
+      "Camille Dubois"
     ],
     "Datadog": [
-      "Arjun Mehta"
+      "Arjun Mehta",
+      "Ines Almeida"
     ],
     "PagerDuty": [
-      "Arjun Mehta"
+      "Arjun Mehta",
+      "Ines Almeida"
     ],
     "Snowflake": [
-      "Rohan Desai"
+      "Rohan Desai",
+      "Mateo Rojas"
     ],
     "Stripe": [
       "Sofia Marchetti",
       "Rafael Costa"
     ],
     "Google Workspace": [
-      "Vikram Rao"
+      "Vikram Rao",
+      "Oluwaseun Adeyemi"
     ]
   }
 }
