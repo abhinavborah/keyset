@@ -26,7 +26,7 @@ The real problem is not a missing approval step. Nobody can say, for a given key
 
 = Solution
 
-*Request.* In Slack, the requester types /newkey. The form asks for the tool, plain actions (not scopes), what it reaches (channel, repo or object), a one-sentence purpose, a duration, an owner (prefilled: the requester) and a fallback owner (prefilled: the manager). A "production is down" toggle asks for an incident link. A duplicate check shows any matching key with its owner and last use. Reuse means the owner extends the existing integration. The secret is never shared. "I need a new key" needs a reason.
+*Request.* In Slack, the requester types /newkey. The form asks for the tool, plain actions (not scopes), what it reaches (channel, repo or object), a one-sentence purpose, a duration, an owner (prefilled: the requester) and a fallback owner (prefilled: the manager). A "production is down" toggle asks for an incident link. A duplicate check shows any matching key with its owner and last use. Reuse means the owner extends the existing integration. If the owner says no or does not act within the Tier 2 target, the request goes to the tool admin as a new-key request with the duplicate flag. The secret is never shared. "I need a new key" needs a reason.
 
 *Decide.* The requester never picks the tier. A per-tool catalog maps actions to scopes and targets to sensitivity, and the highest factor wins. Tool admins decide because they create keys today with no review. Making them the gate closes that path, and they know what a scope reaches. Managers cannot judge that. Nobody decides their own request. A slow decider is never a wait: after the target time the request goes to the second admin, and at twice the target to the security person on duty. Before submit, the form shows the tier, the decider by name and the target time. A Slack DM tracks status. A decline gives the reason and the next step. Approved keys are app or machine-account keys, never personal, so they outlive the requester.
 
@@ -36,14 +36,14 @@ The real problem is not a missing approval step. Nobody can say, for a given key
   [1], [Read-only, no sensitive data, not org-wide], [Auto-approve, logged], [under 5 minutes], [90 days],
   [2], [Other write, or read of sensitive data], [Tool admin], [median under 4 working hours], [90 days],
   [3], [Admin or key-creating scope, org-wide, or write to sensitive data], [Tool admin, then one security person], [median under 1 working day], [30 days],
-  [Emergency], [Open incident, link given; write at most, no admin. Admin scope pages the on-call tool admin, 15 minutes], [Self-serve, security reviews next working day], [instant], [4 hours],
+  [Emergency], [Open incident, link given; write at most, no admin. Admin scope needs the on-call tool admin's approval within 15 minutes], [Self-serve, security reviews next working day], [instant], [4 hours],
 )
 
 At 40 requests a month (using the Table A tier mix as an assumption), 8 are auto-approved in minutes, 32 go to tool admins and 15 of those also go to security, which is about 5 a month for each of the 3 security people. Security keeps a pre-approved list: a Tier 2 request type approved as asked 10 times in a row can move to auto-approve.
 
 *Working to turned off.* Every key has an expiry and a request id in its name. Reminders go to the owner and fallback owner 14 days and 1 day before. Renewal is one click and shows last use. A key unused for 90 days needs a reason to renew. A key used in the last 7 days is never stopped silently: with no answer it gets a 7-day grace and goes to the tool admin. When someone leaves, the HR list of leavers moves the key to the fallback owner, who keeps or turns it off within 7 days.
 
-*Existing keys.* Each goes to a likely owner (the creator if still here, else the tool admin), who picks keep (add purpose and expiry), turn off, or not mine. Unclaimed after 30 days: paused for 14 days, then turned off. A key used in the last 7 days is never paused without a named owner. It goes to the tool admin and security.
+*Existing keys.* Each goes to a likely owner (the creator if still here, else the tool admin), who picks keep (add purpose and expiry), turn off, or not mine (then the tool admin). Unclaimed after 30 days: paused for 14 days, then turned off. A key used in the last 7 days is never paused without a named owner. It goes to the tool admin and security.
 
 #table(
   columns: (2.3fr, 1.6fr, 1.7fr, 2.4fr, 4fr, 1.6fr),
