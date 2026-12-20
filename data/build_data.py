@@ -32,8 +32,13 @@ SPECIAL_DECIDERS = {"Auto-approve", "Self-serve", ""}  # "" = reuse path, the ke
 PROD_TOOLS = {"GitHub", "Salesforce", "Zendesk", "Datadog", "PagerDuty", "Snowflake", "Stripe"}
 SENSITIVE = {"customer", "payment", "employee", "source_code"}
 SENS_VALUES = {"public", "internal"} | SENSITIVE
-# scopes that create keys or span the whole org: always Tier 3
+# per-target override of the per-tool map: the catalog marks sandbox or test-mode targets non-production.
+# K-029 is the Stripe test-mode key. Environment is context for the decider; it never sets the tier.
+ENV_OVERRIDE = {"K-029": "non-prod"}
+# scopes that create keys or are admin: always Tier 3
 BROAD_SCOPES = {"admin:org", "admin.directory.user", "admin.directory.group", "api_keys:write"}
+# scopes that reach every user, file, repo or record in the tool: org_wide must be yes, so Tier 3
+ORG_WIDE_SCOPES = BROAD_SCOPES | {"drive.readonly", "admin.reports.audit.readonly", "users:read.email"}
 
 errors = []
 
@@ -55,23 +60,21 @@ def days_ago(s):
 
 
 def tier_fn(row):
-    """The one tier rule, from decision_roles.md (highest factor wins). Works on a row of either table.
+    """The one tier rule, from decision_roles.md. Works on a row of either table.
 
-    Production comes from the per-tool map (the environment column is asserted against it).
-    Sensitive = customer, payment, employee personal data or private source code.
-    Org-wide = reaches every user, file, repo or record in the tool (the org_wide column).
+    Tier 3: admin or key-creating scope, org-wide scope, or write to sensitive data.
+    Tier 2: any other write, or read of sensitive data. Tier 1: the rest.
+    Environment does not affect the tier. Emergency rules are unchanged.
     """
     scopes = {s.strip() for s in (row.get("scopes") or row["scopes_requested"]).split(";")}
-    acc, sens, env = row["access_level"], row["data_sensitivity"], row["environment"]
+    acc, sens = row["access_level"], row["data_sensitivity"]
     needs_admin = acc == "admin" or bool(scopes & BROAD_SCOPES)
     if row.get("urgency") == "emergency":
         return "Emergency plus admin approval" if needs_admin else "Emergency"
-    if needs_admin or row["org_wide"] == "yes":
-        return "3"
     sensitive = sens in SENSITIVE
-    if acc == "write":
-        return "3" if env == "prod" or sensitive else "2"
-    return "2" if sensitive else "1"
+    if needs_admin or row["org_wide"] == "yes" or (acc == "write" and sensitive):
+        return "3"
+    return "2" if acc == "write" or sensitive else "1"
 
 
 _e = {"urgency": "emergency", "scopes": "x", "access_level": "write", "data_sensitivity": "payment", "environment": "prod", "org_wide": "no"}
@@ -132,9 +135,9 @@ for r in a:
     check(r["access_level"] in ("read", "write", "admin"), f"{k}: access_level")
     check(r["data_sensitivity"] in SENS_VALUES, f"{k}: sensitivity")
     check(r["environment"] in ("prod", "non-prod"), f"{k}: environment")
-    check(r["environment"] == ("prod" if r["tool"] in PROD_TOOLS else "non-prod"), f"{k}: environment differs from the per-tool map")
+    check(r["environment"] == ENV_OVERRIDE.get(k, "prod" if r["tool"] in PROD_TOOLS else "non-prod"), f"{k}: environment differs from the per-tool map plus override")
     check(r["org_wide"] in ("yes", "no"), f"{k}: org_wide")
-    check(not ({x.strip() for x in r["scopes"].split(";")} & BROAD_SCOPES) or r["org_wide"] == "yes", f"{k}: broad scope but org_wide no")
+    check(not ({x.strip() for x in r["scopes"].split(";")} & ORG_WIDE_SCOPES) or r["org_wide"] == "yes", f"{k}: org-wide scope but org_wide no")
     check(r["creator_status"] in ("active", "left"), f"{k}: creator_status")
     check(r["created_by"] in people, f"{k}: unknown creator {r['created_by']}")
     if r["created_by"] in people:
@@ -173,6 +176,7 @@ for r in b:
     check(r["tier"] == tier_fn(r), f"{q}: tier {r['tier']} but rules give {tier_fn(r)}")
     check(r["access_level"] in ("read", "write", "admin"), f"{q}: access_level")
     check(r["data_sensitivity"] in SENS_VALUES, f"{q}: sensitivity")
+    check(not ({x.strip() for x in r["scopes_requested"].split(";")} & ORG_WIDE_SCOPES) or r["org_wide"] == "yes", f"{q}: org-wide scope but org_wide no")
     check(r["environment"] in ("prod", "non-prod"), f"{q}: environment")
     check(r["environment"] == ("prod" if r["tool"] in PROD_TOOLS else "non-prod"), f"{q}: environment differs from the per-tool map")
     check(r["org_wide"] in ("yes", "no"), f"{q}: org_wide")
@@ -256,12 +260,15 @@ stats["no_owner_or_no_purpose"] = {"count": no_answer, "of": n, "percent": pct(n
                                    "estimate_at_600": est(no_answer, n),
                                    "formula": f"count(owner empty OR purpose empty) / {n} * 100"}
 stats["by_tier"] = {t: sum(1 for r in a if r["tier"] == t) for t in ("1", "2", "3")}
+for t in ("1", "2", "3"):
+    stats[f"tier_{t}"] = {"count": stats["by_tier"][t], "of": n, "percent": pct(stats["by_tier"][t], n)}
 # monthly load: Table A tier mix used as the assumption for new requests (a guess, see Limit)
 load = {
     "requests_per_month": REQUESTS_PER_MONTH,
     "auto_approved": round(REQUESTS_PER_MONTH * stats["by_tier"]["1"] / n),
     "tool_admin_decisions": round(REQUESTS_PER_MONTH * (stats["by_tier"]["2"] + stats["by_tier"]["3"]) / n),
     "security_reviews": round(REQUESTS_PER_MONTH * stats["by_tier"]["3"] / n),
+    "auto_approved_count": round(REQUESTS_PER_MONTH * stats["by_tier"]["1"] / n),
     "formula": f"40 * tier share in Table A; tool admin = tier 2 + tier 3 (first step); security = tier 3 (second step); emergency grants not counted",
     "is_estimate": True,
 }

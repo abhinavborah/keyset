@@ -375,7 +375,7 @@
       "last_used_at": "2026-12-10",
       "depends_on": "",
       "duplicate_of": "",
-      "tier": "3",
+      "tier": "2",
       "flag": "healthy"
     },
     {
@@ -417,7 +417,7 @@
       "last_used_at": "2026-12-20",
       "depends_on": "APM traces and alerts for all prod services",
       "duplicate_of": "",
-      "tier": "3",
+      "tier": "2",
       "flag": "used daily; no purpose; no owner; creator left; important dependency"
     },
     {
@@ -438,7 +438,7 @@
       "last_used_at": "2026-08-30",
       "depends_on": "",
       "duplicate_of": "",
-      "tier": "3",
+      "tier": "2",
       "flag": "no purpose; no owner; unused 112 days"
     },
     {
@@ -459,7 +459,7 @@
       "last_used_at": "2026-12-18",
       "depends_on": "Incident channels are created automatically during pages",
       "duplicate_of": "",
-      "tier": "3",
+      "tier": "2",
       "flag": "healthy"
     },
     {
@@ -597,7 +597,7 @@
       "org_wide": "no",
       "access_level": "write",
       "data_sensitivity": "internal",
-      "environment": "prod",
+      "environment": "non-prod",
       "purpose": "",
       "created_by": "Kavya Nair",
       "creator_status": "active",
@@ -606,7 +606,7 @@
       "last_used_at": "2026-12-16",
       "depends_on": "",
       "duplicate_of": "",
-      "tier": "3",
+      "tier": "2",
       "flag": "no purpose"
     },
     {
@@ -843,11 +843,9 @@
       "formula": "count(keys with a known dependency and empty owner) / 32 * 100"
     },
     "tier_3": {
-      "count": 17,
+      "count": 12,
       "of": 32,
-      "percent": 53.1,
-      "estimate_at_600": 319,
-      "formula": "count(keys in tier 3) / 32 * 100"
+      "percent": 37.5
     },
     "healthy": {
       "count": 13,
@@ -870,14 +868,25 @@
     },
     "by_tier": {
       "1": 6,
-      "2": 9,
-      "3": 17
+      "2": 14,
+      "3": 12
+    },
+    "tier_1": {
+      "count": 6,
+      "of": 32,
+      "percent": 18.8
+    },
+    "tier_2": {
+      "count": 14,
+      "of": 32,
+      "percent": 43.8
     },
     "monthly_load_at_40": {
       "requests_per_month": 40,
       "auto_approved": 8,
       "tool_admin_decisions": 32,
-      "security_reviews": 21,
+      "security_reviews": 15,
+      "auto_approved_count": 8,
       "formula": "40 * tier share in Table A; tool admin = tier 2 + tier 3 (first step); security = tier 3 (second step); emergency grants not counted",
       "is_estimate": true
     },
