@@ -30,7 +30,14 @@ Columns: request_id, requester, team, manager, tool, scopes_requested, target, a
 - Request 1 is a read-only dashboard key with no sensitive data, so Tier 1 under the rule. Its requester already created an unused, ownerless key on the same tool, shown as related_key.
 - Request 3 matches the existing deploy-alerts key on tool plus scopes plus target. Outcome: the owner extends the existing bot to the new channel. No decider unless the requester asks for a new key.
 - Request 4 related_key is the Stripe payments webhook key with no owner.
-- Request 2 suggested narrower scope must be able to do the job (check GitHub docs for repo transfer permissions). second_decider names a security person.
+- Request 2 suggested narrower scope: admin on the 6 named repos only, plus the right to create repos in the main org, 14 days, no org admin (GitHub docs, Transferring a repository: transfer needs repo admin and repo-create rights in the target). second_decider names a security person.
+
+## Revision 2 2026-12-21 after the wave 3 review
+- Environment comes from a per-tool map in build_data.py (decision_roles.md), asserted per row.
+- Table A gains org_wide (yes, no) after target. Org-wide scope is Tier 3. Sensitive data includes employee personal data and private source code.
+- Every tool has two admins. No one decides their own request (asserted).
+- tier_fn caps emergency: an emergency request with admin scope is "Emergency plus admin approval", per emergency_path.md.
+- Request 3: duration 90 days (Tier 2 default); matches both deploy-alerts keys by the subset rule; outcome is that the owner adds the requester's service to the existing bot.
 
 ## Derived numbers the brief quotes (computed by script, never typed by hand)
 Share of keys with no known purpose; share with no owner; share created by people who left; share unused over 90 days and over 180 days; count of duplicate pairs; count of admin keys where the purpose needs less; count of keys something depends on that have no owner. Scale only shares based on 5 or more keys to 600, marked as an estimate. Quote small counts as sample counts (for example 1 of 32). Also compute the tier mix and the monthly load at 40 requests: auto, tool admin decisions, security reviews.

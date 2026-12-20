@@ -7,6 +7,7 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-20T21:34:07Z }
 ---
 
 ## 2026-12-21
+* **Update**: Revised [decision roles](decision_roles.md), [v1 scope](v1_scope.md), [success metrics](success_metrics.md), [prototype flows](prototype_flows.md), [prototype surface](prototype_surface.md) and [mock data spec](mock_data_spec.md) after the wave 3 review.
 * **Creation**: Added [success metrics](success_metrics.md).
 * **Update**: Revised [decision roles](decision_roles.md), [v1 scope](v1_scope.md), [emergency path](emergency_path.md), [prototype flows](prototype_flows.md) and [mock data spec](mock_data_spec.md) after the wave 2 review.
 * **Creation**: Added [prototype flows](prototype_flows.md).
