@@ -13,14 +13,16 @@ Computed by build_data.py from table_a_keys.csv (32 keys), as of 2026-12-21. Est
 | admin_keys | count(keys with access_level admin (all)) / 32 | 2 of 32 | 6.2% | not scaled (under 5 keys) |
 | admin_overprivileged | count(admin keys where the purpose needs less (flag starts OVER-PRIVILEGED)) / 32 | 1 of 32 | 3.1% | not scaled (under 5 keys) |
 | depends_no_owner | count(keys with a known dependency and empty owner) / 32 | 3 of 32 | 9.4% | not scaled (under 5 keys) |
-| tier_3 | count(keys in tier 3) / 32 | 13 of 32 | 40.6% | about 244 (estimate) |
+| tier_3 | count(keys in tier 3) / 32 | 17 of 32 | 53.1% | about 319 (estimate) |
 | healthy | count(keys with a purpose and an owner and used within 90 days) / 32 | 13 of 32 | 40.6% | about 244 (estimate) |
 | duplicate_pairs | distinct duplicate_of values | 1 | | not scaled (under 5 keys) |
 | no_owner_or_no_purpose | count(owner empty OR purpose empty) / 32 | 19 of 32 | 59.4% | about 356 (estimate) |
 
-Tier mix in Table A: tier 1 7, tier 2 12, tier 3 13.
-Monthly load at 40 requests (estimate, uses the Table A tier mix as the assumption): 9 auto-approved, 31 tool admin decisions (tier 2 and tier 3 first step), 16 security reviews (tier 3 second step). Emergency grants and their next-day review are not counted.
-People who left: 6 of 34.
+Tier mix in Table A: tier 1 6, tier 2 9, tier 3 17.
+Monthly load at 40 requests (estimate, uses the Table A tier mix as the assumption): 8 auto-approved, 32 tool admin decisions (tier 2 and tier 3 first step), 21 security reviews (tier 3 second step). Emergency grants and their next-day review are not counted.
+People who left: 6 of 39.
+
+R-003 duplicate matches: K-002, K-004. Org-wide keys: 4 of 32.
 
 Required rows: creator_left: K-002, K-003, K-008, K-012, K-014, K-017, K-020, K-024, K-027, K-032; unused_over_180d: K-003, K-008, K-012, K-017, K-023, K-032; duplicate_pair: K-002, K-004; over_privileged_admin: K-010; important_dependency_no_owner: K-020, K-024, K-027.
 
