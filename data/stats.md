@@ -1,0 +1,26 @@
+# Derived numbers
+
+Computed by build_data.py from table_a_keys.csv (32 keys), as of 2026-12-21. Estimates scale each share to 600 keys (estimate, not a count).
+
+| Number | Formula | Count | Share | Estimate at 600 |
+|---|---|---|---|---|
+| no_purpose | count(keys with empty purpose) / 32 | 16 of 32 | 50.0% | about 300 (estimate) |
+| no_owner | count(keys with empty owner) / 32 | 15 of 32 | 46.9% | about 281 (estimate) |
+| no_purpose_and_no_owner | count(keys with empty purpose and empty owner) / 32 | 12 of 32 | 37.5% | about 225 (estimate) |
+| creator_left | count(keys whose creator_status is left) / 32 | 10 of 32 | 31.2% | about 188 (estimate) |
+| unused_over_90d | count(keys with last_used_at more than 90 days before 2026-12-21) / 32 | 10 of 32 | 31.2% | about 188 (estimate) |
+| unused_over_180d | count(keys with last_used_at more than 180 days before 2026-12-21) / 32 | 6 of 32 | 18.8% | about 112 (estimate) |
+| admin_keys | count(keys with access_level admin (all)) / 32 | 2 of 32 | 6.2% | about 38 (estimate) |
+| admin_overprivileged | count(admin keys where the purpose needs less (flag starts OVER-PRIVILEGED)) / 32 | 1 of 32 | 3.1% | about 19 (estimate) |
+| depends_no_owner | count(keys with a known dependency and empty owner) / 32 | 2 of 32 | 6.2% | about 38 (estimate) |
+| tier_3 | count(keys in tier 3) / 32 | 13 of 32 | 40.6% | about 244 (estimate) |
+| healthy | count(keys with a purpose and an owner and used within 90 days) / 32 | 13 of 32 | 40.6% | about 244 (estimate) |
+| duplicate_pairs | distinct duplicate_of values | 1 | | about 19 (estimate) |
+| no_owner_or_no_purpose | count(owner empty OR purpose empty) / 32 | 19 of 32 | 59.4% | about 356 (estimate) |
+
+Tier mix in Table A: tier 1 1, tier 2 18, tier 3 13.
+People who left: 6 of 30.
+
+Required rows: creator_left: K-002, K-003, K-008, K-012, K-014, K-017, K-020, K-024, K-027, K-032; unused_over_180d: K-003, K-008, K-012, K-017, K-023, K-032; duplicate_pair: K-002, K-004; over_privileged_admin: K-010; important_dependency_no_owner: K-024, K-027.
+
+Limit: the 32 keys are a mock sample built to look like a 500-person company. Scaling to 600 assumes the sample is representative. This is a guess, not a measurement.

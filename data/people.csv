@@ -1,0 +1,31 @@
+name,team,role,manager,status,tools_admin
+Meera Iyer,Engineering,VP Engineering,,active,
+Elena Petrova,Operations,COO,,active,
+Carlos Mendes,Go-To-Market,VP Sales,,active,
+Daniel Okafor,Platform Engineering,Engineering Manager,Meera Iyer,active,Slack;GitHub
+Arjun Mehta,Platform Engineering,Senior Engineer,Daniel Okafor,active,Datadog;PagerDuty
+Dmitri Volkov,Platform Engineering,Site Reliability Engineer,Daniel Okafor,left,
+Sofia Marchetti,Payments,Engineering Manager,Meera Iyer,active,Stripe
+Kavya Nair,Payments,Backend Engineer,Sofia Marchetti,active,
+Tomas Lindqvist,Payments,Senior Engineer,Sofia Marchetti,left,
+Rohan Desai,Data,Data Engineering Manager,Meera Iyer,active,Snowflake
+Li Wei,Data,Data Engineer,Rohan Desai,active,
+Ananya Krishnan,Data,Analytics Engineer,Rohan Desai,left,
+Pooja Sharma,Product Engineering,Engineering Manager,Meera Iyer,active,
+Lucas Ferreira,Product Engineering,Software Engineer,Pooja Sharma,active,
+Ravi Menon,Product Engineering,Software Engineer,Pooja Sharma,active,
+Amara Nwosu,Product Engineering,Software Engineer,Pooja Sharma,active,
+Fatima Zahra,Product Engineering,Software Engineer,Pooja Sharma,left,
+Hannah Fischer,Revenue Operations,RevOps Manager,Carlos Mendes,active,
+Ibrahim Yusuf,Revenue Operations,Salesforce Admin,Hannah Fischer,active,Salesforce
+Nikhil Bhatt,Revenue Operations,Sales Analyst,Hannah Fischer,active,
+Yuki Tanaka,Marketing,Marketing Operations Manager,Carlos Mendes,active,
+Grace Thompson,Customer Support,Support Manager,Elena Petrova,active,
+Suresh Patil,Customer Support,Zendesk Admin,Grace Thompson,active,Zendesk
+Olivia Brandt,Customer Support,Support Operations Analyst,Grace Thompson,left,
+Vikram Rao,IT,IT Manager,Elena Petrova,active,Jira;Google Workspace
+Emily Carter,Finance,Finance Manager,Elena Petrova,active,
+Sanjay Gupta,Finance,Financial Analyst,Emily Carter,left,
+Aisha Khan,Security,Security Lead,Meera Iyer,active,
+Marcus Reid,Security,Security Engineer,Aisha Khan,active,
+Neha Joshi,Security,Security Analyst,Aisha Khan,active,
