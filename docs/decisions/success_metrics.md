@@ -22,3 +22,7 @@ Decided by the orchestrator after the wave 2 review, 2026-12-21. All targets are
 
 ## Not headlined
 Share auto-approved, decline rate, re-request rate, legacy keys claimed (tracked during the claim campaign).
+
+## Addendum 2026-12-21
+- Emergency guardrail also flags one person using the emergency path more than twice a month (from [emergency path](emergency_path.md)), as the brief states.
+- Escalation clock: a request moves to the backup decider when its own age passes the tier target (for Tier 3, 1 working day). The median and p90 are what we report.
