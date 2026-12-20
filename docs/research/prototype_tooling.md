@@ -3,7 +3,7 @@ type: Research Note
 title: Prototype and brief tooling options
 description: Fastest ways for one person to ship a clickable prototype behind a public no-sign-in link and a 2 page PDF brief, with current behaviour checked on 2026-12-21.
 tags: [research, tooling, prototype, pdf, hosting]
-generated: { by: claude-code/sonnet, at: 2026-12-20T21:37:14Z }
+generated: { by: claude-code/sonnet, at: 2026-12-20T22:24:00Z }
 sources:
   - resource: https://docs.netlify.com/deploy/create-deploys/
     title: Create deploys, Netlify Docs
@@ -23,6 +23,14 @@ sources:
     title: Deployment Protection, Vercel Academy
   - resource: https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits
     title: GitHub Pages limits, GitHub Docs
+  - resource: https://vercel.com/changelog/protect-production-deployments-for-free-on-every-plan
+    title: Protect production deployments for free on every plan, Vercel changelog (2026-09-09)
+  - resource: https://formsubmit.app/blog/github-pages-limits
+    title: GitHub Pages Limits in 2026, third party summary (2026-10-14)
+  - resource: https://wpdean.com/how-to-share-figma-prototype-without-account/
+    title: How to Share a Figma Prototype Without an Account, wpdean.com (2026-08-26, search snippet only)
+  - resource: https://tinidrop.com/blog/how-to-host-figma-prototype-live-link
+    title: How to Make a Figma Prototype Link Public, TiniDrop (2026-04-21, search snippet only)
   - resource: https://developers.cloudflare.com/pages/get-started/direct-upload/
     title: Direct Upload, Cloudflare Pages docs (2026-11-30)
   - resource: https://letaiworkforme.com/blog/framer-free-plan-2026
@@ -37,11 +45,13 @@ sources:
 
 Checked: 2026-12-21
 
+Revised: 2026-12-21 after review
+
 Scope: one person, using AI tools, ships (a) a clickable prototype at a public link with no sign-in and (b) a brief of at most 2 pages as a PDF. Search queries were generic. No assignment text was sent to any tool.
 
 ## Summary
 
-- Prototype: write one `index.html` with inline CSS and JS. No build step. Host it on Netlify (claimed free account) or GitHub Pages.
+- Prototype: write one `index.html` with inline CSS and JS. No build step. Host it on Netlify (claimed free account). Do not use a public GitHub repo: it would expose the answers.
 - Figma links are a risk. Figma Help says the "Anyone" audience works outside your organization. A 2023 forum thread reports a login prompt anyway. Unverified for today. Test in a private window before relying on it.
 - Slack Block Kit Builder needs a Slack sign-in, per third party sources only. Do not use it as the public prototype. Use it only to copy block layouts.
 - PDF: Typst 0.15.1 is installed and compiled a test file. Chrome headless print also worked. Pandoc, WeasyPrint and wkhtmltopdf are not installed.
@@ -73,8 +83,8 @@ Netlify Drop and CLI
 
 GitHub Pages
 - GitHub Docs: on GitHub Free, Pages works only for public repositories. Private repositories need a paid plan.
-- Third party summary (2026-10-14): 1 GB site size, 100 GB soft bandwidth, 10 builds an hour. Unverified against GitHub Docs.
-- Risk: the source of the prototype becomes public. Keep assignment text out of the repo and use a neutral repo name.
+- Third party summary (formsubmit.app, 2026-10-14): 1 GB site size, 100 GB soft bandwidth, 10 builds an hour. Unverified against GitHub Docs.
+- Not used: the assignment is confidential, and a public repo would expose the answers.
 
 Vercel
 - Vercel docs (2026-11-24): Deployment Protection controls access to preview and production URLs. Scope can be All Deployments, Standard Protection or None.
@@ -128,7 +138,7 @@ Walkthrough video fallback
 
 Recommended prototype stack: one `index.html` (inline CSS and JS), hosted on Netlify with a claimed free account.
 
-Why: no build, drag and drop or one CLI call, and a link that works without viewer sign-in once set to public. GitHub Pages is the fallback if Netlify shows a password or private screen.
+Why: no build, drag and drop or one CLI call, and a link that works without viewer sign-in once set to public. If Netlify shows a password or private screen, fix the site setting and retest. If that fails, use a walkthrough video.
 
 Commands (the user runs the public steps; the project rules say the user makes links public):
 
@@ -139,12 +149,7 @@ npx netlify-cli deploy --allow-anonymous --dir proto
 
 Then claim the site within 1 hour in the Netlify dashboard. Set it to public, redeploy to production, and open the URL in a private window. Not run here, so the exact output is unverified.
 
-Fallback on GitHub Pages (commands not run here):
-
-```shell
-gh repo create proto-demo --public --source=. --push
-gh api -X POST repos/OWNER/proto-demo/pages -f "source[branch]=main" -f "source[path]=/"
-```
+Fallback: Netlify with a neutral, unguessable site name (random letters, no assignment or company words) and `<meta name="robots" content="noindex">` in the page head. The other fallback is a walkthrough video.
 
 Recommended PDF stack: Typst, with Chrome headless as backup.
 
@@ -162,7 +167,7 @@ Set `#set page(paper: "a4", margin: 18mm)` and `#set text(size: 10pt)` in Typst.
 Risks
 - Link state: a "public" link can still show a password or login. Always test in a private window on desktop and on a phone.
 - Netlify claim window: an unclaimed site is gone after 1 hour. Claim it the same session.
-- Public repo on GitHub Pages exposes source. Keep it free of assignment text.
+- Do not put the prototype in a public repo. It would expose the answers.
 - Figma: unverified sign-in behaviour. Do not use it as the only link.
 - Slack Builder link needs sign-in. Do not put it in the submission.
 - Typst and Chrome output differ in fonts. Preview the PDF, not only the source.
@@ -173,4 +178,3 @@ Risks
 - Does an unclaimed Netlify Drop link show a password today? Sources conflict.
 - Does a new Cloudflare Pages Direct Upload project start public? Not confirmed.
 - Does the submission allow a link plus an attached video, or one link only?
-- Is the user happy with a public GitHub repo if Netlify fails?
