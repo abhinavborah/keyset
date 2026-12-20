@@ -22,7 +22,7 @@ Prototype: [link]
 
 = Problem
 
-The real problem is not a missing approval step. Nobody can say, for a given key, who owns it, why it exists or what it can reach. The leaked key took 3 days to trace for that reason. In a mock sample of 32 keys, 19 of 32 have no owner or no purpose (about 356 of the roughly 600 found, an estimate). 10 of 32 were made by someone who left. 6 of 32 were unused for over 180 days. 3 of 32 have something depending on them and no owner, so nobody can safely turn them off. The old IT process took 5 days and a personal key takes 2 minutes, so a slow rule gets bypassed. Approval is the cheap moment to capture the answer.
+The real problem is not a missing approval step. Nobody can say, for a given key, who owns it, why it exists or what it can reach. The leaked key took 3 days to trace for that reason. In a mock sample of 32 keys, 19 of 32 have no owner or no purpose (about 356 of the roughly 600 found, an estimate). 10 of 32 were made by someone who left. 6 of 32 were unused for over 180 days. 3 of 32 have something depending on them and no owner, so nobody can safely turn them off. One is K-027, which keeps Stripe payments working; its creator left and nobody owns it. The old IT process took 5 days and a personal key takes 2 minutes, so a slow rule gets bypassed. Approval is the cheap moment to capture the answer.
 
 = Solution
 
@@ -36,7 +36,7 @@ The real problem is not a missing approval step. Nobody can say, for a given key
   [1], [Read-only, no sensitive data, not org-wide], [Auto-approve, logged], [under 5 minutes], [90 days],
   [2], [Other write, or read of sensitive data], [Tool admin], [median under 4 working hours], [90 days],
   [3], [Admin or key-creating scope, org-wide, or write to sensitive data], [Tool admin, then one security person], [median under 1 working day], [30 days],
-  [Emergency], [Open incident, link given; admin scope pages the on-call tool admin, 15 minutes], [Self-serve, security reviews next working day], [instant], [4 hours],
+  [Emergency], [Open incident, link given; write at most, no admin. Admin scope pages the on-call tool admin, 15 minutes], [Self-serve, security reviews next working day], [instant], [4 hours],
 )
 
 At 40 requests a month (using the Table A tier mix as an assumption), 8 are auto-approved in minutes, 32 go to tool admins and 15 of those also go to security, which is about 5 a month for each of the 3 security people. Security keeps a pre-approved list: a Tier 2 request type approved as asked 10 times in a row can move to auto-approve.
@@ -71,7 +71,7 @@ Left out for now: automatic scanning of every tool (a monthly audit-log check is
 + *Time to grant*, median and p90 (9 in 10) by tier. Tier 1 under 5 minutes. Tier 2 median under 4 working hours, p90 under 1 working day. Tier 3 median under 1 working day, p90 under 2 working days.
 + *Bypass rate*, the failure warning: monthly share of integration and bot tokens created with no approved request. Target under 5% by the end of the first quarter. Failure threshold: above 10% in any month, or rising two months in a row. A rising bypass rate means the process is too slow or too hard, even if every other number looks good.
 
-Guardrails: expired unused keys stopped on time, 98% or more; rubber-stamp signal, 100% approvals over 20 or more decisions or a median under 10 seconds triggers a re-check of a sample; emergency share under 5% of grants, each reviewed the next working day.
+Guardrails: expired unused keys stopped on time, 98% or more; rubber-stamp signal, 100% approvals over 20 or more decisions or a median under 10 seconds triggers a re-check of a sample; emergency share under 5% of grants and no one using it more than twice a month, each reviewed the next working day.
 
 = Assumptions and open questions
 
