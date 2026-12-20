@@ -14,17 +14,20 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 TODAY = date(2026, 12, 21)
 SCALE_TO = 600
+MIN_SCALE_COUNT = 5  # scale a share to 600 only when it rests on at least this many keys
+REQUESTS_PER_MONTH = 40
 
-A_COLS = ["key_id", "tool", "key_name", "scopes", "access_level", "data_sensitivity",
+A_COLS = ["key_id", "tool", "key_name", "scopes", "target", "access_level", "data_sensitivity",
           "environment", "purpose", "created_by", "creator_status", "owner", "created_at",
           "last_used_at", "depends_on", "duplicate_of", "tier", "flag"]
-B_COLS = ["request_id", "requester", "team", "manager", "tool", "scopes_requested", "purpose",
-          "duration", "urgency", "incident_link", "matched_existing_key", "tier", "path",
-          "decider", "outcome", "suggested_narrower_scope"]
+B_COLS = ["request_id", "requester", "team", "manager", "tool", "scopes_requested", "target",
+          "access_level", "data_sensitivity", "environment", "purpose", "duration", "urgency",
+          "incident_link", "matched_existing_key", "related_key", "tier", "path", "decider",
+          "second_decider", "outcome", "suggested_narrower_scope"]
 P_COLS = ["name", "team", "role", "manager", "status", "tools_admin"]
 TOOLS = ["Slack", "Salesforce", "GitHub", "Jira", "Zendesk", "Datadog", "PagerDuty",
          "Snowflake", "Stripe", "Google Workspace"]
-SPECIAL_DECIDERS = {"Auto-approve", "Self-serve"}
+SPECIAL_DECIDERS = {"Auto-approve", "Self-serve", ""}  # "" = reuse path, the key owner acts
 # scopes that create keys or span the whole org: always Tier 3
 BROAD_SCOPES = {"admin:org", "admin.directory.user", "admin.directory.group", "api_keys:write"}
 
@@ -47,21 +50,36 @@ def days_ago(s):
     return (TODAY - date.fromisoformat(s)).days
 
 
-def tier_for(row):
-    """Tier rules from decision_roles.md (highest factor wins)."""
-    scopes = {s.strip() for s in row["scopes"].split(";")}
+def tier_fn(row):
+    """The one tier rule, from decision_roles.md (highest factor wins). Works on a row of either table.
+
+    Production = serves customers or moves money; the environment column carries that label
+    (Slack, Jira and Google Workspace are never prod).
+    Sensitive = customer or payment data.
+    """
+    if row.get("urgency") == "emergency":
+        return "Emergency"
+    scopes = {s.strip() for s in (row.get("scopes") or row["scopes_requested"]).split(";")}
     acc, sens, env = row["access_level"], row["data_sensitivity"], row["environment"]
+    sensitive = sens in ("customer", "payment")
     if acc == "admin" or scopes & BROAD_SCOPES:
-        return 3
-    if acc == "write" and (env == "prod" or sens in ("customer", "payment")):
-        return 3
-    if acc == "read" and sens == "public" and len(scopes) == 1:
-        return 1
-    return 2
+        return "3"
+    if acc == "write":
+        return "3" if env == "prod" or sensitive else "2"
+    return "2" if sensitive else "1"  # read-only, one tool
 
 
 def pct(n, d):
     return round(100 * n / d, 1)
+
+
+def est(c, d):
+    """Scale a share to SCALE_TO keys; None when the count is too small to scale."""
+    return round(c / d * SCALE_TO) if c >= MIN_SCALE_COUNT else None
+
+
+def est_txt(e):
+    return f"about {e} (estimate)" if e is not None else "not scaled (under 5 keys)"
 
 
 people_rows = read("people.csv", P_COLS)
@@ -87,6 +105,9 @@ for p in people_rows:
         check(p["status"] == "active", f"people: leaver {p['name']} is a tool admin")
 for t in TOOLS:
     check(admins.get(t), f"no tool admin for {t}")
+    check(len(admins.get(t, [])) <= 2, f"more than 2 admins for {t}")
+for t in ("Slack", "GitHub", "Salesforce", "Stripe"):
+    check(len(admins.get(t, [])) == 2, f"{t} needs 2 admins")
 
 # ---- table A row checks
 ids = {r["key_id"]: r for r in a}
@@ -110,7 +131,7 @@ for r in a:
         check(r["duplicate_of"] != k, f"{k}: duplicate of itself")
         if r["duplicate_of"] in ids:
             check(ids[r["duplicate_of"]]["tool"] == r["tool"], f"{k}: duplicate across tools")
-    check(r["tier"] == str(tier_for(r)), f"{k}: tier {r['tier']} but rules give {tier_for(r)}")
+    check(r["tier"] == tier_fn(r), f"{k}: tier {r['tier']} but rules give {tier_fn(r)}")
 
 # ---- required rows
 left = [r for r in a if r["creator_status"] == "left"]
@@ -130,6 +151,16 @@ expect_tier = {"R-001": "1", "R-002": "3", "R-003": "2", "R-004": "Emergency"}
 for r in b:
     q = r["request_id"]
     check(q in expect_tier and r["tier"] == expect_tier[q], f"{q}: tier {r['tier']}")
+    check(r["tier"] == tier_fn(r), f"{q}: tier {r['tier']} but rules give {tier_fn(r)}")
+    check(r["access_level"] in ("read", "write", "admin"), f"{q}: access_level")
+    check(r["data_sensitivity"] in ("public", "internal", "customer", "payment"), f"{q}: sensitivity")
+    check(r["environment"] in ("prod", "non-prod"), f"{q}: environment")
+    check(r["target"] != "", f"{q}: empty target")
+    if r["second_decider"]:
+        sd = people.get(r["second_decider"])
+        check(sd is not None and sd["team"] == "Security" and sd["status"] == "active", f"{q}: second_decider not an active security person")
+    if r["related_key"]:
+        check(r["related_key"] in ids, f"{q}: related_key not in table A")
     check(r["tool"] in TOOLS, f"{q}: unknown tool")
     check(r["requester"] in people, f"{q}: unknown requester")
     if r["requester"] in people:
@@ -137,7 +168,7 @@ for r in b:
         check(people[r["requester"]]["team"] == r["team"], f"{q}: team differs from people.csv")
         check(people[r["requester"]]["status"] == "active", f"{q}: requester left")
     if r["decider"] in SPECIAL_DECIDERS:
-        pass
+        check(r["decider"] != "" or r["matched_existing_key"], f"{q}: empty decider without a matched key")
     else:
         check(r["decider"] in people, f"{q}: unknown decider {r['decider']}")
         check(r["decider"] in admins.get(r["tool"], []), f"{q}: decider is not admin of {r['tool']}")
@@ -151,6 +182,15 @@ for r in b:
             check(m["tool"] == r["tool"], f"{q}: matched key is another tool")
 by_id = {r["request_id"]: r for r in b}
 check(by_id["R-003"]["matched_existing_key"] == dup_original, "R-003 must match the original Slack deploy-alerts key")
+m3, r3 = ids[dup_original], by_id["R-003"]
+split = lambda x: {t.strip() for t in x.split(";")}
+check(m3["tool"] == r3["tool"] and split(m3["scopes"]) == split(r3["scopes_requested"]) and m3["target"] == r3["target"],
+      "R-003 must match K-002 on tool plus scopes plus target")
+r1, k1 = by_id["R-001"], ids.get(by_id["R-001"]["related_key"], {})
+check(k1.get("created_by") == r1["requester"] and not k1.get("owner") and days_ago(k1["last_used_at"]) > 90,
+      "R-001 related_key must be the requester's own unused key with no owner")
+r4, k4 = by_id["R-004"], ids.get(by_id["R-004"]["related_key"], {})
+check(k4.get("tool") == "Stripe" and not k4.get("owner") and k4.get("depends_on"), "R-004 related_key must be the ownerless Stripe key with a dependency")
 check(by_id["R-004"]["incident_link"].startswith("INC-"), "R-004 needs an incident link")
 check(by_id["R-002"]["tool"] == "GitHub" and by_id["R-002"]["scopes_requested"] == "admin:org", "R-002 must ask GitHub org admin")
 check(by_id["R-004"]["tool"] == "Stripe", "R-004 must be Stripe")
@@ -181,18 +221,28 @@ stats = {"keys_total": n, "scaled_to_keys": SCALE_TO, "as_of": TODAY.isoformat()
 lines = []
 for key, desc, fn in defs:
     c = sum(1 for r in a if fn(r))
-    est = round(c / n * SCALE_TO)
-    stats[key] = {"count": c, "of": n, "percent": pct(c, n), "estimate_at_600": est, "formula": f"count({desc}) / {n} * 100"}
-    lines.append((key, desc, c, pct(c, n), est))
+    e = est(c, n)
+    stats[key] = {"count": c, "of": n, "percent": pct(c, n), "estimate_at_600": e, "formula": f"count({desc}) / {n} * 100"}
+    lines.append((key, desc, c, pct(c, n), e))
 dup_pairs = len({r["duplicate_of"] for r in a if r["duplicate_of"]})
-stats["duplicate_pairs"] = {"count": dup_pairs, "estimate_at_600": round(dup_pairs / n * SCALE_TO),
+stats["duplicate_pairs"] = {"count": dup_pairs, "estimate_at_600": est(dup_pairs, n),
                             "formula": "count(distinct duplicate_of values among keys with duplicate_of set)"}
-# keys with at least one of: no owner, no purpose, creator left (the "nobody can say" group)
+# keys with no owner or no purpose (the "nobody can say" group); creator_left is a separate stat above
 no_answer = sum(1 for r in a if not r["owner"] or not r["purpose"])
 stats["no_owner_or_no_purpose"] = {"count": no_answer, "of": n, "percent": pct(no_answer, n),
-                                   "estimate_at_600": round(no_answer / n * SCALE_TO),
+                                   "estimate_at_600": est(no_answer, n),
                                    "formula": f"count(owner empty OR purpose empty) / {n} * 100"}
 stats["by_tier"] = {t: sum(1 for r in a if r["tier"] == t) for t in ("1", "2", "3")}
+# monthly load: Table A tier mix used as the assumption for new requests (a guess, see Limit)
+load = {
+    "requests_per_month": REQUESTS_PER_MONTH,
+    "auto_approved": round(REQUESTS_PER_MONTH * stats["by_tier"]["1"] / n),
+    "tool_admin_decisions": round(REQUESTS_PER_MONTH * (stats["by_tier"]["2"] + stats["by_tier"]["3"]) / n),
+    "security_reviews": round(REQUESTS_PER_MONTH * stats["by_tier"]["3"] / n),
+    "formula": f"40 * tier share in Table A; tool admin = tier 2 + tier 3 (first step); security = tier 3 (second step); emergency grants not counted",
+    "is_estimate": True,
+}
+stats["monthly_load_at_40"] = load
 stats["leavers"] = sum(1 for p in people_rows if p["status"] == "left")
 stats["table_b_tiers"] = {r["request_id"]: r["tier"] for r in b}
 stats["required_rows"] = {
@@ -203,18 +253,22 @@ stats["required_rows"] = {
     "important_dependency_no_owner": [r["key_id"] for r in dep_no_owner],
 }
 
-out = {"table_a": a, "table_b": b, "stats": stats}
+tool_admins = {t: admins[t] for t in TOOLS}
+out = {"table_a": a, "table_b": b, "stats": stats, "people": people_rows, "tool_admins": tool_admins}
 (HERE / "kestrel_data.json").write_text(json.dumps(out, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 md = ["# Derived numbers", "",
       f"Computed by build_data.py from table_a_keys.csv ({n} keys), as of {TODAY.isoformat()}. "
-      f"Estimates scale each share to {SCALE_TO} keys (estimate, not a count).", "",
+      f"Estimates scale a share to {SCALE_TO} keys only when it rests on {MIN_SCALE_COUNT} or more keys (estimate, not a count); smaller counts are sample counts.", "",
       "| Number | Formula | Count | Share | Estimate at 600 |", "|---|---|---|---|---|"]
-for key, desc, c, p, est in lines:
-    md.append(f"| {key} | count({desc}) / {n} | {c} of {n} | {p}% | about {est} (estimate) |")
-md.append(f"| duplicate_pairs | distinct duplicate_of values | {dup_pairs} | | about {stats['duplicate_pairs']['estimate_at_600']} (estimate) |")
-md.append(f"| no_owner_or_no_purpose | count(owner empty OR purpose empty) / {n} | {no_answer} of {n} | {pct(no_answer, n)}% | about {stats['no_owner_or_no_purpose']['estimate_at_600']} (estimate) |")
+for key, desc, c, p, e in lines:
+    md.append(f"| {key} | count({desc}) / {n} | {c} of {n} | {p}% | {est_txt(e)} |")
+md.append(f"| duplicate_pairs | distinct duplicate_of values | {dup_pairs} | | {est_txt(stats['duplicate_pairs']['estimate_at_600'])} |")
+md.append(f"| no_owner_or_no_purpose | count(owner empty OR purpose empty) / {n} | {no_answer} of {n} | {pct(no_answer, n)}% | {est_txt(stats['no_owner_or_no_purpose']['estimate_at_600'])} |")
 md += ["", f"Tier mix in Table A: tier 1 {stats['by_tier']['1']}, tier 2 {stats['by_tier']['2']}, tier 3 {stats['by_tier']['3']}.",
+       f"Monthly load at {REQUESTS_PER_MONTH} requests (estimate, uses the Table A tier mix as the assumption): "
+       f"{load['auto_approved']} auto-approved, {load['tool_admin_decisions']} tool admin decisions (tier 2 and tier 3 first step), "
+       f"{load['security_reviews']} security reviews (tier 3 second step). Emergency grants and their next-day review are not counted.",
        f"People who left: {stats['leavers']} of {len(people_rows)}.", "",
        "Required rows: " + "; ".join(f"{k}: {', '.join(v)}" for k, v in stats["required_rows"].items()) + ".", "",
        "Limit: the 32 keys are a mock sample built to look like a 500-person company. Scaling to 600 assumes the sample is representative. This is a guess, not a measurement.", ""]
