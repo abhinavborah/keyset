@@ -3,7 +3,7 @@ type: Research Note
 title: Industry data on key sprawl and leaks
 description: Dated, sourced numbers on leaked, stale and unowned machine credentials, with five documented incidents, for framing an API key lifecycle design.
 tags: [research, nhi, secrets, api-keys, sprawl]
-generated: { by: claude-code/sonnet, at: 2026-12-20T21:38:51Z }
+generated: { by: claude-code/sonnet, at: 2026-12-20T22:18:00Z }
 sources:
   - resource: https://blog.gitguardian.com/the-state-of-secrets-sprawl-2026/
     title: GitGuardian, The State of Secrets Sprawl 2026 (blog summary, 2026-03-17). Vendor data.
@@ -33,6 +33,8 @@ sources:
 
 Checked: 2026-12-21
 
+Revised: 2026-12-21 after review
+
 ## Summary
 
 - Public leaks keep growing. GitGuardian counted 28.65 million new hardcoded secrets on public GitHub in 2025, up 34% (vendor data, 2026 report).
@@ -40,7 +42,7 @@ Checked: 2026-12-21
 - Private code is worse. Internal repos are about 6 times more likely than public ones to hold hardcoded secrets, and about 28% of incidents start outside code, in Slack, Jira and Confluence (GitGuardian).
 - Machine identities far outnumber people: 82 to 1 (CyberArk survey, 2025) up to 144 to 1 (Entro, H1 2025). The two figures use different methods.
 - Ownership and cleanup fail. Entro found 91% of former-employee tokens never revoked and 40% of valid secrets unused (vendor data, older report).
-- Verizon DBIR 2026: credential abuse was the entry point in 13% of breaches, second to vulnerability exploitation at 31%. Not the top vector now, still large.
+- Verizon DBIR 2026: press coverage gave 13% for credential abuse and 31% for vulnerability exploitation. Unverified: a cited page did not confirm these figures.
 
 ## Findings
 
@@ -53,7 +55,7 @@ Source: GitGuardian, State of Secrets Sprawl 2026 (5th edition, published 2026-0
 - 28.65 million new hardcoded secrets added to public GitHub commits in 2025. Up 34% year over year, the largest yearly jump the vendor recorded.
 - Public GitHub commits grew 43% and active developers grew 33% in the same period.
 - AI service secrets: 1,275,105 leaked, up 81%.
-- AI-assisted commits (Claude Code) leaked at about twice the 1.5% baseline for public commits. The report says the human workflow, not the tool alone, causes this.
+- AI-assisted commits (Claude Code) leaked at 3.2% vs 1.5% for public commits overall. The report says the human workflow, not the tool alone, causes this.
 - 24,008 unique secrets in MCP config files on public GitHub. 2,117 were valid (8.8% of MCP findings).
 
 ### 2. Leaks that stay valid
@@ -79,7 +81,7 @@ Same source, same report.
 - A 2026 CyberArk and Palo Alto Networks page states 109 to 1 (2026 Identity Security Landscape). Vendor data, seen only as a search snippet, not read in full.
 - Entro Labs, H1 2025: 144 to 1, counted in its customers' environments. Machine identities up 44% in one year, the ratio up 56%. Vendor data, via secondary pages (Praesidia, NHI Mgmt Group).
 - The numbers differ because one is a survey and one is a count in one vendor's customer base. Cite the range, not an average.
-- Relevant size: CyberArk's survey population (500 or more employees) matches a 500-person company. At 82 to 1, 500 people imply about 41,000 machine identities. This is my arithmetic, not a vendor claim. Treat as an upper-order guess for a software company.
+- Relevant size: CyberArk's survey population (500 or more employees) matches a 500-person company. At 82 to 1, 500 people imply about 41,000 machine identities. This is my arithmetic, not a vendor claim. Treat as an upper-order guess for a software company. This implies a very large count that contradicts a mock scenario of about 600 keys, so do not use the ratio in recommendations.
 
 ### 5. Ownership, staleness, permissions
 
@@ -96,11 +98,11 @@ Source: Entro Labs, first Entro Labs publication, PDF dated 2024-09-12 and title
 
 ### 6. Credential misuse in breaches
 
-Source: Verizon 2026 Data Breach Investigations Report, covering 2025. Read through SecurityWeek and Help Net Security, not the report itself. Not vendor marketing data, but not a primary read.
+Source: Verizon 2026 Data Breach Investigations Report, covering 2025. Read through SecurityWeek and Help Net Security, not the report itself. Not vendor marketing data, but not a primary read. The 13%, 31% and 48% figures below are unverified: a cited page did not confirm them. The 95 days and 23% figures are confirmed.
 
-- Credential abuse: 13% of breaches. It was the top entry point in the 2025 DBIR.
-- Vulnerability exploitation: 31% of breaches, first time in 19 years it beat stolen credentials.
-- Third-party involvement in breaches: 48% of the total, up 60% year on year.
+- Credential abuse: 13% of breaches (unverified). It was the top entry point in the 2025 DBIR.
+- Vulnerability exploitation: 31% of breaches (unverified), first time in 19 years it beat stolen credentials.
+- Third-party involvement in breaches: 48% of the total, up 60% year on year (unverified).
 - Infostealers feed ransomware: half of ransomware victims with a prior credential leak were hit within 95 days.
 - Only 23% of third-party organizations fully fixed missing or weak MFA on cloud accounts. Weak passwords and permission errors take close to eight months to fix for half of all findings.
 
@@ -116,13 +118,15 @@ Notes: Sourcegraph, Mercedes and Dropbox details come from search snippets, beca
 
 ## Implications for the assignment
 
-The 3 strongest numbers to quote, and the symptom each maps to:
+The brief must use the mock-data numbers for the Problem section. Use at most one industry line in the brief. The rest is for the call.
 
-1. **64% of secrets valid in 2022 still valid in January 2026** (GitGuardian, vendor data, 2026). Symptom: keys are created but not turned off. This supports a default expiry date on every key and an owner who must renew it.
-2. **82 to 144 machine identities per human** (CyberArk 2025 survey; Entro H1 2025). Symptom: a company cannot review keys by hand at this scale. This supports a request flow that records owner, purpose and system at creation, so review is not a hunt.
-3. **91% of former-employee tokens never revoked, and 40% of valid secrets unused** (Entro Labs, vendor data, older report). Symptom: keys outlive the person and the need. This supports tying key ownership to the HR leaver event and a "last used" check that triggers shut-off.
+One line for the brief: **64% of secrets valid in 2022 were still valid in January 2026** (GitGuardian, vendor data, 2026). Symptom: keys are created but not turned off. This supports a default expiry date on every key and an owner who must renew it.
 
-Supporting context line for the brief: credential abuse caused 13% of breaches in the Verizon 2026 DBIR, and Okta (2023) and Dropbox Sign (2024) were both hit through a service account.
+Supporting context for the call:
+
+- Entro Labs: 91% of former-employee tokens never revoked, and 40% of valid secrets unused. Do not headline these. The label placement is uncertain and the report is older vendor data (PDF dated 2024-09-12). Symptom: keys outlive the person and the need. This supports tying key ownership to the HR leaver event and a "last used" check that triggers shut-off.
+- Credential abuse was cited at 13% of breaches in the Verizon 2026 DBIR (unverified), and Okta (2023) and Dropbox Sign (2024) were both hit through a service account.
+- The 82 to 144 machine identities per human ratio is not used in recommendations (see Findings, section 4).
 
 Source trust, in order: Verizon DBIR (neutral, large sample), then company postmortems (Okta, CircleCI), then GitGuardian (large public data set, but it sells scanning), then CyberArk and Entro (vendor surveys and customer-base counts). I went deep on GitGuardian and the DBIR because they feed a number I can quote. I stayed shallow on the vendor ratios because the methods differ and I only had secondary pages.
 
@@ -132,5 +136,5 @@ Source trust, in order: Verizon DBIR (neutral, large sample), then company postm
 - Share of keys with no owner: not found. Check the full CyberArk or Astrix report.
 - The CyberArk 82 to 1 and Entro 144 to 1 figures were read through secondary pages. Open the original reports before quoting in the interview.
 - The Entro PDF date (2024-09-12) does not match its "2025" title. Confirm which report year to cite.
-- DBIR numbers come from press coverage. Confirm 13% and 31% in the report itself.
+- DBIR numbers come from press coverage. Confirm 13%, 31% and 48% in the report itself.
 - Shai-Hulud 2 CI/CD runner share was not captured.

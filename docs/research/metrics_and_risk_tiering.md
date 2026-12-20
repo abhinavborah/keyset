@@ -3,7 +3,7 @@ type: Research Note
 title: Metrics and risk tiering for access requests
 description: How to measure an access or credential request process, how to tier requests by risk, and what to recommend for an API key request process.
 tags: [research, metrics, risk-tiering, api-keys, access-requests]
-generated: { by: claude-code/sonnet, at: 2026-12-20T21:38:41Z }
+generated: { by: claude-code/sonnet, at: 2026-12-20T22:20:00Z }
 sources:
   - id: nhimg-rubber
     resource: https://nhimg.org/access-review-rubber-stamping-guide
@@ -38,6 +38,8 @@ sources:
 
 Checked: 2026-12-20
 
+Revised: 2026-12-21 after review
+
 ## Summary
 
 - Measure four clocks, not one: intake, decision, fulfillment, removal. A single "time to close" hides the broken step.
@@ -45,7 +47,7 @@ Checked: 2026-12-20
 - Rubber-stamping is measurable from decision logs: approval rate, decision latency, burst approvals, and an independent re-check sample.
 - Tier by blast radius and reversibility: action (read, write, admin), data sensitivity, environment, scope breadth, lifetime. Auto-approve only the low end, with a short expiry.
 - Real products split the same way: no approval for public or read-only, owner approval for write or sensitive, extra proof for admin or production.
-- Recommended set for a take-home brief: 3 headline metrics (median time to grant by tier, bypass rate, share of keys with owner and purpose) plus 3 guardrails.
+- Recommended set for a take-home brief: 3 headline metrics (time to name a key's owner in a monthly drill, median time to grant by tier, bypass rate) plus 3 guardrails. Share of keys with owner and purpose is a lagging outcome metric: track it, but do not headline it.
 
 ## Findings
 
@@ -66,7 +68,7 @@ Candidate metrics. Type: L = leading (predicts a future problem), G = lagging (r
 | Time to grant, median and p90 | Request submitted to working key, by tier | G | Report p90 because a fast median can hide a long tail. Split by tier. |
 | Share auto-approved | Requests granted with no human step / all requests | L | Rises if tiering works. Pair with the bypass and expiry guardrails, or it only shows a loosened gate. |
 | Bypass rate | Keys found by discovery with no matching approved request / all live keys | C | Strongest failure signal. Needs discovery (secret scanning, provider key lists, gateway logs). Rises if the process is too slow or too hard. |
-| Keys with owner and purpose | Live keys with a named owner and stated purpose / all live keys | L | NHI Mgmt Group lists this first, target "up, towards 100%".[^2] |
+| Keys with owner and purpose | Live keys with a named owner and stated purpose / all live keys | G | NHI Mgmt Group lists this first, target "up, towards 100%".[^2] It is a lagging outcome metric. |
 | Revoked or expired on time | Keys removed by their end date / keys that reached an end date | G | Measures the fourth clock. Also track keys past their rotation date. |
 | Emergency path usage | Break-glass grants / all grants, plus share reviewed within a set time | C | A high share means the normal path is too slow. An unreviewed share means no control. |
 | Approver decline or override rate | Declines, and approvals changed after review / decisions | L | Near zero can mean rubber-stamping. Very high can mean unclear rules for requesters. |
@@ -118,7 +120,7 @@ The same vendor claims risk-adaptive approval cuts low-risk review volume by 50 
 - Okta Identity Governance: a super admin sets access request conditions: who can request, what access level, for how long. Access is auto-revoked at expiry. Approval sequences are reusable, and they may contain no approval task (so auto-approve) even for some admin role conditions.[^7]
 - Multiplier SLA article: four tiers named standard, sensitive, elevated, emergency, with faster decision, shorter duration and stricter removal as risk rises. It says target minutes can change but the ordering should not, and that requester seniority should not set the target.[^1]
 
-Common pattern: the rule is about the resource and the action, never about who is asking.
+Common pattern: seniority should not set the target (Multiplier).[^1] Note that some tools route by requester type (employee vs contractor), so "who is asking" can still matter as a signal. It should not be about rank.
 
 ### 5. How strong PM briefs present metrics
 
@@ -133,11 +135,12 @@ From the guardrail and leading/lagging sources, not from any real brief (I found
 
 ### Recommended metric set
 
-Headline (show these three):
+Headline (show these three, chosen from the four below):
 
-1. Median and p90 time to grant, by tier. Example targets: Tier 1 under 5 minutes (auto), Tier 2 median under 1 working day, Tier 3 median under 2 working days. Type: lagging. Fails if p90 is over 2x the median, or Tier 2 and 3 targets slip for two weeks.
-2. Bypass rate: keys found live with no approved request, over all live keys. Example target: under 5% at 90 days, falling each month. Type: counter metric, and the main failure warning. If it rises, the process is too slow or too hard.
-3. Keys with a named owner and stated purpose. Example target: 95% at 90 days, 100% of new keys at creation. Type: leading.
+1. Time to name a key's owner and reach them, in a monthly drill of 5 keys. Target: under 15 minutes, against 3 days today (the leaked-key incident). This is the real-problem metric (see docs/decisions/real_problem.md). Type: lagging.
+2. Median and p90 time to grant, by tier. Example targets: Tier 1 under 5 minutes (auto), Tier 2 median under 4 working hours, Tier 3 median under 1 working day (see docs/decisions/decision_roles.md). Type: lagging. Fails if p90 is over 2x the median, or Tier 2 and 3 targets slip for two weeks.
+3. Bypass rate: keys found live with no approved request, over all live keys. Example target: under 5% at 90 days, falling each month. Type: counter metric, and the main failure warning. If it rises, the process is too slow or too hard.
+4. Keys with a named owner and stated purpose. Example target: 95% at 90 days, 100% of new keys at creation. Type: lagging outcome. Supporting line only, because the PDF asks for 2 or 3 numbers.
 
 Guardrails (show these three, with a stop rule):
 
@@ -149,7 +152,7 @@ Also track, but do not headline: share auto-approved (expect 50 to 70% of reques
 
 All targets above are my proposals. They are not from a source. State them in the brief as starting targets to tune after 30 days of data.
 
-For the brief, the PDF asks for 2 or 3 numbers with at least one warning signal. Use metrics 1 to 3, and name bypass rate as the warning. Put the guardrails in one line each.
+For the brief, the PDF asks for 2 or 3 numbers with at least one warning signal. Use metrics 1 to 3, and name bypass rate as the warning. Show metric 4 as a supporting line. Put the guardrails in one line each.
 
 ### Recommended tier model
 
@@ -157,13 +160,14 @@ Score on two questions first: what can the key do, and what can it reach. Then a
 
 | Tier | Typical request | Path | Max lifetime |
 |---|---|---|---|
-| 1 Low | Read-only, non-production or public data, one resource | Auto-approve. Log owner and purpose. | 30 days, renewable once |
+| 1 Low | Read-only, non-production or public data, one resource | Auto-approve. Log owner and purpose. | Expiry plus owner-confirmed renewal, with a last-used check. No hard cap. |
 | 2 Medium | Write in non-production, or read of internal or sensitive data in production | Key owner's manager or the service owner approves | 90 days |
 | 3 High | Write or admin in production, customer or payment data, broad scope | Service owner plus security approval, written purpose | 30 days, then re-approve |
 | Emergency | Urgent production fix | Break-glass: instant, auto-expires in 4 hours, mandatory review | 4 hours |
 
 Rules:
-- Any admin or key-creating scope is Tier 3 regardless of other factors.
+- Any admin or key-creating scope is Tier 3 regardless of other factors. This conflicts with the emergency path, which grants at once. docs/decisions/emergency_path.md resolves it: emergency is capped at write, and admin scope needs on-call tool admin approval within 15 minutes.
+- Tier 1 has no hard lifetime cap, because a hard cap breaks keys something depends on. Renewal follows docs/decisions/v1_scope.md item 3: reminders before expiry, one-click owner renewal that shows last used, and no renewal of keys unused for 90 days without a reason.
 - Highest factor wins. One high factor moves the whole request up.
 - Every tier has an expiry. No key without an end date.
 - The tier is shown to the approver with the reason, so the decision needs no guesswork.

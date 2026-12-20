@@ -3,7 +3,7 @@ type: Research Note
 title: "Oleria company context and vocabulary"
 description: "What Oleria builds, who buys it, how it talks about non-human identities and access, and what that means for the API key assignment."
 tags: [research, oleria, nhi, vocabulary]
-generated: { by: claude-code/sonnet, at: 2026-12-20T21:52:00Z }
+generated: { by: claude-code/sonnet, at: 2026-12-20T22:16:30Z }
 sources:
   - resource: https://www.oleria.com
     title: "Identity Governance for Humans, NHIs & AI Agents | Oleria"
@@ -25,13 +25,13 @@ sources:
     title: "Access requests - Oleria Identity Security"
   - resource: https://docs.oleria.com/governance/approval-chains
     title: "Approval chains - Oleria Identity Security"
-  - resource: https://in.linkedin.com/in/abhishek1846
-    title: "Staff PM at Oleria (public LinkedIn headline, search snippet only)"
 ---
 
 # Oleria company context and vocabulary
 
 Checked: 2026-12-21
+
+Revised: 2026-12-21 after review
 
 ## Summary
 
@@ -39,7 +39,7 @@ Checked: 2026-12-21
 - API keys are a named product topic. Oleria lists "service accounts, API keys, tokens, bots" as non-human identities (NHIs) and says it "assigns an owner, tracks activity and credential age, and reviews access so nothing keeps privileges after its purpose ends."
 - Its main principles: one graph for all identities, an accountable owner for each one, proof of real use, and review that leads to a fix.
 - Stage: over $60M raised (seed $8M, Series A $33M, $19M in late 2025). Jagadeesh Kunda is CEO. Jim Alkove is Executive Chairman. Headquarters: Bellevue, Washington.
-- India: Oleria has a Bengaluru office and hires there (engineering, sales, design). The mentor is a Staff PM in Bengaluru (public headline).
+- India: Oleria has a Bengaluru office and hires there (engineering, sales, design).
 - Oleria already ships access requests with approval chains, time-bound grants, access reviews and NHI ownership campaigns. A good answer must fit this model, not ignore it.
 
 ## Findings
@@ -57,20 +57,19 @@ Checked: 2026-12-21
 - Sales copy targets "CISOs, IAM leaders, and identity security buyers across enterprise and state/federal accounts" (from a public job post snippet).
 - Customers shown: Vimeo and Aireon on the home page. Claimed results: "45 min to a full picture of access" and "217 orphaned accounts found on day one".
 - The 18 Nov 2026 release cites a U.S. state agency with more than 3,300 NHIs, where 97% "had no owner on record". Treat these as vendor claims.
-- Mandos lists about 75 employees. This is a third-party estimate, unverified.
+- Company page (oleria.com/company): "50+ team members".
 
 ### Funding, founders, location
 
 - Company page: "over $60M across an $8M seed round (March 2023, led by Salesforce Ventures), a $33M Series A (led by Evolution Equity Partners), and a subsequent $19M round in late 2025."
 - GeekWire (7 Nov 2025) confirms the $19M round from an SEC filing and the $60M total. It describes Alkove as a former chief trust officer at Salesforce.
 - Company page now lists Jim Alkove as "Executive Chairman, Co-founder" and Jagadeesh Kunda as "Chief Executive". A Mandos timeline entry dates the CEO change to Sep 2026. I did not open the primary release for this date. Unverified.
-- Founding year differs by source (2022 on Tracxn, 2023 on GeekWire). Avoid stating one.
+- Founded 2022 (company page).
 - Bellevue, WA is the HQ in the Nov 2026 release. Older articles say Seattle.
 
 ### India and Bengaluru
 
-- LinkedIn job listings show Oleria roles in Bengaluru: backend engineer (onsite), IT engineer, design engineer, AI applications engineer, SDR for EMEA/APAC.
-- A public LinkedIn post by the mentor thanks the DSCI and Oleria teams for a collaboration on non-human identity governance. I did not open it. I use it only as a hint that India outreach exists.
+- Public job listings show Oleria roles in Bengaluru: backend engineer (onsite), IT engineer, design engineer, AI applications engineer, SDR for EMEA/APAC.
 
 ### What Oleria says about NHIs, API keys and ownership
 
@@ -104,16 +103,12 @@ Short phrases from their pages:
 5. Close the loop: a finding is done only when the fix is verified.
 6. Least privilege, with time-bound grants.
 
-### Mentor (public role only)
-
-- The email names a mentor. Public search shows a Staff Product Manager at Oleria in Bengaluru, headline "Building governance for every identity - Human, NHI, and AI". I opened no personal profile. No other data collected.
-- Match to the person in the email is by name and employer. Likely but not proven.
-
 ## Implications for the assignment
 
 Vocabulary to use in the brief and the call:
 
 - Say "non-human identity (NHI)" once, then "API key". Use "owner", "orphaned", "dormant", "least privilege", "blast radius", "last used", "credential age", "access review", "approval chain".
+- The brief uses plain words. Oleria terms (NHI, blast radius, least privilege, credential age) are for the call only.
 - Say "owner" for the person accountable for a key. Do not use "admin" or "creator" for this role.
 - Avoid "Trustfusion". Use "identity governance" for the category.
 
@@ -128,7 +123,7 @@ What Oleria will likely value:
 
 Risks of contradicting their view:
 
-- Do not propose a separate NHI-only tool or process. Their position is one governance model for all identities.
+- Run key requests through the same request path the company already uses for access, not a separate tool. Their position is one governance model for all identities.
 - Do not rely on a yearly spreadsheet review. They call this point-in-time and weak.
 - Do not make approvers decide without context (what the key reaches, last use). They push "context" and "effective access".
 - Do not let requests go unowned or let a missed deadline leave a key with no decision. They always route to a fallback.
@@ -138,7 +133,5 @@ Risks of contradicting their view:
 
 - Is "Trustfusion" a retired product name, or a current module? Ask in the call, or leave it out.
 - Exact date and source for the CEO change (Sep 2026) is unverified.
-- Founding year: 2022 or 2023?
 - How big is the Bengaluru team? No primary source found.
-- Does the mentor lead identity governance, access requests, or NHI work? Only the headline is known.
 - Which Oleria docs pages cover key rotation or expiry rules for NHIs? Not read in this pass.
