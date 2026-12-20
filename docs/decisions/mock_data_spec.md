@@ -17,11 +17,20 @@ Dates are relative to 2026-12-21. People are fictional, with Indian and internat
 Required rows: a key whose creator left; a key unused more than 6 months; two keys doing the same job (Slack deploy alerts); a key with far more access than its purpose (admin where read is enough); a key something important depends on (for example payment webhooks or the revenue dashboard).
 
 ## Table B, new requests (4 rows)
-Columns: request_id, requester, team, manager, tool, scopes_requested, purpose, duration, urgency, incident_link, matched_existing_key, tier, path, decider, outcome, suggested_narrower_scope.
+Columns: request_id, requester, team, manager, tool, scopes_requested, target, access_level, data_sensitivity, environment, purpose, duration, urgency, incident_link, matched_existing_key, related_key, tier, path, decider, second_decider, outcome, suggested_narrower_scope.
 1. Routine: analyst wants read-only Salesforce opportunities for a revenue dashboard. Tier 1, auto-approved.
 2. Broad: engineer wants GitHub org admin for a repo migration. Tier 3. Suggested narrower: write on the named repos for 14 days.
 3. Duplicate: engineer wants a Slack key to post deploy alerts, which an existing Table A key already does. Routed to reuse.
 4. Urgent: payments webhook failing in production, engineer needs Stripe write within the hour. Emergency path, 4 hours.
 
+## Revision 2026-12-21 after the wave 2 review
+- Tier rules and the production definition follow [decision roles](decision_roles.md). build_data.py computes the tier for every row of both tables with one function and asserts it equals the tier column.
+- Table A has a target column after scopes (channel, repo or object).
+- kestrel_data.json also holds people and a tool_admins map (tool to 1 or 2 admins). Slack, GitHub, Salesforce and Stripe have 2 admins each.
+- Request 1 is a read-only dashboard key with no sensitive data, so Tier 1 under the rule. Its requester already created an unused, ownerless key on the same tool, shown as related_key.
+- Request 3 matches the existing deploy-alerts key on tool plus scopes plus target. Outcome: the owner extends the existing bot to the new channel. No decider unless the requester asks for a new key.
+- Request 4 related_key is the Stripe payments webhook key with no owner.
+- Request 2 suggested narrower scope must be able to do the job (check GitHub docs for repo transfer permissions). second_decider names a security person.
+
 ## Derived numbers the brief quotes (computed by script, never typed by hand)
-Share of keys with no known purpose; share with no owner; share created by people who left; share unused over 90 days and over 180 days; count of duplicate pairs; count of admin keys where the purpose needs less; count of keys something depends on that have no owner. Scale each share to the 600 keys as an estimate, marked as such.
+Share of keys with no known purpose; share with no owner; share created by people who left; share unused over 90 days and over 180 days; count of duplicate pairs; count of admin keys where the purpose needs less; count of keys something depends on that have no owner. Scale only shares based on 5 or more keys to 600, marked as an estimate. Quote small counts as sample counts (for example 1 of 32). Also compute the tier mix and the monthly load at 40 requests: auto, tool admin decisions, security reviews.

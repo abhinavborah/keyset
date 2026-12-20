@@ -154,6 +154,8 @@ All targets above are my proposals. They are not from a source. State them in th
 
 For the brief, the PDF asks for 2 or 3 numbers with at least one warning signal. Use metrics 1 to 3, and name bypass rate as the warning. Show metric 4 as a supporting line. Put the guardrails in one line each.
 
+Superseded 2026-12-21: the tier rules, lifetimes and review times in the decision notes (docs/decisions/decision_roles.md and success_metrics.md) win over this section.
+
 ### Recommended tier model
 
 Score on two questions first: what can the key do, and what can it reach. Then apply lifetime.
