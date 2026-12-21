@@ -25,7 +25,7 @@ export function StatusTracker({ request }: { request: AccessRequest }) {
           </li>
         ))}
       </ol>
-      {request.waitingOn && request.targetTime && <p className="type-meta text-muted-foreground">Target: {targetText(request.tier, request.targetTime)}</p>}
+      {request.waitingOn && request.targetTime && <p className="type-meta text-muted-foreground">Time limit: {targetText(request.tier, request.targetTime)}</p>}
     </div>
   )
 }

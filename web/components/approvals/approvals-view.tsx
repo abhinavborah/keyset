@@ -127,10 +127,12 @@ export function ApprovalsView() {
         </nav>
         {pg.pages > 1 && <Pager {...pg} total={items.length} onPage={pg.go} noun="Requests" compact className="px-5" />}
       </div>
-      <p className="type-meta flex items-start gap-2.5 border-t px-5 py-4 pb-4 text-muted-foreground">
-        <Undo2 aria-hidden size={15} strokeWidth={1.75} className="mt-0.5 shrink-0" />
-        <span>If nobody answers by the target, the request moves to the backup.</span>
-      </p>
+      {tab !== "decided" && items.length > 0 && (
+        <p className="type-meta flex items-start gap-2.5 border-t px-5 py-4 pb-4 text-muted-foreground">
+          <Undo2 aria-hidden size={15} strokeWidth={1.75} className="mt-0.5 shrink-0" />
+          <span>If nobody answers by the time limit, the request moves to the backup.</span>
+        </p>
+      )}
     </>
   )
 

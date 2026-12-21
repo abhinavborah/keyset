@@ -16,6 +16,7 @@ import { PersonAvatar } from "@/components/domain/person"
 import { Stepper } from "@/components/domain/stepper"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { securityFor } from "@/lib/core/data.ts"
 import { narrowerReason } from "@/lib/core/rules"
 import { canDo, useStore } from "@/lib/store"
 import type { AccessRequest } from "@/lib/types"
@@ -62,7 +63,11 @@ function Result({ r }: { r: AccessRequest }) {
 /** Who decides, by when, and who gets it if nobody answers. */
 function DecideNote({ r }: { r: AccessRequest }) {
   const { state } = useStore()
-  const backup = r.status === "with_tool_admin" && r.backupToolAdmin && r.backupToolAdmin !== state.viewer ? ` No answer by then moves it to your backup, ${r.backupToolAdmin}.` : ""
+  // The same pick the clock makes when nobody answers (escalate in the core). No name, no promise.
+  const next = r.status === "with_security" ? securityFor(r.requester, [state.viewer, ...r.decidedBy]) : ""
+  const backup = r.status === "with_tool_admin" && r.backupToolAdmin && r.backupToolAdmin !== state.viewer
+    ? ` No answer by then moves it to your backup, ${r.backupToolAdmin}.`
+    : next && next !== state.viewer ? ` No answer by then moves it to ${next}.` : ""
   return (
     <p role="status" className="type-read rounded-xl wash bg-wait-bg px-5 py-3"><span className="type-label">You decide.</span> Answer by {atText(state.now, dueAt(r))}.{backup}</p>
   )

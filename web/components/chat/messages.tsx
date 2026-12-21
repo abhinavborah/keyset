@@ -83,8 +83,8 @@ function StatusMessage({ m }: { m: Message }) {
   // Only the newest status message of a request carries the live stepper.
   const latest = state.messages.findLast((x) => x.kind === "status" && x.requestId === r.id)?.id === m.id
   return (
-    // The stepper below shows the due time. A second "Target: usually under ..." beside it would say the same thing twice.
-    <Msg m={m} text={latest && DECIDING.includes(r.status) ? m.text.replace(/ Target: [^.]*\.$/, "") : m.text}>
+    // The stepper below shows the due time. A second "Time limit: ..." beside it would say the same thing twice.
+    <Msg m={m} text={latest && DECIDING.includes(r.status) ? m.text.replace(/ Time limit: [^.]*\.$/, "") : m.text}>
       <Panel>
         <Body>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">

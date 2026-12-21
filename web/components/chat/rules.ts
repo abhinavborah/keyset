@@ -43,4 +43,7 @@ export const openRenewals = (state: AppState, person: string): Message[] => {
 }
 
 /** The target time as a screen shows it. Tier 3 has two deciders and the time is for each of them. */
-export const targetText = (tier: string, text: string) => (tier === "3" ? text.replace(/(working day)$/, "$1 for each person") : text)
+export const targetText = (tier: string, text: string) => {
+  const limit = text.replace(/^usually /, "") // "usually under" reads as a goal, the app says limit
+  return tier === "3" ? limit.replace(/(working day)$/, "$1 for each person") : limit
+}
