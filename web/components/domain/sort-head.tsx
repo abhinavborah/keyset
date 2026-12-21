@@ -23,7 +23,7 @@ export function SortHead({ col, sort, onSort, className }: { col: SortCol; sort:
     <th
       scope="col"
       aria-sort={on ? (on === "asc" ? "ascending" : "descending") : "none"}
-      className={cn("type-meta h-11 bg-paper text-left align-middle whitespace-nowrap text-muted-foreground first:rounded-tl-xl last:rounded-tr-xl", on && "text-foreground", className)}
+      className={cn("type-meta type-regular h-11 bg-paper text-left align-middle whitespace-nowrap text-muted-foreground first:rounded-tl-xl last:rounded-tr-xl", on && "text-foreground", className)}
     >
       <button
         type="button"
@@ -60,13 +60,13 @@ export function SortMenu({ cols, sort, onSort }: { cols: readonly SortCol[]; sor
           <Mark dir={sort?.dir} />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start">
+      <DropdownMenuContent align="start" className="min-w-72">
         {cols.map((x) => {
           const on = sort?.id === x.id ? sort.dir : undefined
           return (
             <DropdownMenuItem key={x.id} className="min-h-11 justify-between gap-6" onSelect={(e) => { e.preventDefault(); onSort(x.id) }}>
-              <span className={cn(on && "type-label")}>{x.label}</span>
-              <span className="type-meta flex items-center gap-1 text-muted-foreground">{on ? (on === "asc" ? x.asc : x.desc) : null}<Mark dir={on} /></span>
+              <span className={cn("whitespace-nowrap", on && "type-label")}>{x.label}</span>
+              <span className="type-meta flex items-center gap-1 whitespace-nowrap text-muted-foreground">{on ? (on === "asc" ? x.asc : x.desc) : null}<Mark dir={on} /></span>
             </DropdownMenuItem>
           )
         })}
