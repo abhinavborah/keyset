@@ -1,16 +1,20 @@
-import { reduce } from "@/lib/core/reducer.ts"
-import { daysBetween } from "@/lib/core/time.ts"
-import { isEmergency, tierReason } from "@/lib/core/rules.ts"
-import { splitScopes } from "@/lib/core/catalog.ts"
-import { ago } from "@/lib/core/state.ts"
-import type { Action, AppState, KeyRecord } from "@/lib/types"
+import { reduce } from "../../lib/core/reducer.ts"
+import { daysBetween } from "../../lib/core/time.ts"
+import { isEmergency, tierReason } from "../../lib/core/rules.ts"
+import { splitScopes } from "../../lib/core/catalog.ts"
+import { ago } from "../../lib/core/state.ts"
+import type { Action, AppState, KeyRecord } from "../../lib/types.ts"
 
 export const UNUSED_DAYS = 180
 
 /** Ask the core: the reducer returns the same state when it refuses an action. Screens offer only what passes. */
 export const allowed = (state: AppState, action: Action) => reduce(state, action) !== state
 
-export const unusedDays = (state: AppState, k: KeyRecord) => (k.lastUsedAt ? daysBetween(state.now, k.lastUsedAt) : Infinity)
+/** Days with no use. A key nobody has used counts from the day it was made. */
+export const unusedDays = (state: AppState, k: KeyRecord) => daysBetween(state.now, k.lastUsedAt || k.createdAt)
+
+/** A key that works or is paused. Turned off and expired keys are history. */
+export const isLive = (k: KeyRecord) => k.status === "active" || k.status === "paused"
 /** When the key was last used, in words. A key nobody has used yet says so. */
 export const lastUsedText = (state: AppState, k: KeyRecord) => (k.lastUsedAt ? ago(state, k.lastUsedAt) : "Not used yet")
 
@@ -43,3 +47,9 @@ export const tierWhy = (k: KeyRecord) =>
   tierReason({ scopes: splitScopes(k.scopes), accessLevel: k.accessLevel, sensitivity: k.sensitivity, orgWide: k.orgWide, emergency: isEmergency(k.tier) }, k.tier)
 
 export const tierRank = (k: KeyRecord) => (k.tier === "1" ? 1 : k.tier === "2" ? 2 : k.tier === "3" ? 3 : 4)
+
+/** The Keys headline: live keys with no owner or no purpose, out of all live keys. */
+export function gapCount(keys: KeyRecord[]) {
+  const live = keys.filter(isLive)
+  return { live, gaps: live.filter((k) => !k.owner || !k.purpose.trim()).length }
+}
