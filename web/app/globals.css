@@ -42,7 +42,6 @@
   /* Risk and status families: each has a pale fill, a strong text colour and a dot. */
   --color-t1: var(--t1);
   --color-t1-bg: var(--t1-bg);
-  --color-wait: var(--wait);
   --color-t2: var(--t2);
   --color-t2-bg: var(--t2-bg);
   --color-t3: var(--t3);
@@ -51,6 +50,8 @@
   --color-em-bg: var(--em-bg);
   --color-wait: var(--wait);
   --color-wait-bg: var(--wait-bg);
+  /* The fill of a progress bar while a request waits. --wait is the text colour. */
+  --color-wait-bar: var(--wait-bar);
   --color-ok: var(--ok);
   --color-ok-bg: var(--ok-bg);
   --color-bad: var(--bad);
@@ -112,7 +113,6 @@
 
   --t1: #3f5a47;
   --t1-bg: #e8eee4;
-  --wait: #d9a441;
   --t2: #74500f;
   --t2-bg: #f6ecd6;
   --t3: #8f2f1d;
@@ -121,6 +121,7 @@
   --em-bg: #8f2f1d;
   /* Status is a soft pill with a dot: ink while waiting, green when done, red when declined. */
   --wait: #74500f;
+  --wait-bar: #d9a441;
   --wait-bg: #f6ecd6;
   --ok: #0d5446;
   --ok-bg: #e2ede6;
@@ -176,7 +177,11 @@
     font-weight: var(--weight-body);
     font-variant-numeric: tabular-nums;
     font-feature-settings: var(--font-features);
+    /* A long word with no spaces breaks at the edge of its box instead of running out of it. */
+    overflow-wrap: break-word;
   }
+  /* A heading takes focus after View as. It needs no ring, the page already moved. */
+  h1[tabindex="-1"]:focus-visible { outline: none; }
   :focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
