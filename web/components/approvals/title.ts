@@ -1,5 +1,5 @@
 import { actionsForScopes, verbPhrase } from "../../lib/core/catalog.ts"
-import type { AccessRequest } from "../../lib/types.ts"
+import type { AccessRequest, Grant } from "../../lib/types.ts"
 
 const firstName = (name: string) => name.split(" ")[0]
 const isEmergency = (r: Pick<AccessRequest, "tier" | "status">) => r.tier.startsWith("Emergency") || r.status.startsWith("emergency") || r.status === "reviewed"
@@ -32,4 +32,13 @@ export function rowTitle(r: AccessRequest): string {
   if (isEmergency(r)) return `Emergency ${r.tool} key`
   const p = whatPhrase(r)
   return p.charAt(0).toUpperCase() + p.slice(1)
+}
+
+/** A grant with a title that says what the key can do. "Change access to Slack" becomes "Post messages as a bot in #deploys". */
+export function shownGrant(g: Grant): Grant {
+  const t = g.title
+  if (!t || !g.can.length || !/^(Read|Change|Admin) access to |^\S+ access(,|$)/.test(t)) return g
+  const tail = t.match(/, for .+$/)?.[0] ?? ""
+  const more = g.can.length - 1
+  return { ...g, title: `${g.can[0].text}${more ? `, plus ${more} more` : ""}${tail}` }
 }
