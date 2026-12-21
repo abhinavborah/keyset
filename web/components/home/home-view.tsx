@@ -1,20 +1,22 @@
 "use client"
+import { Plus } from "lucide-react"
 import Link from "next/link"
 
-import { TryPanel } from "./try-panel"
+import { TryCards } from "./try-cards"
 import { StatusBadge, TierBadge } from "@/components/domain/badges"
-import { PageHeader, SectionHeading } from "@/components/domain/page"
-import { LedgerList, LedgerRow } from "@/components/domain/ledger"
+import { KeyIdentity } from "@/components/domain/key-identity"
+import { PageBody, PageHeader, SectionHeading } from "@/components/domain/page"
 import { PersonName } from "@/components/domain/people"
-import { StatusTracker } from "@/components/domain/record"
-import { When } from "@/components/domain/when"
+import { Stepper } from "@/components/domain/stepper"
+import { ToolLogo } from "@/components/domain/tool-logo"
 import { useHandoffOpen } from "@/components/shell/handoff-bar"
 import { Button } from "@/components/ui/button"
-import { useStore, waitingOn } from "@/lib/store"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { ago, useStore, waitingOn } from "@/lib/store"
 
 function Section({ title, count, children }: { title: string; count?: number; children: React.ReactNode }) {
   return (
-    <section className="mt-10 [header+&]:mt-0">
+    <section className="mb-9">
       <SectionHeading className="mt-0 flex items-baseline gap-2">
         {title}
         {count !== undefined && <span className="type-id type-regular text-muted-foreground">{count}</span>}
@@ -23,6 +25,10 @@ function Section({ title, count, children }: { title: string; count?: number; ch
     </section>
   )
 }
+
+const Panel = ({ children }: { children: React.ReactNode }) => (
+  <ul className="divide-y overflow-hidden rounded-xl border bg-card shadow-card">{children}</ul>
+)
 
 /** The part that needs action (lead) is marked in the risk colour. */
 function headline(requests: number, claims: number): { lead?: string; title: string } {
@@ -47,80 +53,89 @@ export function HomeView() {
 
   const waitingSection = waiting > 0 && (
     <Section title="Waiting on you" count={waiting}>
-      <LedgerList>
+      <Panel>
         {decisions.map((r) => (
-          <LedgerRow key={r.id} gutter={r.id} href={`/approvals?id=${encodeURIComponent(r.id)}`} trailing={<span className="type-meta text-muted-foreground">Waiting since <When iso={r.stageSince} />, target {r.targetTime}</span>}>
-            <span className="flex flex-wrap items-baseline gap-x-2">
-              <span className="type-label">{r.tool}</span> <TierBadge tier={r.tier} />
-              <span className="text-muted-foreground">from <PersonName name={r.requester} /></span>
-            </span>
-          </LedgerRow>
+          <li key={r.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
+            <ToolLogo tool={r.tool} size={32} />
+            <div className="min-w-0 flex-1">
+              <p className="flex flex-wrap items-center gap-x-2"><span className="type-label">{r.tool}</span><TierBadge tier={r.tier} /></p>
+              <p className="type-meta text-muted-foreground">From <PersonName name={r.requester} />. Waiting {ago(state, r.stageSince).replace(/ ago$/, "")}, target {r.targetTime}</p>
+            </div>
+            <Button asChild variant="outline"><Link href={`/approvals?id=${encodeURIComponent(r.id)}`}>{r.status === "emergency_ended" ? "Review" : "Decide"}</Link></Button>
+          </li>
         ))}
         {w.claims.map((k) => (
-          <LedgerRow key={k.id} gutter={k.id} href="/claims" trailing={<span className="type-meta text-muted-foreground">{k.lastUsedAt ? <>Last used <When iso={k.lastUsedAt} /></> : "Never used"}</span>}>
-            <span className="flex flex-wrap items-baseline gap-x-2"><span className="type-label">{k.name}</span> <span className="text-muted-foreground">Is this key still yours?</span></span>
-          </LedgerRow>
+          <li key={k.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
+            <KeyIdentity keyRecord={k} />
+            <p className="type-meta min-w-[12rem] flex-1 text-muted-foreground">Is this key still yours? {k.lastUsedAt ? `Last used ${ago(state, k.lastUsedAt)}.` : "Never used."}</p>
+            <Button asChild variant="outline"><Link href="/claims">Answer</Link></Button>
+          </li>
         ))}
-      </LedgerList>
+      </Panel>
     </Section>
   )
   const requestsSection = mine.length > 0 && (
     <Section title="Your requests" count={mine.length}>
-      <LedgerList>
+      <Panel>
         {mine.map((r) => (
-          <LedgerRow key={r.id} gutter={r.id}>
-            <p className="flex flex-wrap items-baseline gap-x-2">
-              <span className="type-label">{r.tool}</span> <TierBadge tier={r.tier} />
+          <li key={r.id} className="px-4 py-3.5">
+            <p className="flex flex-wrap items-center gap-x-2.5">
+              <ToolLogo tool={r.tool} size={28} />
+              <span className="type-label">{r.tool}</span><TierBadge tier={r.tier} />
               <StatusBadge status={r.status} who={r.waitingOn || undefined} />
             </p>
-            <div className="mt-3"><StatusTracker request={r} /></div>
-          </LedgerRow>
+            <div className="mt-3"><Stepper request={r} /></div>
+          </li>
         ))}
-      </LedgerList>
+      </Panel>
     </Section>
   )
   const keysSection = keys.length > 0 && (
     <Section title="Your keys" count={keys.length}>
-      <LedgerList>
-        {keys.map((k) => (
-          <LedgerRow key={k.id} gutter={k.id} href={`/keys/record?id=${encodeURIComponent(k.id)}`} trailing={
-            <span className="flex flex-wrap items-baseline gap-x-3 md:justify-end">
-              <StatusBadge status={k.status} />
-              <span className="type-meta text-muted-foreground">{k.expiresAt ? <>Expires <When iso={k.expiresAt} /></> : k.lastUsedAt ? <>Last used <When iso={k.lastUsedAt} /></> : "Never used"}</span>
-            </span>
-          }>
-            <span className="flex flex-wrap items-baseline gap-x-2">
-              <span className="type-label">{k.name}</span> <span className="text-muted-foreground">{k.tool}</span> <TierBadge tier={k.tier} />
-            </span>
-          </LedgerRow>
-        ))}
-      </LedgerList>
+      <div className="overflow-hidden rounded-xl border bg-card shadow-card">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Key</TableHead><TableHead>Risk</TableHead><TableHead>Status</TableHead>
+              <TableHead className="max-md:hidden">Last used</TableHead><TableHead className="max-md:hidden">Expires</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {keys.map((k) => (
+              <TableRow key={k.id}>
+                <TableCell><KeyIdentity keyRecord={k} href={`/keys/record?id=${encodeURIComponent(k.id)}`} /></TableCell>
+                <TableCell><TierBadge tier={k.tier} /></TableCell>
+                <TableCell><StatusBadge status={k.status} /></TableCell>
+                <TableCell className="max-md:hidden">{k.lastUsedAt ? ago(state, k.lastUsedAt) : "Never used"}</TableCell>
+                <TableCell className="max-md:hidden">{k.expiresAt ? ago(state, k.expiresAt) : "No end date"}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
     </Section>
   )
 
   return (
-    <>
+    <PageBody>
       <PageHeader
-        title={first ? "Ask for an API key. A named person decides." : head.title}
+        title={first ? "Ask for an API key. See who decides, and by when." : head.title}
         lead={first ? undefined : head.lead}
-        description={
-          first
-            ? "Say what access you need. The app shows what the key could do, who decides and by when. This prototype uses made-up data that stays in your browser."
-            : "Requests that wait on you, what you asked for, and the keys you own."
-        }
-        actions={<Button asChild variant={handoffOpen ? "secondary" : "default"}><Link href="/chat">Request a key</Link></Button>}
+        description={first ? "Say what you need. You see what the key could do, who decides and by when." : "Requests that wait on you, what you asked for, and the keys you own."}
+        actions={<Button asChild variant={handoffOpen ? "secondary" : "default"}><Link href="/chat"><Plus aria-hidden />Request a key</Link></Button>}
       />
       {first ? (
         <>
-          <TryPanel title="Start with one of these 4 requests" />
+          <TryCards title="Four requests to try" />
           {waitingSection}{keysSection}
         </>
       ) : (
         <>
-          {waitingSection}{requestsSection}{keysSection}
-          <TryPanel title="4 requests to try" />
+          {waitingSection}{requestsSection}
+          <TryCards title="Try another request" compact />
+          {keysSection}
         </>
       )}
-    </>
+    </PageBody>
   )
 }
