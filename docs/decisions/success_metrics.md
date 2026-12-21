@@ -26,3 +26,14 @@ Share auto-approved, decline rate, re-request rate, legacy keys claimed (tracked
 ## Addendum 2026-12-21
 - Emergency guardrail also flags one person using the emergency path more than twice a month (from [emergency path](emergency_path.md)), as the brief states.
 - Escalation clock: a request moves to the backup decider when its own age passes the tier target (for Tier 3, 1 working day). The median and p90 are what we report.
+
+## Addendum 2026-12-21: time to decision
+Approved by the user after an adversarial review. It replaces the Tier 2 goal, the "own age" clock and the 30 day check above.
+
+- The measure is time to decision, not time to grant. Declined requests count. A request still open past its time is a miss.
+- Tier 2: 8 in 10 decided before the 4 hour limit, and 9 in 10 within 1 working day. The old goal, a median equal to the limit, was met even when almost half of the requests passed the limit. A lower median has the same gap.
+- Tier 3: half within 1 working day, 9 in 10 within 2. Not changed, because two people decide.
+- The limit is per person. It starts again each time the request moves to a new person. The app already works this way (`deadline` in `web/lib/core/reducer.ts`).
+- Check the goals after a quarter. At about 17 Tier 2 requests a month, one request moves the share by about 6 points.
+
+8 in 10 is a judgement. No source was found that sets a goal for API key approvals.

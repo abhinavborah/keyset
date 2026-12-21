@@ -55,3 +55,6 @@ They create keys today with no review, so they are the bypass path. Making them 
 
 ## Personal keys
 Personal tokens an engineer makes in 2 minutes are out of scope for v1. Approved keys are issued by the tool admin as an app or machine-account token (for example a GitHub App), never as an engineer's personal token, so they survive when the engineer leaves. Assumption: tools that support an org-level token approval policy (for example GitHub fine-grained token approval) get it in v2. The bypass rate tracks the gap.
+
+## Addendum 2026-12-21: limits are per person
+The target times in the tables above are limits: 4 working hours for Tier 2 and 1 working day for Tier 3. Each person who gets the request has the full limit. So "twice the target" means one more limit for the second admin. In Tier 3 the security step starts a new limit. The goals are in [success metrics](success_metrics.md).
