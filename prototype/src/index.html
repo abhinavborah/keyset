@@ -29,5 +29,9 @@ const DATA = /*DATA*/;
 <script>
 /*JS*/
 </script>
+<script>
+// This file is a build template; build.py fills the markers above.
+if (typeof DATA === "undefined") document.getElementById("stage").textContent = "This is the source template, not the prototype. Run python3 prototype/build.py, then open prototype/dist/index.html.";
+</script>
 </body>
 </html>
