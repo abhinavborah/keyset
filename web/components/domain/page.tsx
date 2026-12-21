@@ -15,7 +15,7 @@ const figureTones = { risk: "text-bad", ok: "text-ok", ink: "text-foreground" } 
  * back adds a quiet link above the title, for pages that open from a list: back={{ label: "Keys", href: "/keys" }}.
  * figure is the main number of the page, set large beside the title: figure={19} title="of 32 keys have no owner".
  * figureOf adds the whole after a slash, smaller and grey: 19/32, so the share reads at a glance (the title then starts after the whole).
- * Its colour: risk (a fault), ok (all is well) or ink (a task, not a fault). The h1 still reads as one sentence.
+ * Its colour is ink on every page (Keys, Claims): the red stays on the "No owner" cells, not on the headline. risk and ok exist but no page uses them. The h1 still reads as one sentence.
  * Give no figure when the number is 0 and say in the title that all is well.
  * below goes under the title in place of the description.
  */
@@ -52,7 +52,7 @@ export function SectionHeading({ children, className }: { children: React.ReactN
 
 /** The scrolling body of a page inside the panel, with the page padding. */
 export function PageBody({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <div className={cn("enter min-h-0 flex-1 overflow-y-auto px-5 pt-6 pb-6 md:px-[34px] md:pt-[26px]", className)}>{children}</div>
+  return <div className={cn("enter min-h-0 flex-1 overflow-y-auto px-5 pt-6 pb-6 md:px-[34px] md:pt-[26px]", className)}><div className="max-w-[1240px]">{children}</div></div>
 }
 
 /**
@@ -99,7 +99,15 @@ export function CountTabs({ value, onChange, items, className }: { value: string
   )
 }
 
-const arts = { stamp: "stamp", mailbox: "mailbox", key: "key", hourglass: "hourglass", vault: "vault", padlock: "padlock" } as const
+/** Small crops of the paintings in public/paintings, one per empty state. [file, object-position, zoom] */
+const arts = {
+  key: ["perugino_keys_sm", "50% 55%", 2.2],
+  mailbox: ["lorrain_seaport_sm", "30% 60%", 1.8],
+  stamp: ["friedrich_wanderer_sm", "50% 35%", 1.6],
+  hourglass: ["turner_temeraire_sm", "35% 60%", 2],
+  vault: ["perugino_keys_sm", "20% 40%", 2],
+  padlock: ["friedrich_wanderer_sm", "50% 80%", 1.8],
+} as const satisfies Record<string, readonly [string, string, number]>
 
 /**
  * A calm empty state: a 104px picture, a serif title, one sentence and at most one action.
@@ -109,8 +117,12 @@ export function EmptyState({ art, title, description, action, className, level =
   const Heading = level
   return (
     <div className={cn("flex flex-col items-center gap-1.5 px-6 py-10 text-center", className)}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      {art && <img src={`/art/${arts[art]}.webp`} alt="" width={104} height={104} className="pop mb-2 size-[104px] object-contain mix-blend-multiply" />}
+      {art && (
+        <span aria-hidden className="mb-2 block size-[104px] overflow-hidden rounded-card border">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={`/paintings/${arts[art][0]}.webp`} alt="" width={104} height={104} className="size-full object-cover opacity-80 grayscale-[0.55]" style={{ objectPosition: arts[art][1], transform: `scale(${arts[art][2]})` }} />
+        </span>
+      )}
       <Heading className="type-section">{title}</Heading>
       {description && <p className="max-w-[34ch] text-muted-foreground text-balance">{description}</p>}
       {action && <div className="mt-3">{action}</div>}
