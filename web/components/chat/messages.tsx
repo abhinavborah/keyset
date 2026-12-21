@@ -114,7 +114,7 @@ function EmergencyGranted({ m }: { m: Message }) {
     <Msg m={m} title={<>Emergency key, <span className="type-id">{r.id}</span></>} aside={<><TierBadge tier={r.tier} /><StatusBadge status={r.status} /></>}>
       <p>Key <KeyRef id={r.issuedKeyId} /> ends <span className="type-id" title={r.expiresAt.slice(0, 10)}>{ago(state, r.expiresAt)} {clockOf(r.expiresAt)}</span>. It cannot be renewed.</p>
       <CanList grant={r.granted} />
-      {r.granted.cannot && <p className="text-muted-foreground">Limits: {r.granted.cannot}</p>}
+      {r.granted.cannot && <p className="text-muted-foreground">Cannot: {r.granted.cannot}</p>}
       <p className="text-muted-foreground">Told: {told.join(", ")}.</p>
       <p className="text-muted-foreground">Reviewed by <PersonName name={r.security} className="text-foreground" /> on the next working day.</p>
     </Msg>
@@ -184,13 +184,19 @@ function DecisionCard({ m }: { m: Message }) {
         <p className="text-muted-foreground">Target: {r.target}. Time: {r.asked.duration}.</p>
       </div>
       <p>{r.tierReason}</p>
-      {r.narrower && open && <p className="text-muted-foreground">{narrowerReason(r.target)}</p>}
+      {r.narrower && open && (
+        <div>
+          <p><span className="type-label">Narrower, suggested:</span> {r.narrower.title ?? r.narrower.sentence}</p>
+          {r.narrower.cannot && <p className="text-muted-foreground">Cannot: {r.narrower.cannot}</p>}
+          <p className="text-muted-foreground">{narrowerReason(r.target)}</p>
+        </div>
+      )}
       {open && !declining && (
         <div className="flex flex-wrap gap-2">
           {canNarrower && <Button onClick={() => dispatch({ type: "approve", requestId: r.id, grant: "narrower" })}>Approve narrower</Button>}
           <Button variant={canNarrower ? "outline" : "default"} onClick={() => dispatch({ type: "approve", requestId: r.id, grant: "asked" })}>Approve as asked</Button>
           <Button variant="outline" onClick={() => setDeclining(true)}>Decline with a reason</Button>
-          <Button asChild variant="ghost"><Link href="/approvals">Open in Approvals</Link></Button>
+          <Button asChild variant="ghost"><Link href={`/approvals?id=${r.id}`}>Open in Approvals</Link></Button>
         </div>
       )}
       {open && declining && (

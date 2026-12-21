@@ -56,7 +56,7 @@ export function RecordView() {
     ["Owner", <PersonName key="o" name={k.owner} empty="No owner" emptyAlert />],
     ["Fallback", <PersonName key="f" name={k.fallbackOwner} empty="No fallback owner" />],
     ["Purpose", k.purpose || <span className="text-muted-foreground">No purpose on record</span>],
-    ["Can do", <ScopeList key="c" scopes={k.scopes} />],
+    ["Can do", <ScopeList key="c" scopes={k.scopes} sensitivity={k.sensitivity} />],
     ["Tier", <div key="t" className="space-y-1"><TierBadge tier={k.tier} long /><p className="text-muted-foreground">{tierWhy(k)}</p></div>],
     ["Created by", <span key="cb"><PersonName name={k.createdBy} className="inline-flex" />{creator ? <span className="text-noowner">, has left Kestrel</span> : ""}, <When iso={k.createdAt} /></span>],
     ["Last used", k.lastUsedAt ? <When key="l" iso={k.lastUsedAt} /> : "Never"],
@@ -72,7 +72,10 @@ export function RecordView() {
     <>
       <header className="mb-6 grid gap-x-4 gap-y-1 md:grid-cols-[var(--gutter)_minmax(0,1fr)] md:items-baseline">
         <p className="type-id text-muted-foreground">{k.id}</p>
-        <h1 className="type-title min-w-0 break-words">{k.name}</h1>
+        <div className="min-w-0">
+          <Link href="/keys" className="type-meta -ml-2 mb-1 inline-flex min-h-11 items-center rounded-control px-2 text-muted-foreground hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring md:min-h-8"><span aria-hidden>&lsaquo;&nbsp;</span>All keys</Link>
+          <h1 className="type-title break-words">{k.name}</h1>
+        </div>
       </header>
 
       {!ended && (

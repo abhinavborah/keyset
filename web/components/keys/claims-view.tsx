@@ -4,7 +4,7 @@ import { allowed, unusedDays, UNUSED_DAYS, when } from "./model"
 import { When } from "./when"
 import { TierBadge } from "@/components/domain/badges"
 import { LedgerList, LedgerRow } from "@/components/domain/ledger"
-import { EmptyState, PageHeader } from "@/components/domain/page"
+import { EmptyState, PageHeader, SectionHeading } from "@/components/domain/page"
 import { KeyRef, PersonName } from "@/components/domain/people"
 import { ScopeList } from "@/components/domain/scope"
 import { Button } from "@/components/ui/button"
@@ -55,7 +55,7 @@ function ClaimRow({ k, done, onAnswered }: { k: KeyRecord; done: boolean; onAnsw
       </button>
       {open && (
         <div className="mt-3 space-y-4 border-l pl-4">
-          <div className="space-y-1.5"><p className="type-label">What this key can do</p><ScopeList scopes={k.scopes} /></div>
+          <div className="space-y-1.5"><p className="type-label">What this key can do</p><ScopeList scopes={k.scopes} sensitivity={k.sensitivity} /></div>
           <p><span className="type-label">Suggested: {s.text}.</span> <span className="text-muted-foreground">{s.why}</span></p>
           <div className="flex flex-wrap gap-2">
             <Button variant={s.answer === "keep" ? "default" : "outline"} aria-pressed={mode === "keep"} onClick={() => setMode("keep")}>Keep</Button>
@@ -115,7 +115,7 @@ export function ClaimsView() {
           {doneMine.map((k) => <ClaimRow key={k.id} k={k} done onAnswered={() => {}} />)}
         </LedgerList>
       )}
-      <h2 className="type-section mb-2">Waiting on others</h2>
+      <SectionHeading>Waiting on others</SectionHeading>
       {others.size === 0 ? (
         <EmptyState title="No other claims are open" />
       ) : (
@@ -124,7 +124,7 @@ export function ClaimsView() {
             <section key={person} aria-label={person}>
               <div className="mb-1 flex items-baseline justify-between gap-3">
                 <h3 className="type-label"><PersonName name={person} /> <span className="type-id text-muted-foreground">{keys.length}</span></h3>
-                <Button variant="ghost" aria-label={`View as ${person}`} onClick={() => dispatch({ type: "view_as", person })}>View as</Button>
+                <Button variant="ghost" className="-mr-2.5" aria-label={`View as ${person}`} onClick={() => dispatch({ type: "view_as", person })}>View as</Button>
               </div>
               <LedgerList>
                 {keys.map((k) => (

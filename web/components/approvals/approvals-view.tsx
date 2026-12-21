@@ -47,6 +47,7 @@ function Rows({ items, waiting, ctx }: { items: AccessRequest[]; waiting?: boole
 }
 
 function Group({ title, items, waiting, empty, ctx }: { title: string; items: AccessRequest[]; waiting?: boolean; empty?: React.ReactNode; ctx: Ctx }) {
+  if (!items.length && !empty) return null
   return (
     <section className="mb-7">
       <h2 className="type-section mb-2 flex items-baseline gap-2">

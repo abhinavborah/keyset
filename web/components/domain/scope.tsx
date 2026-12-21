@@ -31,7 +31,7 @@ export function ScopeList({ scopes, sensitivity }: { scopes: string; sensitivity
 }
 
 /** The short title of a grant. Falls back to the sentence until every grant has a title. */
-const titleOf = (g: Grant) => (g as Grant & { title?: string }).title ?? g.sentence
+const titleOf = (g: Grant) => g.title ?? g.sentence
 
 function GrantColumn({ label, grant, tone, actions }: { label: string; grant: Grant; tone?: string; actions?: React.ReactNode }) {
   const title = titleOf(grant)
