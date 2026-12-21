@@ -177,8 +177,6 @@
     @apply font-sans;
     color-scheme: light;
   }
-  /* Option B: the landing page draws its own overlay thumb (smooth-scroll.tsx), so the native bar takes no room. */
-  html.overlay-scroll { scrollbar-width: none; }
   body {
     @apply bg-background text-foreground antialiased;
     font-size: var(--size-body);
