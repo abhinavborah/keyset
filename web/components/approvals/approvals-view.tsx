@@ -1,104 +1,120 @@
 "use client"
+import { Clock, Undo2 } from "lucide-react"
 import Link from "next/link"
-import { useSearchParams } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
+import { useState } from "react"
 
-import { DONE, hoursBetween, span } from "./helpers"
+import { DONE, leftLabel } from "./helpers"
 import { RequestDetail } from "./request-detail"
 import { StatusBadge, TierBadge } from "@/components/domain/badges"
-import { LedgerList, LedgerRow } from "@/components/domain/ledger"
-import { EmptyState, PageHeader } from "@/components/domain/page"
-import { PersonName } from "@/components/domain/people"
+import { CountTabs, EmptyState, SplitPage } from "@/components/domain/page"
+import { PersonAvatar } from "@/components/domain/person"
+import { ToolLogo } from "@/components/domain/tool-logo"
 import { Button } from "@/components/ui/button"
 import { useStore, waitingOn } from "@/lib/store"
 import type { AccessRequest } from "@/lib/types"
 
-const tryPanel = (
-  <Button asChild variant="outline">
-    <Link href="/home">Open the try panel on Home</Link>
-  </Button>
-)
+type Tab = "mine" | "waiting" | "decided"
 
-type Ctx = { now: string; selected: string }
-
-function Rows({ items, waiting, ctx }: { items: AccessRequest[]; waiting?: boolean; ctx: Ctx }) {
+function Row({ r, selected, waiting }: { r: AccessRequest; selected: boolean; waiting: boolean }) {
+  const { state } = useStore()
   return (
-    <LedgerList className="[&_a:has([aria-current=true])]:bg-selected">
-      {items.map((r) => (
-        <LedgerRow key={r.id} gutter={<span aria-current={r.id === ctx.selected ? true : undefined}>{r.id}</span>} href={`/approvals?id=${r.id}`}>
-          <p className="flex flex-wrap items-baseline gap-x-2">
-            <span className="type-label">{r.tool}</span> <TierBadge tier={r.tier} />
-          </p>
-          <p className="type-meta text-muted-foreground">
-            from <PersonName name={r.requester} />
-          </p>
-          <p className="type-meta">
-            {waiting ? (
-              <span className="text-muted-foreground" title={`Since ${r.stageSince.replace("T", " ")}`}>
-                Waited <span className="type-id">{span(hoursBetween(ctx.now, r.stageSince))}</span>, target {r.targetTime}
-              </span>
-            ) : (
-              <StatusBadge status={r.status} who={r.waitingOn || undefined} />
-            )}
-          </p>
-        </LedgerRow>
-      ))}
-    </LedgerList>
-  )
-}
-
-function Group({ title, items, waiting, empty, ctx }: { title: string; items: AccessRequest[]; waiting?: boolean; empty?: React.ReactNode; ctx: Ctx }) {
-  if (!items.length && !empty) return null
-  return (
-    <section className="mb-7">
-      <h2 className="type-section mb-2 flex items-baseline gap-2">
-        {title} <span className="type-id type-regular text-muted-foreground">{items.length}</span>
-      </h2>
-      {items.length ? <Rows items={items} waiting={waiting} ctx={ctx} /> : empty}
-    </section>
+    <Link
+      href={`/approvals?id=${r.id}`}
+      aria-current={selected ? "true" : undefined}
+      className="motion-state flex min-h-11 min-w-0 items-start gap-3 rounded-xl p-3 hover:bg-muted aria-[current=true]:bg-selected has-[:focus-visible]:outline-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+    >
+      <ToolLogo tool={r.tool} size={36} />
+      <span className="min-w-0 flex-1">
+        <span className="flex items-center justify-between gap-2">
+          <span className="type-label min-w-0 flex-1 truncate">{r.asked.title ?? r.asked.sentence}</span>
+          <TierBadge tier={r.tier} />
+        </span>
+        <span className="type-meta mt-1.5 flex items-center justify-between gap-2 text-muted-foreground">
+          <span className="flex min-w-0 items-center gap-1.5">
+            <PersonAvatar name={r.requester} size={18} />
+            <span className="truncate">{r.requester}</span>
+          </span>
+          {waiting ? (
+            <span className="inline-flex shrink-0 items-center gap-1" title={`Target ${r.targetTime}`}>
+              <Clock aria-hidden size={13} strokeWidth={1.75} />
+              {leftLabel(state.now, r)}
+            </span>
+          ) : (
+            <StatusBadge status={r.status} />
+          )}
+        </span>
+      </span>
+    </Link>
   )
 }
 
 export function ApprovalsView() {
   const id = useSearchParams().get("id") ?? ""
+  const router = useRouter()
   const { state } = useStore()
+  const [chosen, setChosen] = useState<Tab | null>(null)
+
   const w = waitingOn(state, state.viewer)
   const mineIds = new Set([...w.requests, ...w.reviews].map((r) => r.id))
   const all = [...state.requests].reverse()
-  const mine = all.filter((r) => mineIds.has(r.id))
-  const others = all.filter((r) => !mineIds.has(r.id) && !DONE.includes(r.status))
-  const decided = all.filter((r) => DONE.includes(r.status))
+  const lists: Record<Tab, AccessRequest[]> = {
+    mine: all.filter((r) => mineIds.has(r.id)),
+    waiting: all.filter((r) => !mineIds.has(r.id) && !DONE.includes(r.status)),
+    decided: all.filter((r) => DONE.includes(r.status)),
+  }
   const open = all.find((r) => r.id === id)
-  const shown = id ? open : (mine[0] ?? all[0])
+  const openTab = (Object.keys(lists) as Tab[]).find((t) => lists[t].some((r) => r.id === id))
+  // The tab follows the open request, so a link from Chat or a decision never leaves the request hidden.
+  const tab: Tab = chosen && (!openTab || openTab === chosen) ? chosen : (openTab ?? chosen ?? (lists.mine.length ? "mine" : lists.waiting.length ? "waiting" : "mine"))
+  const items = lists[tab]
+  // With no id the first request opens by itself. On a phone that stays the list: showDetail is false.
+  const shown = id ? open : items[0]
 
-  const ctx: Ctx = { now: state.now, selected: id ? (shown?.id ?? "") : "" }
-  const title = mine.length === 0 ? "Nothing waits on you" : `${mine.length} ${mine.length === 1 ? "request waits" : "requests wait"} on you`
+  const empties: Record<Tab, { art: "stamp" | "hourglass" | "mailbox"; title: string; description: string; action?: React.ReactNode }> = {
+    mine: { art: "stamp", title: "Nothing waits on you", description: "Requests and emergency reviews that need you show up here.", action: <Button asChild variant="outline"><Link href="/home">Try a request from Home</Link></Button> },
+    waiting: { art: "hourglass", title: "Nothing waits on others", description: "Requests that wait on someone else show up here, with the time left.", action: <Button asChild variant="outline"><Link href="/home">Try a request from Home</Link></Button> },
+    decided: { art: "mailbox", title: "Nothing decided yet", description: "Approved, declined and reviewed requests stay here for the record.", action: tab === "decided" && lists.mine.length ? <Button variant="outline" onClick={() => setChosen("mine")}>Go to requests for you</Button> : undefined },
+  }
+  const e = empties[tab]
 
-  return (
+  const list = (
     <>
-      <PageHeader title={title} description="Open a request, check what the key could do, then decide. Each decision is one request." />
-      {all.length === 0 ? (
-        <EmptyState title="No requests yet" description="Requests that need a decision show up here once someone submits one. Start one from the try panel on Home." action={tryPanel} />
-      ) : (
-        <div className="grid gap-x-10 gap-y-6 lg:grid-cols-[21rem_minmax(0,1fr)]">
-          <nav aria-label="Requests" className={id ? "hidden lg:block" : undefined}>
-            <Group
-              title="Waiting on you"
-              items={mine}
-              waiting
-              ctx={ctx}
-              empty={<EmptyState title="Nothing waits on you" description="Requests and emergency reviews that need you show up here. Try one from Home." action={tryPanel} />}
-            />
-            <Group title="Waiting on others" items={others} waiting ctx={ctx} />
-            <Group title="Decided" items={decided} ctx={ctx} />
-          </nav>
-          <div className={id ? undefined : "hidden lg:block"}>
-            <Button asChild variant="ghost" className="-ml-2 mb-3 lg:hidden">
-              <Link href="/approvals">Back to the list</Link>
-            </Button>
-            {shown ? <RequestDetail r={shown} /> : <EmptyState title="No request with that id" description="It may be from an earlier session. Pick one from the list." />}
+      <div className="px-5 pt-6 md:pt-[26px]">
+        <h1 className="type-title mb-4">Approvals</h1>
+        <CountTabs
+          value={tab}
+          onChange={(v) => setChosen(v as Tab)}
+          items={[
+            { value: "mine", label: "For you", count: lists.mine.length },
+            { value: "waiting", label: "Waiting", count: lists.waiting.length },
+            { value: "decided", label: "Decided" },
+          ]}
+        />
+      </div>
+      <nav aria-label="Requests" className="mt-3 min-h-0 flex-1 overflow-y-auto px-3 pb-3">
+        {items.length ? (
+          <div className="grid gap-1">
+            {items.map((r) => <Row key={r.id} r={r} selected={r.id === shown?.id} waiting={tab !== "decided"} />)}
           </div>
-        </div>
-      )}
+        ) : (
+          <EmptyState art={e.art} title={e.title} description={e.description} action={e.action} />
+        )}
+      </nav>
+      <p className="type-meta flex items-start gap-2.5 border-t px-5 py-4 pb-[calc(1rem+var(--handoff-space,0px))] text-muted-foreground">
+        <Undo2 aria-hidden size={15} strokeWidth={1.75} className="mt-0.5 shrink-0" />
+        <span>If nobody answers by the target, the request moves to the backup.</span>
+      </p>
     </>
   )
+
+  const detail = shown ? (
+    <RequestDetail key={shown.id} r={shown} />
+  ) : id ? (
+    <EmptyState art="stamp" title="No request with that id" description="It may be from an earlier session. Pick one from the list." />
+  ) : (
+    <EmptyState art="stamp" title="Pick a request" description="Open one from the list to see what the key could do." />
+  )
+
+  return <SplitPage list={list} detail={detail} showDetail={!!id} listWidth={320} onBack={() => router.push("/approvals")} />
 }

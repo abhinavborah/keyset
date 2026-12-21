@@ -1,0 +1,73 @@
+"use client"
+import { ChevronRight } from "lucide-react"
+import Link from "next/link"
+
+import { Heading } from "./parts"
+import { KeyIdentity } from "@/components/domain/key-identity"
+import { PersonName } from "@/components/domain/people"
+import { RiskMark } from "@/components/domain/badges"
+import { When } from "@/components/domain/when"
+import { ago, useStore } from "@/lib/store"
+import type { AccessRequest } from "@/lib/types"
+
+/** What the decider needs next to the grants: keys the requester has on this tool, duplicates, and the history. Collapsed. */
+export function Context({ r }: { r: AccessRequest }) {
+  const { state } = useStore()
+  const dups = r.duplicateOf.map((id) => state.keys.find((k) => k.id === id)).filter((k) => !!k)
+  const theirs = state.keys.filter((k) => k.tool === r.tool && k.id !== r.issuedKeyId && !dups.some((d) => d.id === k.id) && (k.owner === r.requester || (!k.owner && k.createdBy === r.requester)))
+  const bits = [`${theirs.length + dups.length} ${theirs.length + dups.length === 1 ? "key" : "keys"} on ${r.tool}`, dups.length ? `${dups.length} ${dups.length === 1 ? "duplicate" : "duplicates"}` : "", `${r.history.length} in history`].filter(Boolean)
+  return (
+    <details className="group rounded-xl border bg-card shadow-card">
+      <summary className="motion-state flex min-h-11 cursor-pointer list-none items-center gap-2.5 rounded-xl px-4 py-3 hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+        <ChevronRight aria-hidden size={16} strokeWidth={1.75} className="motion-state text-muted-foreground group-open:rotate-90" />
+        <span className="type-label">Context for this decision</span>
+        <span className="type-meta text-muted-foreground">{bits.join(", ")}</span>
+      </summary>
+      <div className="grid gap-5 border-t px-4 py-4">
+        <section className="grid gap-2.5">
+          <Heading>Duplicates</Heading>
+          {dups.length ? (
+            dups.map((k) => (
+              <div key={k.id} className="flex flex-wrap items-center justify-between gap-2">
+                <KeyIdentity keyRecord={k} href={`/keys/record?id=${encodeURIComponent(k.id)}`} />
+                <span className="type-meta flex items-center gap-2 text-muted-foreground">owner <PersonName name={k.owner} empty="no one" emptyAlert /> <RiskMark risk="duplicate" /></span>
+              </div>
+            ))
+          ) : (
+            <p className="text-muted-foreground">No key does this already.</p>
+          )}
+          {dups.length > 0 && r.newKeyReason && <p>Why a new key: {r.newKeyReason}</p>}
+        </section>
+        <section className="grid gap-2.5">
+          <Heading>Keys {r.requester.split(" ")[0]} has on {r.tool}</Heading>
+          {theirs.length ? (
+            theirs.slice(0, 4).map((k) => (
+              <div key={k.id} className="flex flex-wrap items-center justify-between gap-2">
+                <KeyIdentity keyRecord={k} href={`/keys/record?id=${encodeURIComponent(k.id)}`} />
+                <span className="type-meta text-muted-foreground">last used {k.lastUsedAt ? ago(state, k.lastUsedAt) : "never"}</span>
+              </div>
+            ))
+          ) : (
+            <p className="text-muted-foreground">No other keys on this tool.</p>
+          )}
+          {theirs.length > 4 && <Link href="/keys" className="type-meta text-primary hover:underline">and {theirs.length - 4} more in Keys</Link>}
+        </section>
+        <section className="grid gap-2.5">
+          <Heading>History</Heading>
+          {r.history.length ? (
+            <ul className="grid gap-2">
+              {[...r.history].reverse().map((e, i) => (
+                <li key={i} className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-x-3">
+                  <span className="text-muted-foreground"><When iso={e.at} /></span>
+                  <span>{e.text} <span className="type-meta text-muted-foreground">{e.actor}</span></span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-muted-foreground">No history yet.</p>
+          )}
+        </section>
+      </div>
+    </details>
+  )
+}
