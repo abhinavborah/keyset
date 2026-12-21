@@ -1,4 +1,4 @@
-import { Check, ChevronLeft, ChevronRight, ChevronDown, ChevronsUpDown, Clock, Home, Inbox, KeyRound, Menu, MessageSquare, RotateCcw, Route, Sparkles, Undo2, UserCheck, X } from "lucide-react"
+import { Check, ChevronLeft, ChevronRight, ChevronDown, ChevronsUpDown, Clock, Home, Inbox, KeyRound, Menu, MessageSquare, RotateCcw, Route, Undo2, UserCheck, X } from "lucide-react"
 
 import { atText, DONE, dueAt, hoursBetween, leftLabel, span } from "@/components/approvals/helpers"
 import { ActionBar, Body, Heading, PurposeBox } from "@/components/approvals/parts"
@@ -169,7 +169,7 @@ function Header({ state, r }: { state: AppState; r: AccessRequest }) {
     <header className="flex items-start gap-x-4">
       <ToolLogo tool={r.tool} size={52} className="shrink-0 rounded-xl" />
       <div className="min-w-0 flex-1">
-        <h2 className="type-title max-w-none leading-[1.05]">{requestTitle(r)}</h2>
+        <h2 className="type-section max-w-none leading-[1.05]">{requestTitle(r)}</h2>
         <p className="type-read mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-muted-foreground">
           <span className="inline-flex items-center gap-1.5"><PersonAvatar name={r.requester} size={20} />{r.requester}, {r.team}</span>
           <span aria-hidden>·</span>
@@ -264,7 +264,7 @@ function Detail({ state, r, compact }: Props & { r: AccessRequest }) {
             <Heading>{decide ? "Choose what the key can do" : r.granted ? "What the key can do" : "What the key could do"}</Heading>
             {cards}
             {decide && r.narrower && !r.toolAdminApproved && (
-              <p className="type-read flex items-center gap-2 text-muted-foreground"><Sparkles aria-hidden size={15} strokeWidth={1.75} className="shrink-0" />{narrowerReason(r.target).split(". ")[0]}.</p>
+              <p className="type-read flex items-center gap-2 text-muted-foreground"><Route aria-hidden size={15} strokeWidth={1.75} className="shrink-0" />{narrowerReason(r.target).split(". ")[0]}.</p>
             )}
           </div>
           <ContextRow state={state} r={r} />

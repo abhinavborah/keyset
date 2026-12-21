@@ -1,5 +1,5 @@
 "use client"
-import { Check, KeyRound, Lock, Siren, Sparkles, X } from "lucide-react"
+import { Check, KeyRound, Lock, Siren, Route, X } from "lucide-react"
 import Link from "next/link"
 import { useState } from "react"
 
@@ -151,7 +151,7 @@ export function DecisionDetail({ r }: { r: AccessRequest }) {
             <Heading>{decide ? "Choose what the key can do" : r.granted ? "What the key can do" : "What the key could do"}</Heading>
             {cards}
             {r.narrower && decide && !r.toolAdminApproved && (
-              <p className="type-read flex items-center gap-2 text-muted-foreground"><Sparkles aria-hidden size={15} strokeWidth={1.75} className="shrink-0" />{narrowerReason(r.target).split(". ")[0]}.</p>
+              <p className="type-read flex items-center gap-2 text-muted-foreground"><Route aria-hidden size={15} strokeWidth={1.75} className="shrink-0" />{narrowerReason(r.target).split(". ")[0]}.</p>
             )}
           </div>
           <Context r={r} />

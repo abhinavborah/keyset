@@ -140,9 +140,9 @@ export function ApprovalsView() {
     <RequestDetail key={shown.id} r={shown} />
   ) : id ? (
     <EmptyState art="stamp" title="No request with that id" description="It may be from an earlier session. Pick one from the list." />
-  ) : (
-    <p className="m-auto p-6 text-center text-muted-foreground">The request you open shows here.</p>
-  )
+  ) : null
 
+  // Nothing to open: no empty detail pane, the list empty state takes the whole panel.
+  if (!detail) return <div className="mx-auto flex min-h-0 w-full max-w-[520px] flex-1 flex-col">{list}</div>
   return <SplitPage list={list} detail={detail} showDetail={!!id} listWidth={320} onBack={() => router.push("/approvals")} />
 }
