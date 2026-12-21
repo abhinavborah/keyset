@@ -3,10 +3,10 @@
 import { useEffect, useState } from "react"
 import type { KeyRecord } from "@/lib/types"
 
-/** Palette C: red only for the worst group. Ink and blue tell the two single gaps apart, grey is complete. Tokens from globals.css. */
+/** Palette A: red, amber, blue, grey. Colours come from the tokens in globals.css. */
 const PALETTE = {
   both: "var(--risk)",
-  ownerOnly: "var(--foreground)",
+  ownerOnly: "color-mix(in srgb, var(--wait-bar) 50%, var(--wait))",
   purposeOnly: "var(--primary)",
   complete: "color-mix(in srgb, var(--muted-foreground) 75%, white)",
 }
@@ -24,8 +24,8 @@ export function GapSummary({ keys }: { keys: KeyRecord[] }) {
   const noPurpose = (k: KeyRecord) => !k.purpose.trim()
   const groups = [
     { id: "both", n: keys.filter((k) => noOwner(k) && noPurpose(k)).length, label: "lack both", said: "lack both", color: PALETTE.both },
-    { id: "owner", n: keys.filter((k) => noOwner(k) && !noPurpose(k)).length, label: "no owner", said: "have no owner", color: PALETTE.ownerOnly },
-    { id: "purpose", n: keys.filter((k) => !noOwner(k) && noPurpose(k)).length, label: "no purpose", said: "have no purpose", color: PALETTE.purposeOnly },
+    { id: "owner", n: keys.filter((k) => noOwner(k) && !noPurpose(k)).length, label: "only no owner", said: "have only no owner", color: PALETTE.ownerOnly },
+    { id: "purpose", n: keys.filter((k) => !noOwner(k) && noPurpose(k)).length, label: "only no purpose", said: "have only no purpose", color: PALETTE.purposeOnly },
     { id: "complete", n: keys.filter((k) => !noOwner(k) && !noPurpose(k)).length, label: "complete", said: "are complete", color: PALETTE.complete },
   ].filter((g) => g.n > 0)
 
