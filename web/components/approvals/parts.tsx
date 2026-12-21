@@ -34,10 +34,8 @@ export function DetailHeader({ r }: { r: AccessRequest }) {
         <h2 className="type-title max-w-none leading-[1.05]">{requestTitle(r)}</h2>
         <p className="type-read mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-muted-foreground">
           <span className="inline-flex items-center gap-1.5"><PersonAvatar name={r.requester} size={20} />{r.requester}, {r.team}</span>
-          <span aria-hidden>·</span>
-          <span className="type-id">{r.id}</span>
-          <span aria-hidden>·</span>
-          <span>asked <When iso={r.submittedAt} /></span>
+          <span aria-hidden className="max-md:hidden">·</span>
+          <span className="whitespace-nowrap"><span className="type-id">{r.id}</span> <span aria-hidden>·</span> asked <When iso={r.submittedAt} /></span>
         </p>
       </div>
       <span className="shrink-0"><TierBadge tier={r.tier} /></span>

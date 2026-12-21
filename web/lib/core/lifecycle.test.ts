@@ -7,7 +7,7 @@ import { canRenew, isHere, needsRenewalReason, nextKeyDate, renewalDays } from "
 import { canDo, reduce } from "./reducer.ts"
 import { preview } from "./rules.ts"
 import { presets, seedState } from "./state.ts"
-import { addDays } from "./time.ts"
+import { addDays, daysBetween } from "./time.ts"
 
 const run = (s: AppState, ...list: Action[]) => list.reduce(reduce, s)
 const as = (s: AppState, person: string) => reduce(s, { type: "view_as", person })
@@ -377,4 +377,22 @@ test("the core stays pure: no input change, same output twice", () => {
   const actions: Action[] = [{ type: "advance", to: "next_key_date" }, { type: "advance", to: "next_working_day" }, { type: "person_left", person: "Yuki Tanaka" }, { type: "renew_key", keyId: "K-013", reason: "x" }]
   for (const a of actions) assert.deepEqual(reduce(s, a), reduce(s, a))
   assert.equal(nextKeyDate(s)?.keyId, "K-013")
+})
+
+test("F4: a key that ended at grace end keeps its last use, and an expired key does not move it", () => {
+  let s = run(lucas(START, 3), { type: "advance", to: "next_key_date" }, { type: "advance", to: "next_key_date" })
+  const before = key(s, "K-013").lastUsedAt
+  s = nextDate(s) // grace ends, the key stops
+  assert.equal(key(s, "K-013").status, "expired")
+  assert.equal(key(s, "K-013").lastUsedAt, before)
+  const later = run(s, { type: "advance", to: "next_working_day" }, { type: "advance", to: "next_working_day" })
+  assert.equal(key(later, "K-013").lastUsedAt, before)
+})
+
+test("F4: a key in grace still moves its last use with the clock", () => {
+  const s = run(lucas(START, 3), { type: "advance", to: "next_key_date" })
+  const gap = daysBetween(s.now, key(s, "K-013").lastUsedAt)
+  const g = reduce(s, { type: "advance", to: "next_key_date" })
+  assert.equal(key(g, "K-013").status, "active")
+  assert.equal(daysBetween(g.now, key(g, "K-013").lastUsedAt), gap)
 })

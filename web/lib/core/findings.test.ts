@@ -307,3 +307,11 @@ test("H4: the security card says what the tool admin decided", () => {
   const card = messagesFor(s, req(s, "R-002").waitingOn).at(-1)!
   assert.ok(card.text.includes(`${admin} (tool admin) approved the narrower grant`) && card.text.includes("You decide last"), card.text)
 })
+
+test("F6: an issued key name is cut at a word boundary", () => {
+  const s = submit("R-001", seedState(), { ...preset("R-001"), purpose: "Salesforce revenue dashboard pipeline" })
+  const name = key(s, "K-033").name
+  assert.match(name, /^[a-z0-9]+(-[a-z0-9]+)*-R-001$/)
+  assert.equal(name.includes("pipeli-"), false)
+  assert.ok(name.replace("-R-001", "").split("-").every((w) => ["salesforce", "revenue", "dashboard", "pipeline", "jira"].includes(w)))
+})

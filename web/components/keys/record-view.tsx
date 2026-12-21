@@ -120,7 +120,7 @@ export function RecordView() {
               <span>{k.tool}, {k.id}</span>
               <StatusBadge status={k.status} />
               <TierBadge tier={k.tier} />
-              {k.expiresAt && <span className="flex items-center gap-1 text-foreground"><CalendarClock aria-hidden size={14} strokeWidth={1.75} />{ended ? "Ended" : "Ends"} <When iso={k.expiresAt} exact /></span>}
+              {k.expiresAt && <span className="flex items-center gap-1 text-foreground"><CalendarClock aria-hidden size={14} strokeWidth={1.75} />{ended ? "Ended" : "Ends"} <When iso={ended && k.graceUntil ? k.graceUntil : k.expiresAt} exact />{ended && k.graceUntil && k.graceUntil !== k.expiresAt && <span className="text-muted-foreground">(end date <When iso={k.expiresAt} exact />, then 7 days of grace)</span>}</span>}
             </p>
             <p className={`type-read mt-2 max-w-[62ch] ${k.purpose ? "text-muted-foreground" : "text-noowner"}`}>{k.purpose || "No purpose on record"}</p>
           </div>

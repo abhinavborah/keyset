@@ -153,3 +153,11 @@ test("rule 20: the step 'next key date' does not stop at the 30 day limit", () =
   const s = reduce(START, { type: "advance", to: "next_key_date" })
   assert.equal(s, START) // no key has a date ahead in the seed: the step does nothing
 })
+
+test("clock step: go to the claim limit shows the pause at once, and does nothing when no claim waits", () => {
+  const s = reduce(START, { type: "advance", to: "claim_limit" })
+  assert.ok(s.now > START.now)
+  assert.ok(s.keys.some((k) => k.status === "paused" && k.claim === "no_answer"))
+  const none = { ...START, keys: START.keys.map((k) => ({ ...k, claim: k.claim === "waiting" || k.claim === "escalated" ? ("kept" as const) : k.claim })) }
+  assert.equal(reduce(none, { type: "advance", to: "claim_limit" }), none)
+})

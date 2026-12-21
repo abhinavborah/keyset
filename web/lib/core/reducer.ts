@@ -3,7 +3,7 @@ import { actionsForScopes, traitsOf, verbPhrase } from "./catalog.ts"
 import { adminsOf, claimantOf, decidersFor, isProdTool, managerOf, personByName, securityFor, securityPeople } from "./data.ts"
 import { TARGET_HOURS, askedGrant, durationsFor, incidentIdOf, inputOf, isEmergency, narrowerGrant, narrowerReason, preview } from "./rules.ts"
 import { isHere, keyOwnerChanged, moveUse, nextKeyDate, personLeft, refuse, renew, runDates } from "./lifecycle.ts"
-import { offAfterPause, runCampaign } from "./campaign.ts"
+import { nextClaimLimit, offAfterPause, runCampaign } from "./campaign.ts"
 import { type Note, freshEnd, logKey, logReq, post, recheckReuse, setKey, setReq, toToolAdmin } from "./ops.ts"
 import { seedState } from "./state.ts"
 import { addDays, addHours, daysBetween, lengthOf, nextWorkingDay } from "./time.ts"
@@ -25,7 +25,13 @@ function whyNotDecide(s: AppState, r: AccessRequest): string {
   return ""
 }
 const slug = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")
-const keyName = (r: AccessRequest) => `${slug(r.tool)}-${slug(r.purpose).split("-").slice(0, 3).join("-").slice(0, 24).replace(/-$/, "") || "key"}-${r.id}`
+/** Up to 3 words of the purpose, whole words only, at most 24 characters. */
+const purposeSlug = (purpose: string) => {
+  const words = slug(purpose).split("-").filter(Boolean).slice(0, 3)
+  while (words.length > 1 && words.join("-").length > 24) words.pop()
+  return words.join("-").slice(0, 24).replace(/-$/, "") || "key"
+}
+const keyName = (r: AccessRequest) => `${slug(r.tool)}-${purposeSlug(r.purpose)}-${r.id}`
 const stop = (text: string) => text.trim().replace(/\.+$/, "")
 
 function issueKey(s: AppState, r: AccessRequest, grant: Grant): { state: AppState; key: KeyRecord } {
@@ -157,9 +163,9 @@ function submit(s: AppState, draft: RequestDraft): Out {
   if (r.tier === "1" && !r.toolAdmin) return post(finish(base, logReq(base, r, "Keybot", "Tier 1: approved at once, no person needed."), r.asked, "Keybot", "Approved at once."), fyi(r))
   if (r.tier === "Emergency") return post(finish(base, r, r.asked, "Keybot", `Emergency: granted at once on incident ${incidentIdOf(r.incidentLink)}.`), fyi(r))
   const waiting = r.tier === "Emergency plus admin approval" ? "with_oncall_admin" : "with_tool_admin"
-  const next = logReq(base, { ...r, status: waiting, waitingOn: r.toolAdmin }, "Keybot", `Sent to ${r.toolAdmin}. Target: ${r.targetTime}.`)
+  const next = logReq(base, { ...r, status: waiting, waitingOn: r.toolAdmin }, "Keybot", `Sent to ${r.toolAdmin}. Time limit: ${r.targetTime.replace(/^usually /, "")}.`)
   return post(setReq(base, next), [
-    { to: r.requester, kind: "status", text: `Request ${r.id} for ${r.tool} is with ${r.toolAdmin}. Target: ${r.targetTime}.`, requestId: r.id },
+    { to: r.requester, kind: "status", text: `Request ${r.id} for ${r.tool} is with ${r.toolAdmin}. Time limit: ${r.targetTime.replace(/^usually /, "")}.`, requestId: r.id },
     card(r.toolAdmin, waiting === "with_oncall_admin" ? `${r.requester} needs an emergency ${r.tool} key with admin scope. Approve within 15 minutes.` : `${r.requester} asks for a ${r.tool} key (Tier ${r.tier}). ${r.tierReason}`),
     ...fyi(r),
   ])
@@ -371,15 +377,19 @@ function escalate(s: AppState): AppState {
     }
     if (!to || to === r.waitingOn) continue
     const keepSecurity = r.status === "with_security" || r.status === "emergency_ended" ? { security: to } : {}
-    const next = logReq(out, { ...r, status, waitingOn: to, movedFrom: r.waitingOn, toolAdmin: r.status === "with_key_owner" ? to : r.toolAdmin, ...keepSecurity, stageSince: out.now }, "Keybot", `Target time passed. Moved from ${r.waitingOn} to ${to}.`)
+    const next = logReq(out, { ...r, status, waitingOn: to, movedFrom: r.waitingOn, toolAdmin: r.status === "with_key_owner" ? to : r.toolAdmin, ...keepSecurity, stageSince: out.now }, "Keybot", `Time limit passed. Moved from ${r.waitingOn} to ${to}.`)
     out = post(setReq(out, next), [{ to, kind: next.status === "emergency_ended" ? "review_card" : "decision_card", text: `${r.requester}'s ${r.tool} request ${r.id} moved to you because ${r.waitingOn} did not act in time.`, requestId: r.id }])
   }
   return out
 }
 
-function advance(s: AppState, to: "target_passed" | "next_working_day" | "next_key_date"): Out {
+function advance(s: AppState, to: "target_passed" | "next_working_day" | "next_key_date" | "claim_limit"): Out {
   let now: string
   if (to === "next_working_day") now = nextWorkingDay(s.now)
+  else if (to === "claim_limit") {
+    now = nextClaimLimit(s)
+    if (!now) return "No claim is waiting for its 30 day limit."
+  }
   else if (to === "next_key_date") {
     const date = nextKeyDate(s)
     if (!date) return "No key has a date ahead."

@@ -210,7 +210,7 @@ function FormBody({ raw, setDraft, onClose, onDone }: { raw: RequestDraft; setDr
               {!emergency && choosing && p.tier && (
                 <p className="type-meta flex flex-wrap items-center gap-x-2 gap-y-1 text-muted-foreground">
                   <TierBadge tier={p.tier} />
-                  {asker ? <><PersonName name={asker} /> answers, {ownerFirst ? TARGET_TIME["2"] : targetText(p.tier, p.targetTime)}.</> : "Nobody else needs to answer."}
+                  {asker ? <><PersonName name={asker} /> answers in {targetText(p.tier, ownerFirst ? TARGET_TIME["2"] : p.targetTime)}.</> : "Nobody else needs to answer."}
                 </p>
               )}
               {ownDup && !emergency && <Button asChild variant="outline"><Link href={`/keys/record?id=${encodeURIComponent(ownDup.id)}`}>Open your key {ownDup.id}</Link></Button>}
@@ -246,7 +246,7 @@ function FormBody({ raw, setDraft, onClose, onDone }: { raw: RequestDraft; setDr
               )}
             </>
           ) : (
-            <p className="text-muted-foreground">Choose a tool and what the key should do. The tier, who decides and the target time show here.</p>
+            <p className="text-muted-foreground">Choose a tool and what the key should do. The tier, who decides and the time limit show here.</p>
           )}
           </>}
         </aside>
