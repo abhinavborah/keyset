@@ -109,7 +109,7 @@ export function declineReasons(state: AppState, request: AccessRequest): { reaso
   if (request.narrower) out.push({ reason: "Asks for more than the purpose needs", nextStep: "Accept the narrower grant, or ask again with a narrower scope." })
   const dup = state.keys.find((k) => k.id === request.duplicateOf[0])
   if (dup) out.push({ reason: "A key already does this", nextStep: `Ask the owner of ${dup.id}${dup.owner ? ` (${dup.owner})` : ""} to add your service. No new key is needed.` })
-  out.push({ reason: "Missing detail on target or purpose", nextStep: "Reply with the target and purpose, then submit again." })
+  out.push({ reason: "Missing detail on target or purpose", nextStep: "Edit the target and purpose, then send the request again." })
   out.push({ reason: "Not allowed for this tool", nextStep: `Talk to a ${request.tool} admin about another way to reach the same goal.` })
   return out
 }
@@ -134,7 +134,7 @@ export function ago(state: AppState, iso: string): string {
 }
 
 /** Version of the saved state. Raise it when the shape of AppState changes, so an old save is dropped. */
-export const STATE_VERSION = 2
+export const STATE_VERSION = 3
 export const saveState = (state: AppState): string => JSON.stringify({ version: STATE_VERSION, state })
 /** The saved state, or null when it is missing, broken or from another version. */
 export function loadState(raw: string | null): AppState | null {
