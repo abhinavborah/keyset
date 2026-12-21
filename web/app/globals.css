@@ -3,13 +3,13 @@
 @import "shadcn/tailwind.css";
 
 @theme inline {
-  --font-heading: var(--font-display);
+  --font-heading: var(--font-sans);
   --font-sans: var(--font-sans);
   --font-weight-normal: 420;
   --font-weight-medium: 530;
-  --font-weight-semibold: 580;
+  --font-weight-semibold: 530;
   --text-xs: 12.5px;
-  --text-sm: 13.5px;
+  --text-sm: 14px;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -58,7 +58,11 @@
   --radius-2xl: var(--r-panel);
   --radius-3xl: var(--r-panel);
   --radius-4xl: 999px;
-  --font-display: var(--font-sans);
+  --font-display: var(--font-serif);
+  --color-risk: var(--risk);
+  --color-noowner: var(--noowner);
+  --color-paper: var(--paper);
+  --color-selected: var(--selected);
   /* Shape tokens: the direction file sets the values in :root. */
   --radius-chip: var(--r-chip);
   --radius-control: var(--r-control);
@@ -66,70 +70,75 @@
 }
 
 :root {
-  --background: #ffffff;
-  --foreground: #101717;
-  --card: #ffffff;
-  --card-foreground: #101717;
-  --popover: #ffffff;
-  --popover-foreground: #101717;
-  /* One teal accent: primary action, active nav row, link hover, focus. Nothing else. */
-  --primary: #006d6a;
-  --primary-foreground: #ffffff;
-  --secondary: #f6f8f8;
-  --secondary-foreground: #101717;
-  --muted: #f6f8f8;
-  --muted-foreground: #596464;
-  --accent: #eef3f3;
-  --accent-foreground: #101717;
-  --destructive: #9b2c1f;
-  --border: #e2e6e6;
-  --input: #cdd4d4;
-  --ring: #006d6a;
-  --sidebar: #f6f8f8;
-  --sidebar-foreground: #101717;
-  --sidebar-primary: #006d6a;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #dff0ef;
-  --sidebar-accent-foreground: #006d6a;
-  --sidebar-border: #e2e6e6;
-  --sidebar-ring: #006d6a;
-  --selected: #dff0ef;
+  --background: #fffefb;
+  --foreground: #1c1b18;
+  --card: #fffefb;
+  --card-foreground: #1c1b18;
+  --popover: #fffefb;
+  --popover-foreground: #1c1b18;
+  /* One accent, dark green: primary button, focus ring, link hover. Not the active nav. */
+  --primary: #0d5446;
+  --primary-foreground: #fffefb;
+  --secondary: #faf8f3;
+  --secondary-foreground: #1c1b18;
+  --muted: #f0eee4;
+  --muted-foreground: #67645b;
+  --accent: #f0eee4;
+  --accent-foreground: #1c1b18;
+  --destructive: #8f2f1d;
+  --border: #e7e3d9;
+  --input: #d5d0c3;
+  --ring: #0d5446;
+  --sidebar: #faf8f3;
+  --sidebar-foreground: #1c1b18;
+  --sidebar-primary: #0d5446;
+  --sidebar-primary-foreground: #fffefb;
+  --sidebar-accent: #f0eee4;
+  --sidebar-accent-foreground: #1c1b18;
+  --sidebar-border: #e7e3d9;
+  --sidebar-ring: #0d5446;
+  --paper: #faf8f3;
+  --selected: #f0eee4;
 
-  --t1: #3f5a54;
-  --t1-bg: #eef3f1;
-  --t2: #7a4d05;
-  --t2-bg: #fbf1dc;
-  --t3: #9b2c1f;
-  --t3-bg: #fbe9e5;
-  --em: #ffffff;
-  --em-bg: #9b2c1f;
+  --t1: #4d5a4f;
+  --t1-bg: #eef0e8;
+  --t2: #74500f;
+  --t2-bg: #f6ecd6;
+  --t3: #8f2f1d;
+  --t3-bg: #f7e4dc;
+  --em: #fffefb;
+  --em-bg: #8f2f1d;
   /* Status is plain text: ink while waiting, green-grey when done, red when declined. */
-  --wait: #101717;
+  --wait: #1c1b18;
   --wait-bg: transparent;
-  --ok: #3f5a54;
+  --ok: #4d5a4f;
   --ok-bg: transparent;
-  --bad: #9b2c1f;
+  --bad: #8f2f1d;
   --bad-bg: transparent;
-  --noowner: #9b2c1f;
+  --noowner: #8f2f1d;
+  --risk: #8f2f1d;
 
-  --radius: 6px;
-  --r-chip: 6px;
-  --r-control: 6px;
-  --r-panel: 8px;
+  --radius: 5px;
+  --r-chip: 4px;
+  --r-control: 5px;
+  --r-panel: 6px;
   --gutter: 84px;
 
   /* Type roles. Components use the type-* utilities below, never raw size, weight or family. */
-  --size-body: 13.5px;
+  --size-body: 14px;
   --size-read: 15px;
   --size-meta: 12.5px;
-  --size-mono: 12px;
-  --size-title: 30px;
-  --size-section: 16.5px;
+  --size-code: 12px;
+  --size-tag: 12px;
+  --size-title: 37px;
+  --size-title-phone: 29px;
+  --size-section: 20px;
+  --size-wordmark: 19px;
   --weight-body: 420;
   --weight-strong: 530;
-  --weight-title: 580;
-  --stretch-head: 88%;
-  --tracking-head: -0.018em;
+  --weight-title: 400;
+  --weight-section: 430;
+  --weight-wordmark: 440;
   --font-features: "tnum" 1;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --dur: 140ms;
@@ -146,7 +155,7 @@
   body {
     @apply bg-background text-foreground antialiased;
     font-size: var(--size-body);
-    line-height: 1.45;
+    line-height: 1.5;
     font-weight: var(--weight-body);
     font-variant-numeric: tabular-nums;
     font-feature-settings: var(--font-features);
@@ -169,13 +178,16 @@
   }
 }
 
-@utility type-title { font-family: var(--font-display); font-size: var(--size-title); font-weight: var(--weight-title); font-stretch: var(--stretch-head); letter-spacing: var(--tracking-head); line-height: 1.1; @media (max-width: 639px) { font-size: 26px; } }
-@utility type-section { font-family: var(--font-display); font-size: var(--size-section); font-weight: var(--weight-title); font-stretch: var(--stretch-head); letter-spacing: var(--tracking-head); line-height: 1.25; }
+@utility type-title { font-family: var(--font-display); font-optical-sizing: auto; font-size: var(--size-title); font-weight: var(--weight-title); letter-spacing: -0.022em; line-height: 1.12; text-wrap: balance; max-width: 19em; @media (max-width: 639px) { font-size: var(--size-title-phone); } }
+@utility type-section { font-family: var(--font-display); font-optical-sizing: auto; font-size: var(--size-section); font-weight: var(--weight-section); letter-spacing: -0.014em; line-height: 1.25; }
+@utility type-wordmark { font-family: var(--font-display); font-optical-sizing: auto; font-size: var(--size-wordmark); font-weight: var(--weight-wordmark); letter-spacing: -0.015em; line-height: 1.2; }
 @utility type-strong { font-weight: var(--weight-strong); }
 @utility type-label { font-weight: var(--weight-strong); }
 @utility type-regular { font-weight: var(--weight-body); }
 @utility type-read { font-size: var(--size-read); line-height: 1.5; }
 @utility type-meta { font-size: var(--size-meta); line-height: 1.4; }
-@utility type-id { font-family: var(--font-mono); font-size: var(--size-mono); font-weight: 400; letter-spacing: 0; }
-@utility type-group { font-family: var(--font-mono); font-size: var(--size-mono); font-weight: 500; color: var(--muted-foreground); }
+@utility type-tag { font-size: var(--size-tag); font-weight: 500; line-height: 1; }
+@utility type-id { font-size: var(--size-meta); font-variant-numeric: tabular-nums; }
+@utility type-code { font-family: var(--font-mono); font-size: var(--size-code); font-weight: 400; }
+@utility type-group { font-size: var(--size-meta); color: var(--muted-foreground); }
 @utility motion-state { transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease), border-color var(--dur) var(--ease), opacity var(--dur) var(--ease); }

@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils"
 
 // Tier is a tag with words. Status is plain text. Colour never works alone.
 function Tag({ tone, children, className }: { tone: string; children: React.ReactNode; className?: string }) {
-  return <span className={cn("type-meta type-label inline-flex h-5 shrink-0 items-center rounded-chip px-1.5 whitespace-nowrap", tone, className)}>{children}</span>
+  return <span className={cn("type-tag inline-flex h-5 shrink-0 items-center rounded-chip px-[7px] whitespace-nowrap", tone, className)}>{children}</span>
 }
 
 const tierMeta: Record<Tier, [string, string, string]> = {

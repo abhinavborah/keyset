@@ -1,11 +1,12 @@
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
-
-/** Title row of a page. State the work in the title, for example "3 keys have no owner". */
-export function PageHeader({ title, description, actions }: { title: string; description?: string; actions?: React.ReactNode }) {
+/**
+ * Title row of a page. The title is a statement of the work, for example "have no owner or no purpose on record".
+ * lead marks the leading part in the risk colour, only when it is a problem that needs action: lead="19 of 32 keys".
+ */
+export function PageHeader({ title, lead, description, actions }: { title: string; lead?: string; description?: string; actions?: React.ReactNode }) {
   return (
-    <header className="mb-7 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+    <header className="mb-7 mt-2 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
       <div className="min-w-0">
-        <h1 className="type-title">{title}</h1>
+        <h1 className="type-title">{lead && <em className="text-risk not-italic">{lead} </em>}{title}</h1>
         {description && <p className="type-read mt-2 max-w-[62ch] text-muted-foreground">{description}</p>}
       </div>
       {actions && <div className="flex items-center gap-2">{actions}</div>}
@@ -13,14 +14,15 @@ export function PageHeader({ title, description, actions }: { title: string; des
   )
 }
 
+/** One muted line in the ledger layout. The action is a text link when there is a next step. */
 export function EmptyState({ title, description, action }: { title: string; description?: string; action?: React.ReactNode }) {
   return (
-    <Empty className="rounded-panel border border-dashed py-8">
-      <EmptyHeader>
-        <EmptyTitle className="type-label">{title}</EmptyTitle>
-        {description && <EmptyDescription>{description}</EmptyDescription>}
-      </EmptyHeader>
-      {action && <EmptyContent>{action}</EmptyContent>}
-    </Empty>
+    <div className="grid gap-x-4 border-y py-2.5 md:grid-cols-[var(--gutter)_minmax(0,1fr)]">
+      <span className="type-id text-muted-foreground">none</span>
+      <p className="text-muted-foreground">
+        {title}.{description && <> {description}</>}
+        {action && <> <span className="type-label text-foreground">{action}</span></>}
+      </p>
+    </div>
   )
 }

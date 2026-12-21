@@ -3,6 +3,7 @@ import { StatusBadge, TierBadge } from "./badges"
 import { LedgerList, LedgerRow } from "./ledger"
 import { PersonName } from "./people"
 import { ScopeList } from "./scope"
+import { When } from "./when"
 import { ago, useStore } from "@/lib/store"
 import type { AccessRequest, HistoryEvent, KeyRecord } from "@/lib/types"
 import { cn } from "@/lib/utils"
@@ -31,16 +32,11 @@ export function StatusTracker({ request }: { request: AccessRequest }) {
           <li key={label} className="relative min-w-0 pt-2 pr-1" aria-current={i === at ? "step" : undefined}>
             <span aria-hidden className={cn("motion-state absolute -top-[3px] left-0 h-[5px] w-px", i <= at ? (failed && i === at ? "bg-bad" : "bg-foreground") : "bg-input")} />
             <p className={cn("motion-state type-meta truncate", i === at ? (failed ? "type-label text-bad" : "type-label text-foreground") : "text-muted-foreground")}>{label}</p>
-            {time(i) && <p className="type-id truncate text-muted-foreground">{ago(state, time(i))}</p>}
+            {time(i) && <p className="truncate text-muted-foreground"><When iso={time(i)} /></p>}
           </li>
         ))}
       </ol>
-      {request.waitingOn && (
-        <p className="type-meta text-muted-foreground">
-          Waiting on <PersonName name={request.waitingOn} className="type-label text-foreground" />
-          {request.targetTime && <>, target <span className="type-id">{ago(state, request.targetTime)}</span></>}
-        </p>
-      )}
+      {request.waitingOn && request.targetTime && <p className="type-meta text-muted-foreground">Target: {request.targetTime}</p>}
     </div>
   )
 }
@@ -52,7 +48,7 @@ export function HistoryList({ events }: { events: HistoryEvent[] }) {
   return (
     <LedgerList>
       {[...events].reverse().map((e, i) => (
-        <LedgerRow key={i} gutter={ago(state, e.at)}>
+        <LedgerRow key={i} gutter={<When iso={e.at} />}>
           <p>{e.text}</p>
           <p className="type-meta text-muted-foreground">{e.actor}</p>
         </LedgerRow>
@@ -74,9 +70,9 @@ export function KeyFacts({ keyRecord: k }: { keyRecord: KeyRecord }) {
     ["Can do", <ScopeList key="sc" scopes={k.scopes} />],
     ["Target", k.target],
     ["Env", k.environment],
-    ["Created", <span key="c">{k.createdBy}, <span className="type-id">{ago(state, k.createdAt)}</span></span>],
-    ["Last used", k.lastUsedAt ? <span key="l" className="type-id">{ago(state, k.lastUsedAt)}</span> : "Never"],
-    ["Expires", k.expiresAt ? <span key="e" className="type-id">{ago(state, k.expiresAt)}</span> : "No end date"],
+    ["Created", <span key="c">{k.createdBy}, <When iso={k.createdAt} exact /></span>],
+    ["Last used", k.lastUsedAt ? <When key="l" iso={k.lastUsedAt} exact /> : "Never"],
+    ["Expires", k.expiresAt ? <When key="e" iso={k.expiresAt} exact /> : "No end date"],
   ]
   return (
     <LedgerList>

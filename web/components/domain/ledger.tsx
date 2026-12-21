@@ -2,9 +2,9 @@ import Link from "next/link"
 
 import { cn } from "@/lib/utils"
 
-/** The list wrapper: hairlines top and bottom, rows divided. */
+/** The list wrapper: a 1px ink rule on top, hairlines between rows and at the bottom. */
 export function LedgerList({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <ul className={cn("divide-y border-y", className)}>{children}</ul>
+  return <ul className={cn("divide-y border-y border-t-foreground", className)}>{children}</ul>
 }
 
 /**
@@ -14,7 +14,7 @@ export function LedgerList({ children, className }: { children: React.ReactNode;
  */
 export function LedgerRow({ gutter, children, trailing, href, className }: { gutter: React.ReactNode; children: React.ReactNode; trailing?: React.ReactNode; href?: string; className?: string }) {
   const inner = (
-    <div className={cn("grid min-h-[38px] gap-x-4 gap-y-0.5 py-2.5 md:grid-cols-[var(--gutter)_minmax(0,1fr)_auto] md:items-baseline", className)}>
+    <div className={cn("grid min-h-[38px] gap-x-4 gap-y-0.5 py-2.5 md:items-baseline", trailing ? "md:grid-cols-[var(--gutter)_minmax(0,1fr)_auto]" : "md:grid-cols-[var(--gutter)_minmax(0,1fr)]", className)}>
       <div className="type-id min-w-0 text-muted-foreground">{gutter}</div>
       <div className="min-w-0">{children}</div>
       {trailing && <div className="min-w-0 md:text-right">{trailing}</div>}
