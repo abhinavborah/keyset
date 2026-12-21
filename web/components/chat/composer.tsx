@@ -3,7 +3,7 @@ import { ArrowUp, KeyRound, PenLine } from "lucide-react"
 import { useId, useRef, useState } from "react"
 
 import { COMMANDS, parseCommand, toolNamed, type Command } from "./keybot"
-import { Button } from "@/components/ui/button"
+import { Button } from "./touch"
 import { Kbd } from "@/components/ui/kbd"
 import { cn } from "@/lib/utils"
 
@@ -100,7 +100,7 @@ export function Composer({ onSend, onCommand }: { onSend: (text: string) => void
             )
           })}
           <span className="type-meta ml-auto hidden text-muted-foreground md:inline"><Kbd>Enter</Kbd> to send</span>
-          <Button type="button" size="icon" aria-label="Send message" disabled={!text.trim()} onClick={submit}><ArrowUp aria-hidden /></Button>
+          <Button type="button" size="icon" className="ml-auto md:ml-0" aria-label="Send message" disabled={!text.trim()} onClick={submit}><ArrowUp aria-hidden /></Button>
         </div>
       </div>
       {hint && <p role="status" className="type-meta mt-1.5 text-muted-foreground">{hint}</p>}

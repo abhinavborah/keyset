@@ -3,6 +3,7 @@ import { Check, KeyRound } from "lucide-react"
 import Link from "next/link"
 import { useState } from "react"
 
+import { ConfirmWide } from "./confirm-wide"
 import { allowed, clockOf, isOpen } from "./rules"
 import { StatusBadge, TierBadge } from "@/components/domain/badges"
 import { CheckList } from "@/components/domain/check-list"
@@ -10,11 +11,12 @@ import { KeyIdentity } from "@/components/domain/key-identity"
 import { KeyRef, PersonName } from "@/components/domain/people"
 import { Stepper } from "@/components/domain/stepper"
 import { ToolLogo } from "@/components/domain/tool-logo"
-import { Button } from "@/components/ui/button"
+import { Button } from "./touch"
 import { Label } from "@/components/ui/label"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Textarea } from "@/components/ui/textarea"
+import { actionsForScopes } from "@/lib/core/catalog.ts"
 import { adminsOf } from "@/lib/core/data.ts"
 import { narrowerReason } from "@/lib/core/rules.ts"
 import { ago, canDo, declineReasons, useStore } from "@/lib/store"
@@ -91,6 +93,7 @@ function StatusMessage({ m }: { m: Message }) {
 }
 
 function OutcomeMessage({ m }: { m: Message }) {
+  const { state, dispatch } = useStore()
   const r = useRequest(m)
   if (!r) return <Fallback m={m} />
   const narrower = !!r.granted && !!r.narrower && r.granted.scopes === r.narrower.scopes
@@ -109,6 +112,9 @@ function OutcomeMessage({ m }: { m: Message }) {
             <>
               <p>Reason: {r.declineReason}</p>
               <p className="text-muted-foreground">Next step: {r.declineNextStep}</p>
+              {r.requester === state.viewer && (
+                <Button variant="outline" onClick={() => dispatch({ type: "set_draft", draft: { requester: r.requester, tool: r.tool, actionIds: actionsForScopes(r.tool, r.asked.scopes).map((c) => c.id), target: r.target, purpose: r.purpose, duration: r.duration, fallbackOwner: r.fallbackOwner, productionDown: r.productionDown, incidentLink: r.incidentLink, newKeyReason: "" } })}>Edit and send again</Button>
+              )}
             </>
           ) : r.status === "reused" ? null : (
             <>
@@ -204,9 +210,15 @@ function DecisionCard({ m }: { m: Message }) {
   const [declining, setDeclining] = useState(false)
   const [choice, setChoice] = useState("")
   const [error, setError] = useState("")
+  const [confirm, setConfirm] = useState(false)
   const r = useRequest(m)
   if (!r) return <Fallback m={m} />
   const open = isOpen(state, m)
+  // After the tool admin chose the narrower grant, a wider one would only go back to that admin.
+  const wider = r.status === "with_security" && r.toolAdminApproved === "narrower"
+  const decideLine = r.toolAdminApproved && r.status === "with_security"
+    ? `${r.toolAdmin} approved ${r.toolAdminApproved === "narrower" ? "the narrower grant" : "as asked"}. You decide last.`
+    : r.status === "with_tool_admin" && r.tier === "3" ? "You decide, then security." : "You decide."
   const reasons = declineReasons(state, r)
   const canNarrower = !!r.narrower && allowed(state, { type: "approve", requestId: r.id, grant: "narrower" })
   const decline = () => {
@@ -216,13 +228,13 @@ function DecisionCard({ m }: { m: Message }) {
   }
   const shown = open && r.narrower ? r.narrower : r.asked
   return (
-    <Msg m={m} text={<><PersonName name={r.requester} /> asks for a {r.tool} key. {open ? "You decide, then security." : ""}</>}>
+    <Msg m={m} text={<><PersonName name={r.requester} /> asks for a {r.tool} key. {open ? decideLine : ""}</>}>
       <Panel>
         <div className="flex items-start gap-3 p-4">
           <ToolLogo tool={r.tool} size={36} />
           <div className="min-w-0 flex-1">
-            <h3 className="type-section">{r.asked.title ?? r.asked.sentence}</h3>
-            <p className="text-muted-foreground">Target {r.target}, {r.asked.duration}</p>
+            <h3 className="type-section [overflow-wrap:anywhere]">{r.asked.title ?? r.asked.sentence}</h3>
+            <p className="break-words text-muted-foreground [overflow-wrap:anywhere]">Target {r.target}, {r.asked.duration}</p>
           </div>
           <TierBadge tier={r.tier} />
         </div>
@@ -237,11 +249,12 @@ function DecisionCard({ m }: { m: Message }) {
         {open && !declining && (
           <div className="flex flex-wrap items-center gap-2 border-t p-4">
             {canNarrower && <Button onClick={() => dispatch({ type: "approve", requestId: r.id, grant: "narrower" })}><Check aria-hidden />Approve narrower</Button>}
-            <Button variant={canNarrower ? "outline" : "default"} onClick={() => dispatch({ type: "approve", requestId: r.id, grant: "asked" })}>{canNarrower ? "Approve as asked" : <><Check aria-hidden />Approve as asked</>}</Button>
+            {!wider && <Button variant={canNarrower ? "outline" : "default"} onClick={() => (r.narrower && r.tier === "3" ? setConfirm(true) : dispatch({ type: "approve", requestId: r.id, grant: "asked" }))}>{canNarrower ? "Approve as asked" : <><Check aria-hidden />Approve as asked</>}</Button>}
             <Button variant="destructive" onClick={() => setDeclining(true)}>Decline</Button>
             <Button asChild variant="ghost" className="ml-auto"><Link href={`/approvals?id=${r.id}`}>Details</Link></Button>
           </div>
         )}
+        {open && wider && !declining && <p className="type-meta px-4 pb-4 text-muted-foreground">A wider grant must go back to {r.toolAdmin}.</p>}
         {open && declining && (
           <fieldset className="space-y-2 border-t p-4">
             <legend className="type-label mb-1">Why decline?</legend>
@@ -267,6 +280,7 @@ function DecisionCard({ m }: { m: Message }) {
           </div>
         )}
       </Panel>
+      <ConfirmWide open={confirm} onOpenChange={setConfirm} asked={r.asked} onConfirm={() => { setConfirm(false); dispatch({ type: "approve", requestId: r.id, grant: "asked" }) }} />
     </Msg>
   )
 }

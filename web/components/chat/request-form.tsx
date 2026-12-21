@@ -1,5 +1,6 @@
 "use client"
 import { Check, TriangleAlert } from "lucide-react"
+import Link from "next/link"
 import { useId, useState } from "react"
 
 import { allowed } from "./rules"
@@ -8,7 +9,7 @@ import { KeyIdentity } from "@/components/domain/key-identity"
 import { PersonName } from "@/components/domain/people"
 import { Stepper } from "@/components/domain/stepper"
 import { ToolLogo } from "@/components/domain/tool-logo"
-import { Button } from "@/components/ui/button"
+import { Button } from "./touch"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
@@ -41,7 +42,7 @@ function KeyRows({ keys, children }: { keys: KeyRecord[]; children: (k: KeyRecor
       {keys.map((k) => (
         <li key={k.id} className="space-y-1 p-3">
           <KeyIdentity keyRecord={k} />
-          <p className="type-meta text-muted-foreground">{children(k)}</p>
+          <p className="type-meta break-words text-muted-foreground [overflow-wrap:anywhere]">{children(k)}</p>
         </li>
       ))}
     </ul>
@@ -59,10 +60,9 @@ function groupActions(actions: CatalogAction[]) {
   return LEVELS.map((l) => ({ ...l, items: actions.filter((c) => c.accessLevel === l.level).sort((a, b) => Number(a.risk === "high risk") - Number(b.risk === "high risk")) })).filter((g) => g.items.length > 0)
 }
 
-function FormBody({ initial, onClose, onDone }: { initial: RequestDraft; onClose: () => void; onDone: () => void }) {
+function FormBody({ raw, setDraft, onClose, onDone }: { raw: RequestDraft; setDraft: React.Dispatch<React.SetStateAction<RequestDraft>>; onClose: () => void; onDone: () => void }) {
   const { state, dispatch } = useStore()
   const uid = useId()
-  const [raw, setDraft] = useState(initial)
   const [touched, setTouched] = useState<Touched>({})
   const [submitted, setSubmitted] = useState(false)
   const [mode, setMode] = useState<"" | "new">("")
@@ -78,6 +78,7 @@ function FormBody({ initial, onClose, onDone }: { initial: RequestDraft; onClose
   const pr = previewRequest(state, draft, true)
   const emergency = draft.productionDown
   const hasDups = p.duplicates.length > 0
+  const ownDup = p.duplicates.find((k) => k.owner === draft.requester)
   const needsChoice = hasDups && !emergency
   const choosing = needsChoice && mode !== "new"
   const err = (f: keyof RequestDraft) => ((submitted || touched[f]) && (f !== "newKeyReason" || mode === "new") ? p.errors[f] : undefined)
@@ -112,6 +113,7 @@ function FormBody({ initial, onClose, onDone }: { initial: RequestDraft; onClose
 
   const groups = groupActions(actions)
   const decider = people.some((x) => x.name === p.decider) ? p.decider : ""
+  const asker = canAsk && !ownDup ? (p.duplicates.find((k) => k.owner)?.owner ?? decider) : decider
   const related = emergency ? state.keys.find((k) => k.id === p.relatedKey) : undefined
   // A stand-in request, so the Stepper shows the real path and people before anything is sent.
   const stub = {
@@ -119,7 +121,7 @@ function FormBody({ initial, onClose, onDone }: { initial: RequestDraft; onClose
     id: "",
     tier: p.tier ?? "1",
     tierReason: p.tierReason,
-    status: !p.tier ? "with_tool_admin" : emergency ? "with_oncall_admin" : p.tier === "1" ? "ready" : "with_tool_admin",
+    status: !p.tier ? "with_tool_admin" : emergency ? "with_oncall_admin" : decider ? "with_tool_admin" : "ready",
     waitingOn: "",
     toolAdmin: decider,
     backupToolAdmin: p.backup,
@@ -135,7 +137,7 @@ function FormBody({ initial, onClose, onDone }: { initial: RequestDraft; onClose
         <div className="min-w-0 space-y-5 p-5 md:min-h-0 md:overflow-y-auto">
           <Row id={id("tool")} label="Tool" error={err("tool")}>
             <Select value={draft.tool} onValueChange={(v) => { set({ tool: v, actionIds: [] }); touch("tool")() }}>
-              <SelectTrigger {...inv("tool")} className="w-full" onBlur={touch("tool")}><SelectValue placeholder="Choose a tool" /></SelectTrigger>
+              <SelectTrigger {...inv("tool")} className="w-full max-md:min-h-11" onBlur={touch("tool")}><SelectValue placeholder="Choose a tool" /></SelectTrigger>
               <SelectContent>{tools.map((t) => <SelectItem key={t} value={t}><ToolLogo tool={t} size={18} />{t}</SelectItem>)}</SelectContent>
             </Select>
           </Row>
@@ -148,14 +150,14 @@ function FormBody({ initial, onClose, onDone }: { initial: RequestDraft; onClose
                 <p className="type-meta text-muted-foreground">{g.title}</p>
                 <ul className="divide-y rounded-xl border bg-card shadow-card">
                   {g.items.map((c) => (
-                    <li key={c.id} className="flex items-center gap-2.5 px-3 py-2.5">
+                    <li key={c.id} className="flex items-center gap-2.5 px-3 py-2.5 max-md:min-h-11">
                       <Checkbox
                         id={id(c.id)}
                         checked={draft.actionIds.includes(c.id)}
                         aria-invalid={!!err("actionIds") || undefined}
                         onCheckedChange={(on) => { set({ actionIds: on ? [...draft.actionIds, c.id] : draft.actionIds.filter((x) => x !== c.id) }); touch("actionIds")() }}
                       />
-                      <Label htmlFor={id(c.id)} className="flex flex-1 flex-wrap items-center gap-x-2 gap-y-1 font-normal">{c.label}{c.risk === "high risk" && <RiskMark risk={c.risk} />}</Label>
+                      <Label htmlFor={id(c.id)} className="flex flex-1 flex-wrap items-center gap-x-2 gap-y-1 self-stretch font-normal">{c.label}{c.risk === "high risk" && <RiskMark risk={c.risk} />}</Label>
                     </li>
                   ))}
                 </ul>
@@ -165,7 +167,7 @@ function FormBody({ initial, onClose, onDone }: { initial: RequestDraft; onClose
           </fieldset>
 
           <Row id={id("target")} label="Target" error={err("target")} hint="The channel, repo or object the key works on.">
-            <Input {...inv("target")} value={draft.target} onChange={(e) => set({ target: e.target.value })} onBlur={touch("target")} />
+            <Input {...inv("target")} className="max-md:min-h-11" value={draft.target} onChange={(e) => set({ target: e.target.value })} onBlur={touch("target")} />
           </Row>
           <Row id={id("purpose")} label="Purpose" error={err("purpose")} hint="One sentence.">
             <Textarea {...inv("purpose")} rows={2} value={draft.purpose} onChange={(e) => set({ purpose: e.target.value })} onBlur={touch("purpose")} />
@@ -176,7 +178,7 @@ function FormBody({ initial, onClose, onDone }: { initial: RequestDraft; onClose
           ) : (
             <Row id={id("duration")} label="How long" error={err("duration")} hint={p.tier ? `At most ${durations[0]} for this risk.` : undefined}>
               <Select value={draft.duration} onValueChange={(v) => { set({ duration: v }); touch("duration")() }}>
-                <SelectTrigger {...inv("duration")} className="w-full" onBlur={touch("duration")}><SelectValue /></SelectTrigger>
+                <SelectTrigger {...inv("duration")} className="w-full max-md:min-h-11" onBlur={touch("duration")}><SelectValue /></SelectTrigger>
                 <SelectContent>{durations.map((d) => <SelectItem key={d} value={d}>{d}</SelectItem>)}</SelectContent>
               </Select>
             </Row>
@@ -185,19 +187,19 @@ function FormBody({ initial, onClose, onDone }: { initial: RequestDraft; onClose
           <p className="flex items-center gap-2"><span className="type-label">Owner</span> <PersonName name={draft.requester} avatar /></p>
           <Row id={id("fallbackOwner")} label="Fallback owner" error={err("fallbackOwner")} hint="Acts when you are away. Your manager by default.">
             <Select value={draft.fallbackOwner} onValueChange={(v) => { set({ fallbackOwner: v }); touch("fallbackOwner")() }}>
-              <SelectTrigger {...inv("fallbackOwner")} className="w-full" onBlur={touch("fallbackOwner")}><SelectValue placeholder="Choose a person" /></SelectTrigger>
+              <SelectTrigger {...inv("fallbackOwner")} className="w-full max-md:min-h-11" onBlur={touch("fallbackOwner")}><SelectValue placeholder="Choose a person" /></SelectTrigger>
               <SelectContent>{fallbacks.map((x) => <SelectItem key={x.name} value={x.name}>{x.name}</SelectItem>)}</SelectContent>
             </Select>
           </Row>
 
           <div className="space-y-3">
-            <div className="flex items-center gap-2">
-              <Checkbox id={id("productionDown")} checked={draft.productionDown} onCheckedChange={(on) => set({ productionDown: on === true })} />
-              <Label htmlFor={id("productionDown")} className="type-label">Production is down</Label>
+            <div className="flex items-center gap-2 max-md:min-h-11">
+              <Checkbox id={id("productionDown")} className="max-md:size-6" checked={draft.productionDown} onCheckedChange={(on) => set({ productionDown: on === true })} />
+              <Label htmlFor={id("productionDown")} className="type-label self-stretch">Production is down</Label>
             </div>
             {emergency && (
               <Row id={id("incidentLink")} label="Incident link" error={err("incidentLink")} hint="The key is granted at once. Security reviews it the next working day.">
-                <Input {...inv("incidentLink")} value={draft.incidentLink} onChange={(e) => set({ incidentLink: e.target.value })} onBlur={touch("incidentLink")} />
+                <Input {...inv("incidentLink")} className="max-md:min-h-11" value={draft.incidentLink} onChange={(e) => set({ incidentLink: e.target.value })} onBlur={touch("incidentLink")} />
               </Row>
             )}
           </div>
@@ -207,7 +209,14 @@ function FormBody({ initial, onClose, onDone }: { initial: RequestDraft; onClose
           {hasDups && (
             <section aria-label="A key already does this" className="space-y-3 border-b pb-5 last:border-b-0">
               <h3 className="type-section">A key already does this</h3>
-              <p>{emergency ? "Your emergency request still goes ahead." : canAsk ? "Ask its owner to add your service. You get no new key to look after." : "It has no owner to ask, so say why you need a new one."}</p>
+              <p>{emergency ? "Your emergency request still goes ahead." : ownDup ? "You already own a key that does this." : canAsk ? "Ask its owner to add your service. You get no new key to look after." : "It has no owner to ask, so say why you need a new one."}</p>
+              {!emergency && choosing && p.tier && (
+                <p className="type-meta flex flex-wrap items-center gap-x-2 gap-y-1 text-muted-foreground">
+                  <TierBadge tier={p.tier} />
+                  {asker ? <><PersonName name={asker} /> answers, {p.targetTime}.</> : "Nobody else needs to answer."}
+                </p>
+              )}
+              {ownDup && !emergency && <Button asChild variant="outline"><Link href={`/keys/record?id=${encodeURIComponent(ownDup.id)}`}>Open your key {ownDup.id}</Link></Button>}
               <KeyRows keys={p.duplicates}>{(k) => <>{k.owner && "Owner "}<PersonName name={k.owner} empty="No owner" emptyAlert />, last used {ago(state, k.lastUsedAt)}</>}</KeyRows>
               {!emergency && mode === "new" && (
                 <Row id={id("newKeyReason")} label="Why do you need a new key?" error={err("newKeyReason")}>
@@ -218,7 +227,7 @@ function FormBody({ initial, onClose, onDone }: { initial: RequestDraft; onClose
           )}
           {p.ownUnused.length > 0 && (
             <section aria-label="Your own unused key" className="space-y-3 border-b pb-5">
-              <h3 className="type-section">You own an unused key</h3>
+              <h3 className="type-section">{p.ownUnused.every((k) => k.owner === draft.requester) ? "You own an unused key" : p.ownUnused.every((k) => !k.owner) ? "A key you made and do not use" : "Keys of yours that you do not use"}</h3>
               <KeyRows keys={p.ownUnused}>{(k) => <>Last used {ago(state, k.lastUsedAt)}. Check it before you ask for a new one.</>}</KeyRows>
             </section>
           )}
@@ -257,14 +266,17 @@ function FormBody({ initial, onClose, onDone }: { initial: RequestDraft; onClose
 }
 
 /** The request form: a dialog, and a full-height sheet on phones. Closing clears the draft. */
-export function RequestForm({ initial, onClose, onDone }: { initial: RequestDraft; onClose: () => void; onDone: () => void }) {
+export function RequestForm({ initial, onClose, onDone }: { initial: RequestDraft; onClose: (edited?: RequestDraft) => void; onDone: () => void }) {
   const mobile = useIsMobile()
+  const [raw, setDraft] = useState(initial)
+  // A closed form with changed fields hands its draft back, so it can open with it next time.
+  const close = () => onClose(JSON.stringify(raw) === JSON.stringify(initial) ? undefined : raw)
   const title = "Request a key"
   const text = "Pick plain actions. Keybot works out the risk and who decides."
-  const body = <FormBody initial={initial} onClose={onClose} onDone={onDone} />
+  const body = <FormBody raw={raw} setDraft={setDraft} onClose={close} onDone={onDone} />
   if (mobile)
     return (
-      <Sheet open onOpenChange={(o) => !o && onClose()}>
+      <Sheet open onOpenChange={(o) => !o && close()}>
         <SheetContent side="right" className="w-full gap-0 data-[side=right]:w-full data-[side=right]:sm:max-w-none">
           <SheetHeader className="border-b"><SheetTitle className="type-section">{title}</SheetTitle><SheetDescription>{text}</SheetDescription></SheetHeader>
           {body}
@@ -272,7 +284,7 @@ export function RequestForm({ initial, onClose, onDone }: { initial: RequestDraf
       </Sheet>
     )
   return (
-    <Dialog open onOpenChange={(o) => !o && onClose()}>
+    <Dialog open onOpenChange={(o) => !o && close()}>
       <DialogContent className="flex max-h-[90dvh] w-[calc(100vw-2rem)] flex-col gap-0 p-0 sm:max-w-5xl">
         <DialogHeader className="border-b p-4"><DialogTitle className="type-section">{title}</DialogTitle><DialogDescription>{text}</DialogDescription></DialogHeader>
         {body}

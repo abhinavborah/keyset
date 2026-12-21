@@ -10,12 +10,14 @@ import { RequestForm } from "./request-form"
 import { clockOf, isOpen } from "./rules"
 import { EmptyState, SearchInput, SplitPage } from "@/components/domain/page"
 import { PersonAvatar } from "@/components/domain/person"
-import { Button } from "@/components/ui/button"
+import { Button } from "./touch"
 import { ago, emptyDraft, messagesFor, presets, rolesOf, useStore } from "@/lib/store"
 import type { Message, RequestDraft } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
 const CHANNEL = "#security-review"
+/** An edited form closed without sending. It lives while the tab does, so the form opens with it next time. */
+let kept: RequestDraft | null = null
 type Room = "Keybot" | typeof CHANNEL
 
 /** A message typed in this session, with Keybot's reply. It lives in the page, not in the store. */
@@ -54,11 +56,12 @@ export function ChatView() {
   const open = formOpen || !!state.draft
   const initial = state.draft ?? seed ?? emptyDraft(me)
   const openForm = (draft: RequestDraft | null = null) => {
-    setSeed(draft)
+    setSeed(draft ?? (kept?.requester === me ? kept : null))
     setFormOpen(true)
   }
   const openFor = (tool?: string) => openForm(tool ? { ...emptyDraft(me), tool } : null)
-  const close = () => {
+  const close = (edited?: RequestDraft) => {
+    if (edited) kept = edited
     setFormOpen(false)
     setSeed(null)
     if (state.draft) dispatch({ type: "set_draft", draft: null })
@@ -139,8 +142,9 @@ export function ChatView() {
         <div className="min-w-0 flex-1">
           <h2 className="type-label truncate">{room}</h2>
           <p className="truncate text-muted-foreground">{room === "Keybot" ? "Asks, answers and reminders about API keys" : "Emergency keys and their reviews"}</p>
+          {room === "Keybot" && <p className="type-meta truncate text-muted-foreground">In real use this is a Slack bot</p>}
         </div>
-        <Button variant="outline" onClick={() => openForm()}><Plus aria-hidden />Request a key</Button>
+        <Button variant="outline" className="shrink-0" onClick={() => openForm()}><Plus aria-hidden />Request a key</Button>
       </header>
       <div ref={scroller} aria-label={room === "Keybot" ? "Chat with Keybot" : `Channel ${CHANNEL}`} role="log" className="flex min-h-0 flex-1 flex-col overflow-y-auto px-5 py-4 md:px-[34px]">
         {messages.length === 0 && shown.length === 0 ? (
@@ -172,7 +176,7 @@ export function ChatView() {
               ) : (
                 <div key={l.id} className="flex gap-3">
                   <PersonAvatar name={me} size={36} />
-                  <div className="min-w-0"><p className="flex items-baseline gap-2"><span className="type-label">{me}</span><span className="type-meta text-muted-foreground">{clockOf(l.at)}</span></p><p className={cn("mt-0.5 break-words whitespace-pre-wrap")}>{l.text}</p></div>
+                  <div className="min-w-0"><p className="flex items-baseline gap-2"><span className="type-label">{me}</span><span className="type-meta text-muted-foreground">{clockOf(l.at)}</span></p><p className={cn("mt-0.5 whitespace-pre-wrap [overflow-wrap:anywhere]")}>{l.text}</p></div>
                 </div>
               ),
             )}
@@ -190,7 +194,7 @@ export function ChatView() {
   return (
     <>
       <SplitPage list={list} detail={detail} showDetail={showDetail} onBack={() => setShowDetail(false)} listWidth={348} />
-      {open && <RequestForm initial={initial} onClose={close} onDone={() => { setFormOpen(false); setSeed(null); setPicked("Keybot"); setShowDetail(true) }} />}
+      {open && <RequestForm initial={initial} onClose={close} onDone={() => { kept = null; setFormOpen(false); setSeed(null); setPicked("Keybot"); setShowDetail(true) }} />}
     </>
   )
 }
