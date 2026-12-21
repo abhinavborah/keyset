@@ -6,7 +6,6 @@ import { ArrowDown, ArrowUp, ChevronDown, MoreHorizontal, Power, UserPlus, X } f
 import { allowed, QUICK, tierRank, unusedDays, type QuickId } from "./model"
 import { SetOwnerDialog } from "./set-owner-dialog"
 import { TurnOffDialog } from "./turn-off-dialog"
-import { When } from "@/components/domain/when"
 import { StatusBadge, TierBadge } from "@/components/domain/badges"
 import { KeyIdentity } from "@/components/domain/key-identity"
 import { CountTabs, EmptyState, PageBody, PageHeader, SearchInput } from "@/components/domain/page"
@@ -15,7 +14,7 @@ import { Button } from "@/components/ui/button"
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { people, tools, useStore } from "@/lib/store"
+import { ago, people, tools, useStore } from "@/lib/store"
 import type { AppState, KeyRecord } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
@@ -50,9 +49,10 @@ const RISKS = [
   { value: "E", label: "Emergency" },
 ]
 
-function ExpiresText({ k }: { k: KeyRecord }) {
-  if (k.status === "expired") return <span className="text-muted-foreground">Expired</span>
-  return k.expiresAt ? <When iso={k.expiresAt} /> : <span className="text-muted-foreground">No end date</span>
+/** One date style for the list: words in muted body text, the exact day in the title. */
+function DateCell({ iso, empty }: { iso: string; empty: string }) {
+  const { state } = useStore()
+  return <span className="text-muted-foreground" title={iso ? iso.slice(0, 10) : undefined}>{iso ? ago(state, iso) : empty}</span>
 }
 
 /** A filter as a menu. The first item clears it. */
@@ -207,8 +207,8 @@ export function KeysView() {
                     </td>
                     <td className="max-w-[12rem] border-b px-4 py-3 group-last:border-b-0"><PersonName name={k.owner} avatar empty="No owner" emptyAlert /></td>
                     <td className="border-b px-4 py-3 group-last:border-b-0"><TierBadge tier={k.tier} /></td>
-                    <td className="border-b px-4 py-3 group-last:border-b-0">{k.lastUsedAt ? <When iso={k.lastUsedAt} /> : <span className="text-muted-foreground">Never</span>}</td>
-                    <td className="hidden border-b px-4 py-3 group-last:border-b-0 lg:table-cell"><ExpiresText k={k} /></td>
+                    <td className="border-b px-4 py-3 group-last:border-b-0"><DateCell iso={k.lastUsedAt} empty="Never" /></td>
+                    <td className="hidden border-b px-4 py-3 group-last:border-b-0 lg:table-cell"><DateCell iso={k.status === "expired" ? "" : k.expiresAt} empty={k.status === "expired" ? "Expired" : "No end date"} /></td>
                     <td className="border-b px-2 py-3 text-right group-last:border-b-0"><RowMenu k={k} onOwner={() => setOwnerFor(k.id)} onOff={() => setOffFor(k.id)} /></td>
                   </tr>
                 ))}
@@ -225,7 +225,7 @@ export function KeysView() {
                     <TierBadge tier={k.tier} />
                     {k.status !== "active" && <StatusBadge status={k.status} />}
                     <PersonName name={k.owner} avatar size={16} empty="No owner" emptyAlert />
-                    <span>Used {k.lastUsedAt ? <When iso={k.lastUsedAt} /> : "never"}</span>
+                    <span>Used <DateCell iso={k.lastUsedAt} empty="never" /></span>
                   </span>
                 </Link>
                 <RowMenu k={k} onOwner={() => setOwnerFor(k.id)} onOff={() => setOffFor(k.id)} />
