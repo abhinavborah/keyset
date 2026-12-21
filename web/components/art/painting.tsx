@@ -5,10 +5,10 @@ import { cn } from "@/lib/utils"
 
 /* Public domain paintings. Sources and dates are in web/DESIGN.md. */
 const paintings = {
-  seaport: { src: "/paintings/lorrain_seaport.webp", w: 2200, h: 1457 },
-  keys: { src: "/paintings/perugino_keys.webp", w: 1800, h: 1081 },
-  temeraire: { src: "/paintings/turner_temeraire.webp", w: 1600, h: 622 },
-  wanderer: { src: "/paintings/friedrich_wanderer.webp", w: 1100, h: 1409 },
+  seaport: { file: "lorrain_seaport", w: 2000, h: 1323 },
+  keys: { file: "perugino_keys", w: 1600, h: 960 },
+  temeraire: { file: "turner_temeraire", w: 1600, h: 623 },
+  wanderer: { file: "friedrich_wanderer", w: 1100, h: 1409 },
 } as const
 
 const VERT = "attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}"
@@ -78,14 +78,16 @@ function useLivingWater(img: React.RefObject<HTMLImageElement | null>, canvas: R
  * A painting that fills its box, with fine grain on top. Decorative unless alt is given.
  * y is the vertical crop, 0 for the top and 1 for the bottom. living moves the water of the seaport.
  */
-export function Painting({ name, alt = "", y = 0.5, living = false, eager = false, className }: { name: keyof typeof paintings; alt?: string; y?: number; living?: boolean; eager?: boolean; className?: string }) {
+export function Painting({ name, alt = "", y = 0.5, living = false, eager = false, motion, className }: { name: keyof typeof paintings; alt?: string; y?: number; living?: boolean; eager?: boolean; motion?: "drift" | "settle"; className?: string }) {
   const img = useRef<HTMLImageElement>(null), canvas = useRef<HTMLCanvasElement>(null)
   const p = paintings[name]
   useLivingWater(img, canvas, living, y)
   return (
     <div className={cn("grain relative overflow-hidden", className)}>
-      {/* eslint-disable-next-line @next/next/no-img-element -- static export, the files are already sized */}
-      <img ref={img} src={p.src} width={p.w} height={p.h} alt={alt} loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : undefined} className="absolute inset-0 size-full object-cover" style={{ objectPosition: `50% ${y * 100}%` }} />
+      <picture>
+        <source media="(max-width: 640px)" srcSet={`/paintings/${p.file}_sm.webp`} />
+        <img ref={img} src={`/paintings/${p.file}.webp`} width={p.w} height={p.h} alt={alt} loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : undefined} decoding="async" className={cn("absolute inset-0 size-full object-cover", motion)} style={{ objectPosition: `50% ${y * 100}%` }} />
+      </picture>
       {living && <canvas ref={canvas} aria-hidden className="absolute inset-0 size-full opacity-0 transition-opacity duration-700" />}
     </div>
   )

@@ -36,7 +36,7 @@ export function SectionHeading({ children, className }: { children: React.ReactN
 
 /** The scrolling body of a page inside the panel, with the page padding. */
 export function PageBody({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <div className={cn("min-h-0 flex-1 overflow-y-auto px-5 pt-6 pb-6 md:px-[34px] md:pt-[26px]", className)}>{children}</div>
+  return <div className={cn("enter min-h-0 flex-1 overflow-y-auto px-5 pt-6 pb-6 md:px-[34px] md:pt-[26px]", className)}>{children}</div>
 }
 
 /**
@@ -93,7 +93,7 @@ export function EmptyState({ art, title, description, action, className }: { art
   return (
     <div className={cn("flex flex-col items-center gap-1.5 px-6 py-10 text-center", className)}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      {art && <img src={`/art/${arts[art]}.png`} alt="" width={104} height={104} className="mb-2 size-[104px] object-contain mix-blend-multiply" />}
+      {art && <img src={`/art/${arts[art]}.webp`} alt="" width={104} height={104} className="pop mb-2 size-[104px] object-contain mix-blend-multiply" />}
       <h2 className="type-section">{title}</h2>
       {description && <p className="max-w-[34ch] text-muted-foreground text-balance">{description}</p>}
       {action && <div className="mt-3">{action}</div>}
