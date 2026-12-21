@@ -172,7 +172,7 @@ export function RecordView() {
           <ul>
             <Detail icon={<UserRound />} label="Owner"><PersonName name={k.owner} avatar size={20} empty="No owner" emptyAlert /></Detail>
             <Detail icon={<Users />} label="Fallback owner"><PersonName name={k.fallbackOwner} avatar size={20} empty="None on record" /></Detail>
-            <Detail icon={<PenLine />} label="Made by"><span className="flex flex-wrap items-center gap-x-2"><PersonName name={k.createdBy} avatar size={20} /><span className="text-muted-foreground"><When iso={k.createdAt} /></span></span></Detail>
+            <Detail icon={<PenLine />} label="Made by"><span className="flex flex-wrap items-center gap-x-2"><PersonName name={k.createdBy} avatar size={20} /><span className="text-muted-foreground">made <When iso={k.createdAt} /></span></span></Detail>
             {req && (
               <Detail icon={<ShieldCheck />} label="Approved by">
                 {approvers.length === 0 ? "Approved at once, no one had to decide" : (

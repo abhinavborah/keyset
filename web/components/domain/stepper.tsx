@@ -5,7 +5,7 @@ import { Check, KeyRound, Send } from "lucide-react"
 import { PersonAvatar } from "./person"
 import { stepsFor } from "./record"
 import { deadline } from "@/lib/core/reducer.ts"
-import { nextWorkingDay, parseIso } from "@/lib/core/time.ts"
+import { dayText, daysBetween, nextWorkingDay, parseIso } from "@/lib/core/time.ts"
 import { useStore } from "@/lib/store"
 import type { AccessRequest } from "@/lib/types"
 import { cn } from "@/lib/utils"
@@ -15,7 +15,11 @@ type Moved = { movedFrom?: string; reviewDueAt?: string }
 
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
 /** "13:00" for today, "Tue 09:00" for another day. */
-const clock = (now: string, iso: string) => (iso.slice(0, 10) === now.slice(0, 10) ? iso.slice(11, 16) : `${DAYS[parseIso(iso).getUTCDay()]} ${iso.slice(11, 16)}`)
+const clock = (now: string, iso: string) => {
+  if (iso.slice(0, 10) === now.slice(0, 10)) return iso.slice(11, 16)
+  const far = Math.abs(daysBetween(now, iso)) >= 7 // a weekday name is only clear within a week
+  return `${far ? dayText(now, iso) : DAYS[parseIso(iso).getUTCDay()]} ${iso.slice(11, 16)}`
+}
 
 /** The day the security review is due: set by the core when it is known, else the next working day after the key ends. */
 const reviewDue = (r: AccessRequest) => (r as AccessRequest & Moved).reviewDueAt || nextWorkingDay(r.expiresAt || r.stageSince)

@@ -5,12 +5,13 @@ import { adminsOf, managerOf, personByName, reviewerFor, securityFor, seed, tool
 import { freshEnd, logKey, logReq, post, recheckReuse, setKey, setReq, type Note } from "./ops.ts"
 import { durationsFor, isEmergency } from "./rules.ts"
 import { ago } from "./state.ts"
-import { addDays, daysBetween } from "./time.ts"
+import { addDays, dayText, daysBetween } from "./time.ts"
 
 /** Out is the new state, or one plain sentence that says why the action is not allowed. */
 type Out = AppState | string
 
 const day = (iso: string) => iso.slice(0, 10)
+const show = (s: AppState, iso: string) => dayText(s.now, iso)
 const stop = (text: string) => text.trim().replace(/\.+$/, "")
 const GRACE_DAYS = 7
 const HANDOVER_DAYS = 7
@@ -44,7 +45,7 @@ export function canRenew(state: AppState, k: KeyRecord): string {
   if (k.status !== "active") return "This key is not active, so it cannot be renewed. Ask for a new key."
   if (isEmergency(k.tier)) return "An emergency key cannot be renewed."
   if (!k.expiresAt) return "This key has no end date."
-  if (k.renewalRefused) return `${k.renewalWith} said no to the renewal. The key ends on ${day(k.expiresAt)}. Ask for a new key then.`
+  if (k.renewalRefused) return `${k.renewalWith} said no to the renewal. The key ends on ${show(state, k.expiresAt)}. Ask for a new key then.`
   if (k.renewal === "with_admin") {
     if (v !== k.renewalWith) return `Only ${k.renewalWith} can answer this renewal now.`
     if (v === k.owner || v === k.renewalBy) return "Nobody confirms their own renewal. Someone else must."
@@ -79,13 +80,13 @@ function renew(s: AppState, keyId: string, reason: string): Out {
     const next = logKey(s, { ...k, renewal: "with_admin", renewalWith: admin, renewalBy: v }, v, `Asked to renew. Sent to ${admin} to confirm.${said}`)
     return post(setKey(s, next), [
       { to: admin, kind: "renewal", text: `${v} asks to renew the Tier 3 ${k.tool} key ${k.id} ${k.name}. It was ${use}.${said} Confirm with one click, or say no.`, keyIds: [k.id] },
-      ...tell(s, k, [v], `Your renewal of ${k.id} is with ${admin}. The key keeps its end date, ${day(k.expiresAt)}, until they answer.`),
+      ...tell(s, k, [v], `Your renewal of ${k.id} is with ${admin}. The key keeps its end date, ${show(s, k.expiresAt)}, until they answer.`),
     ])
   }
   const days = renewalDays(k)
   const end = addDays(s.now, days)
-  const next = logKey(s, { ...k, expiresAt: end, ...freshEnd(days) }, v, `Renewed for ${days} days, until ${day(end)}.${said}`)
-  return post(setKey(s, next), tell(s, k, ownerSide(s, k).filter((n) => n !== v), `${v} renewed ${k.id} ${k.name}. It now ends on ${day(end)}.`))
+  const next = logKey(s, { ...k, expiresAt: end, ...freshEnd(days) }, v, `Renewed for ${days} days, until ${show(s, end)}.${said}`)
+  return post(setKey(s, next), tell(s, k, ownerSide(s, k).filter((n) => n !== v), `${v} renewed ${k.id} ${k.name}. It now ends on ${show(s, end)}.`))
 }
 
 function refuse(s: AppState, keyId: string, reason: string): Out {
@@ -99,8 +100,8 @@ function refuse(s: AppState, keyId: string, reason: string): Out {
     // In grace the end date has passed already, so no ends now.
     return endKey(s, k, v, `${v} said no to the renewal in grace. Key ended. Reason: ${stop(reason)}.`, ownerSide(s, k), `${v} said no to renewing ${k.id} ${k.name}, so it ended. Reason: ${stop(reason)}.`)
   }
-  const next = logKey(s, { ...k, renewal: "", renewalRefused: true }, v, `${v} said no to the renewal. The key ends on ${day(k.expiresAt)}. Reason: ${stop(reason)}.`)
-  return post(setKey(s, next), tell(s, k, ownerSide(s, k), `${v} said no to renewing ${k.id} ${k.name}. It ends on ${day(k.expiresAt)}. Reason: ${stop(reason)}.`))
+  const next = logKey(s, { ...k, renewal: "", renewalRefused: true }, v, `${v} said no to the renewal. The key ends on ${show(s, k.expiresAt)}. Reason: ${stop(reason)}.`)
+  return post(setKey(s, next), tell(s, k, ownerSide(s, k), `${v} said no to renewing ${k.id} ${k.name}. It ends on ${show(s, k.expiresAt)}. Reason: ${stop(reason)}.`))
 }
 
 /** Keys that are in use move their last use with the clock, so a used key stays in use. */
@@ -153,7 +154,7 @@ function remind(s: AppState, k: KeyRecord, days: 14 | 1): AppState {
   // After a no, or while the admin has the question, the owner gets no reminder.
   if (k.renewalRefused || k.renewal === "with_admin") return setKey(s, { ...k, remindersSent: sent })
   const when = days === 1 ? "tomorrow" : "in 14 days"
-  const base = `ends ${when}, on ${day(k.expiresAt)}`
+  const base = `ends ${when}, on ${show(s, k.expiresAt)}`
   const notes: Note[] = ownerSide(s, k).map((to) => ({
     to,
     kind: "renewal",
@@ -166,21 +167,21 @@ function remind(s: AppState, k: KeyRecord, days: 14 | 1): AppState {
 /** The end date has passed. */
 function ended(s: AppState, k: KeyRecord): AppState {
   const graceEnd = k.graceUntil || addDays(k.expiresAt, GRACE_DAYS)
-  const date = day(k.expiresAt)
+  const date = show(s, k.expiresAt)
   if (k.renewalRefused) return endKey(s, k, "Keybot", `Ended on ${date}. ${k.renewalWith} did not renew it.`, ownerSide(s, k), `${k.id} ${k.name} ended on ${date}. ${k.renewalWith} did not renew it.`)
   if (!k.graceUntil && !inUse(s, k)) return endKey(s, k, "Keybot", `Ended on ${date}. Nothing used it in the last 7 days.`, ownerSide(s, k), `${k.id} ${k.name} ended on ${date}. Nothing used it in the last 7 days, so it stopped.`)
   if (graceEnd <= s.now) {
     // Grace ended. A jump may pass the end date and the grace in one step, so the grace is kept on the record.
     const to = [...ownerSide(s, k), k.renewalWith || adminFor(k.tool, [k.owner, k.fallbackOwner]), reviewerFor(k.owner)]
-    return endKey(s, { ...k, graceUntil: graceEnd }, "Keybot", `Grace ended on ${day(graceEnd)} with no answer. Key ended.`, to, `${k.id} ${k.name} ended. It was in use, and nobody renewed it during the 7 days of grace.`)
+    return endKey(s, { ...k, graceUntil: graceEnd }, "Keybot", `Grace ended on ${show(s, graceEnd)} with no answer. Key ended.`, to, `${k.id} ${k.name} ended. It was in use, and nobody renewed it during the 7 days of grace.`)
   }
   if (k.graceUntil) return s
   // In use: 7 more days of grace, and the tool admin decides.
   const admin = k.renewalWith || adminFor(k.tool, [k.owner, k.fallbackOwner])
-  const next = logKey(s, { ...k, graceUntil: graceEnd, renewal: "with_admin", renewalWith: admin }, "Keybot", `Passed its end date, ${date}, but it is in use. It keeps working until ${day(graceEnd)}. ${admin} renews it or turns it off.`)
+  const next = logKey(s, { ...k, graceUntil: graceEnd, renewal: "with_admin", renewalWith: admin }, "Keybot", `Passed its end date, ${date}, but it is in use. It keeps working until ${show(s, graceEnd)}. ${admin} renews it or turns it off.`)
   return post(setKey(s, next), [
-    ...tell(s, k, ownerSide(s, k), `${k.id} ${k.name} passed its end date, ${date}, but it is in use. It keeps working until ${day(graceEnd)}. ${admin} decides if it is renewed.`),
-    ...(admin ? [{ to: admin, kind: "renewal" as const, text: `${k.owner} did not renew the ${k.tool} key ${k.id} ${k.name}, and it is in use (${lastUse(s, k)}). It keeps working until ${day(graceEnd)}. Renew it or turn it off.`, keyIds: [k.id] }] : []),
+    ...tell(s, k, ownerSide(s, k), `${k.id} ${k.name} passed its end date, ${date}, but it is in use. It keeps working until ${show(s, graceEnd)}. ${admin} decides if it is renewed.`),
+    ...(admin ? [{ to: admin, kind: "renewal" as const, text: `${k.owner} did not renew the ${k.tool} key ${k.id} ${k.name}, and it is in use (${lastUse(s, k)}). It keeps working until ${show(s, graceEnd)}. Renew it or turn it off.`, keyIds: [k.id] }] : []),
   ])
 }
 
@@ -210,10 +211,10 @@ export function keyOwnerChanged(s: AppState, k: KeyRecord, by: string, tellOwner
     if (key.renewalWith === key.owner || key.renewalWith === key.renewalBy || !isHere(s, key.renewalWith)) {
       const admin = adminFor(key.tool, [key.owner, key.fallbackOwner, key.renewalBy])
       key = logKey(s, { ...key, renewalWith: admin }, by, `The renewal question moved to ${admin}.`)
-      notes.push({ to: admin, kind: "renewal", text: `${key.owner} now owns the ${key.tool} key ${key.id} ${key.name}. Its renewal waits on you. It ends on ${day(key.expiresAt)}.`, keyIds: [key.id] })
+      notes.push({ to: admin, kind: "renewal", text: `${key.owner} now owns the ${key.tool} key ${key.id} ${key.name}. Its renewal waits on you. It ends on ${show(s, key.expiresAt)}.`, keyIds: [key.id] })
     }
   } else if (key.renewal === "reminded" && tellOwner) {
-    notes.push({ to: key.owner, kind: "renewal", text: `You now own ${key.tool} key ${key.id} ${key.name}. It ends on ${day(key.expiresAt)}. Renew it with one click, or let it end.`, keyIds: [key.id] })
+    notes.push({ to: key.owner, kind: "renewal", text: `You now own ${key.tool} key ${key.id} ${key.name}. It ends on ${show(s, key.expiresAt)}. Renew it with one click, or let it end.`, keyIds: [key.id] })
   }
   return { key, notes }
 }
@@ -244,7 +245,7 @@ function personLeft(s: AppState, person: string): Out {
       const fb = k.fallbackOwner && k.fallbackOwner !== person && isHere(out, k.fallbackOwner) ? k.fallbackOwner : ""
       const to = fb || managerHere(out, person) || adminFor(k.tool, [person])
       const emergency = isEmergency(k.tier)
-      let key: KeyRecord = logKey(out, { ...k, owner: to, fallbackOwner: fb && fb !== to ? fb : newFallback(to), ...(emergency ? {} : { claim: "waiting" as const, claimWith: to, claimDue: due, handoverFrom: person }) }, "Keybot", emergency ? `${person} left. The key goes to ${to} and ends on its own time.` : `${person} left. The key goes to ${to}, who has until ${day(due)} to keep it or turn it off.`)
+      let key: KeyRecord = logKey(out, { ...k, owner: to, fallbackOwner: fb && fb !== to ? fb : newFallback(to), ...(emergency ? {} : { claim: "waiting" as const, claimWith: to, claimDue: due, handoverFrom: person }) }, "Keybot", emergency ? `${person} left. The key goes to ${to} and ends on its own time.` : `${person} left. The key goes to ${to}, who has until ${show(s, due)} to keep it or turn it off.`)
       const moved = keyOwnerChanged(out, key, "Keybot", false)
       key = moved.key
       out = setKey(out, key)
@@ -267,7 +268,7 @@ function personLeft(s: AppState, person: string): Out {
   }
   for (const [to, ids] of Object.entries(handed)) {
     const list = ids.map((id) => out.keys.find((x) => x.id === id)!)
-    notes.push({ to, kind: "claim", text: `${person} left. ${ids.length === 1 ? "A key goes" : `${ids.length} keys go`} to you: ${ids.join(", ")}. ${ids.length === 1 ? "It keeps" : "They keep"} working. Keep ${ids.length === 1 ? "it" : "them"}, turn ${ids.length === 1 ? "it" : "them"} off, or say ${ids.length === 1 ? "it is" : "they are"} not yours by ${day(due)}.${list.some((k) => k.renewal === "reminded") ? " A renewal is open: see the key." : ""}`, keyIds: ids })
+    notes.push({ to, kind: "claim", text: `${person} left. ${ids.length === 1 ? "A key goes" : `${ids.length} keys go`} to you: ${ids.join(", ")}. ${ids.length === 1 ? "It keeps" : "They keep"} working. Keep ${ids.length === 1 ? "it" : "them"}, turn ${ids.length === 1 ? "it" : "them"} off, or say ${ids.length === 1 ? "it is" : "they are"} not yours by ${show(s, due)}.${list.some((k) => k.renewal === "reminded") ? " A renewal is open: see the key." : ""}`, keyIds: ids })
   }
   // Open requests of the person close. A reuse question that waited on them moves on in recheckReuse.
   for (const r of out.requests) {
