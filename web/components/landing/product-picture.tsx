@@ -178,7 +178,7 @@ function Sidebar() {
   const nav = [[Home, "Home"], [MessageSquare, "Chat"], [Inbox, "Approvals"], [Key, "Keys"], [UserCheck, "Claims"]] as const
   return (
     <div className="flex h-full w-[190px] flex-none flex-col bg-paper px-3 py-3.5">
-      <div className="mb-4 flex items-center gap-2 px-1.5 pt-1 type-wordmark"><span className="grid size-[26px] place-items-center rounded-[7px] night"><BrandMark className="size-4" /></span>{BRAND}</div>
+      <div className="mb-4 flex items-center gap-2 px-1.5 pt-1 type-wordmark"><BrandMark className="size-[25px]" />{BRAND}</div>
       {nav.map(([Icon, name]) => (
         <div key={name} className={cn("mb-0.5 flex h-[34px] items-center gap-2.5 rounded-[7px] px-2.5 text-[14px] text-muted-foreground", name === "Approvals" && "bg-card text-foreground type-strong shadow-[0_0_0_1px_var(--border),0_1px_2px_rgba(28,27,24,0.05)]")}>
           <Icon className={cn("size-4", name === "Approvals" && "text-primary")} strokeWidth={1.75} />{name}

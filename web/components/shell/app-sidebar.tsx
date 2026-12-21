@@ -33,7 +33,7 @@ export function pathKey(pathname: string) {
 export function Wordmark({ className }: { className?: string }) {
   return (
     <Link href="/" className={cn("motion-state type-wordmark -mx-1.5 flex items-center gap-[9px] rounded-control px-1.5 py-1 hover:bg-white/55", className)}>
-      <span aria-hidden className="grid size-6 place-items-center rounded-[7px] night"><BrandMark className="size-[15px]" /></span>
+      <BrandMark className="size-6" />
       {BRAND}
     </Link>
   )

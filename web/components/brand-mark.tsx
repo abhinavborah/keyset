@@ -1,8 +1,10 @@
-/** A low sun with a keyhole cut into it. */
+import { cn } from "@/lib/utils"
+
+/** A sun cut from the harbour painting, with a keyhole in it. The same paint fills the name in the footer. */
 export function BrandMark({ className }: { className?: string }) {
   return (
-    <svg aria-hidden viewBox="0 0 24 24" fill="currentColor" className={className}>
-      <path fillRule="evenodd" d="M12 1.5a10.5 10.5 0 1 1 0 21 10.5 10.5 0 0 1 0-21Zm-1.55 11.35L9 17.9h6l-1.45-5.05a3.4 3.4 0 1 0-3.1 0Z" />
-    </svg>
+    <span aria-hidden className={cn("inline-grid shrink-0 place-items-center rounded-full bg-[url(/paintings/mark.webp)] bg-cover shadow-[inset_0_0_0_1px_#ffffff40,inset_0_1px_1px_#ffffff66,0_1px_2px_#0f1a3040]", className)}>
+      <svg viewBox="0 0 24 24" className="size-full" fill="#171a24"><path d="M10.35 13 8.9 18.3h6.2L13.65 13a3.6 3.6 0 1 0-3.3 0Z" /></svg>
+    </span>
   )
 }

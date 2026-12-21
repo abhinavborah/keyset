@@ -19,7 +19,6 @@ const pages = [
 const links = [
   { href: "#walkthrough", label: "How it works" },
   { href: "#old-keys", label: "Old keys" },
-  { href: "#key-record", label: "Key record" },
 ]
 
 /** No box over the painting, so the painting stays whole. After a short scroll it becomes a white bar that floats. */
@@ -45,17 +44,17 @@ export function SiteHeader() {
     <header className="enter fixed inset-x-0 top-0 z-40 px-3 pt-3 sm:px-5">
       <div inert={atEnd} className={cn("transition-[translate,opacity] duration-300 ease-(--ease) motion-reduce:transition-none", atEnd && "-translate-y-24 opacity-0")}>
       <div className={cn("mx-auto flex h-14 items-center rounded-[14px] border transition-[max-width,padding,background-color,border-color,box-shadow,color] duration-400 ease-(--ease) motion-reduce:transition-none", scrolled ? "max-w-[1000px] border-border bg-white/85 pr-2 pl-4 text-foreground shadow-[0_10px_30px_-12px_#1a26444d] backdrop-blur-xl backdrop-saturate-150" : "max-w-[1160px] border-transparent px-2 text-white sm:px-3")}>
-        <a href="#top" className="flex items-center gap-2 rounded-control type-wordmark text-[25px] leading-none whitespace-nowrap">
-          <BrandMark className="size-[23px]" />
+        <a href="#top" className="flex items-center gap-2.5 rounded-control type-wordmark text-[25px] leading-none whitespace-nowrap">
+          <BrandMark className="size-[29px]" />
           {BRAND}
         </a>
-        <Menu.Root aria-label="Main" delayDuration={80} className="relative ml-7 hidden md:block">
+        <Menu.Root aria-label="Main" delayDuration={80} className="relative mr-3 ml-auto hidden md:block">
           <Menu.List className="flex items-center gap-0.5">
             <Menu.Item>
               <Menu.Trigger className={cn(item, "group")}>
                 Product<ChevronDown aria-hidden className="size-3.5 opacity-70 transition-transform duration-200 group-data-[state=open]:rotate-180" strokeWidth={2} />
               </Menu.Trigger>
-              <Menu.Content className="enter absolute top-full left-0 w-[600px] pt-3">
+              <Menu.Content className="enter absolute top-full right-0 w-[600px] pt-3">
                 <div className="grid grid-cols-[1fr_216px] gap-2 rounded-2xl border bg-card p-2 text-foreground shadow-[0_24px_60px_-20px_#0f1a3066]">
                   <ul>
                     {pages.map(({ href, label, text, Icon }) => (
@@ -86,7 +85,7 @@ export function SiteHeader() {
             ))}
           </Menu.List>
         </Menu.Root>
-        <Button asChild variant={scrolled ? "default" : "outline"} className={cn("group ml-auto h-10 text-[14.5px]", !scrolled && "border-white text-foreground max-md:invisible max-md:opacity-0")}>
+        <Button asChild variant={scrolled ? "default" : "outline"} className={cn("group h-10 text-[14.5px] max-md:ml-auto", !scrolled && "border-white text-foreground max-md:invisible max-md:opacity-0")}>
           <Link href="/home">Open the app<ArrowRight className="transition-transform duration-200 group-hover:translate-x-0.5" strokeWidth={1.75} /></Link>
         </Button>
       </div>
