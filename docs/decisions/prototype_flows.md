@@ -36,3 +36,6 @@ One HTML file. A thin top bar picks the scenario (Request 1 to 4, Legacy claim, 
 
 ## Cut
 Expiry reminder screen (brief only). Margin-note toggle.
+
+## Addendum 2026-12-21
+The user asked for a proper app instead of fixed flows. The Frame section above is replaced by [the app architecture](app_architecture.md). The content of each screen (what the form asks, what each card shows, the checks) still applies. Margin notes are dropped.

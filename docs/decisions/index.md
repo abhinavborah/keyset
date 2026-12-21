@@ -7,6 +7,7 @@ timestamp: 2026-12-20T21:34:07Z
 ---
 
 <!-- okf-index:start -->
+* [Prototype app: Next.js, one app with real state](app_architecture.md) - Structure, stack and visual direction of the prototype app that replaces the step-by-step wireframe.
 * [Who decides at each risk tier](decision_roles.md) - Tier rules, default durations, role map for the five assignment roles, and fallback when a decider is slow.
 * [Emergency key path](emergency_path.md) - Capped break-glass rule for the within-the-hour production case.
 * [Mock data spec for Table A and Table B](mock_data_spec.md) - Columns, required rows and derived numbers for the mock data.
