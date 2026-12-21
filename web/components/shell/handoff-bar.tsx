@@ -119,7 +119,7 @@ export function HandoffBar() {
   return (
     <div role="status" aria-live="polite" className="shrink-0">
       {handoff && (
-        <div className="flex items-center gap-3 border-t wash bg-ok-bg px-4 py-2.5 animate-in fade-in-0 duration-200 md:px-[34px]">
+        <div className="flex items-center gap-3 border-t wash bg-ok-bg px-4 py-2.5 animate-in fade-in-0 slide-in-from-bottom-3 duration-300 ease-(--ease) md:px-[34px]">
           <PersonAvatar name={handoff.person} size={28} />
           <p className="type-label min-w-0 flex-1 break-words">{handoff.text}</p>
           <Button ref={go} size="sm" className="h-auto min-h-[29px] whitespace-normal py-1 text-left max-md:min-h-11" onClick={viewAs}>{handoff.button ?? `View as ${handoff.person}`}</Button>

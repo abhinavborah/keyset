@@ -57,7 +57,7 @@ function FullCard({ p }: { p: Preset }) {
   const go = useTry(p)
   const sent = useStore().state.requests.some((r) => r.presetId === p.id)
   return (
-    <button type="button" onClick={go} className="motion-state group flex flex-col gap-3 rounded-xl border bg-card p-5 text-left shadow-card hover:border-input hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
+    <button type="button" onClick={go} className="lift group flex flex-col gap-3 rounded-xl border bg-card p-5 text-left shadow-card hover:border-input focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
       <span className="flex items-start justify-between gap-3">
         <ToolLogo tool={p.draft.tool} size={40} />
         <Tier p={p} />
@@ -73,7 +73,7 @@ function FullCard({ p }: { p: Preset }) {
           <ArrowRight aria-hidden size={14} strokeWidth={1.75} className="shrink-0 text-muted-foreground" />
           <Decider p={p} />
         </span>
-        {sent ? <span className="type-label flex items-center gap-1 text-ok"><Check aria-hidden size={14} strokeWidth={1.75} />Sent</span> : <span className="type-label shrink-0 text-primary">Try it</span>}
+        {sent ? <span className="type-label flex items-center gap-1 text-ok"><Check aria-hidden size={14} strokeWidth={1.75} />Sent</span> : <span className="type-label flex shrink-0 items-center gap-1 text-primary">Try it<ArrowRight aria-hidden size={14} strokeWidth={1.75} className="transition-transform duration-200 group-hover:translate-x-1" /></span>}
       </span>
     </button>
   )
@@ -107,7 +107,7 @@ export function TryCards({ title, compact }: { title: string; compact?: boolean 
           <Button variant="ghost" size="sm" onClick={() => setOpen(false)}>Hide</Button>
         </span>
       </div>
-      <div className={compact ? "grid grid-cols-[minmax(0,1fr)] gap-2.5 sm:grid-cols-2 xl:grid-cols-4" : "grid grid-cols-[minmax(0,1fr)] gap-[18px] md:grid-cols-2"}>
+      <div className={compact ? "stagger grid grid-cols-[minmax(0,1fr)] gap-2.5 sm:grid-cols-2 xl:grid-cols-4" : "stagger grid grid-cols-[minmax(0,1fr)] gap-[18px] md:grid-cols-2"}>
         {presets.map((p) => (compact ? <CompactItem key={p.id} p={p} /> : <FullCard key={p.id} p={p} />))}
       </div>
     </section>

@@ -60,3 +60,11 @@ All are in the public domain. The files come from Wikimedia Commons, cropped and
 | friedrich_wanderer | Caspar David Friedrich, Wanderer above the Sea of Fog, about 1818, Hamburg | Romantic | 404 page |
 
 `Painting` in components/art draws them. The shader stops off screen, does not run with reduced motion, and leaves the still picture in place if WebGL fails.
+
+## Motion (app/globals.css, bottom)
+
+Short, mostly once, only on things that change or that you point at. `enter` and `stagger` bring content in. `lift` raises a card you point at. `pop` and `draw` play when a step is done. `halo` pulses twice on the person a request waits on. `drift`, `settle` and `sink` move the paintings. `reveal` follows the scroll position. All of it is off when the system asks for less motion. The landing page scrolls with Lenis (MIT). The app keeps normal scrolling.
+
+## Images
+
+All pictures are WebP. Each painting has a small file for phones (`_sm`). Logos and the tab icon are SVG.

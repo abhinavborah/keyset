@@ -131,16 +131,16 @@ export function AppSidebar() {
                 onClick={() => setOpenMobile(false)}
                 aria-current={path.startsWith(it.href) ? "page" : undefined}
                 className={cn(
-                  "motion-state mb-0.5 flex h-[34px] items-center gap-2.5 rounded-control px-2.5 text-muted-foreground hover:bg-white/55 hover:text-foreground max-md:h-11",
+                  "group/nav motion-state mb-0.5 flex h-[34px] items-center gap-2.5 rounded-control px-2.5 text-muted-foreground hover:bg-white/55 hover:text-foreground max-md:h-11",
                   "aria-[current=page]:bg-card aria-[current=page]:text-foreground aria-[current=page]:font-medium aria-[current=page]:shadow-[0_0_0_1px_var(--border),0_1px_2px_#1c1b180d]",
                   "[&[aria-current=page]_svg]:text-primary",
                 )}
                 data-nav={i}
               >
-                <it.Icon aria-hidden size={17} strokeWidth={1.75} />
+                <it.Icon aria-hidden className="transition-transform duration-200 ease-(--ease) group-hover/nav:scale-110" size={17} strokeWidth={1.75} />
                 {it.label}
                 {"count" in it && !!n[it.count] && (
-                  <span aria-label={`${n[it.count]} waiting`} className={cn("type-id ml-auto grid h-5 min-w-5 place-items-center rounded-full px-1.5 font-medium", it.count === "approvals" ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground")}>{n[it.count]}</span>
+                  <span key={n[it.count]} aria-label={`${n[it.count]} waiting`} className={cn("pop type-id ml-auto grid h-5 min-w-5 place-items-center rounded-full px-1.5 font-medium", it.count === "approvals" ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground")}>{n[it.count]}</span>
                 )}
               </Link>
             ),

@@ -122,7 +122,7 @@ export function HomeView() {
   return (
     <PageBody>
       <div className="relative isolate mb-7 overflow-hidden rounded-xl px-6 pt-16 pb-6 shadow-card md:px-7">
-        <Painting name="temeraire" y={0.93} eager className="absolute inset-0 -z-10" />
+        <Painting name="temeraire" y={0.93} eager motion="drift" className="absolute inset-0 -z-10" />
         <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,#10182bcc_0%,#10182b8c_42%,#10182b00_82%)]" />
         <PageHeader
           className="mb-0 items-end [&_em]:text-[#ffdcae] [&_h1]:text-white [&_p]:text-white/90"

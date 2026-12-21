@@ -34,7 +34,7 @@ export function BotAvatar({ size = 26 }: { size?: number }) {
 /** A message in the thread: avatar, name, APP tag, time, one line of text, then an optional card. */
 export function Bubble({ time, text, children }: { time: React.ReactNode; text?: React.ReactNode; children?: React.ReactNode }) {
   return (
-    <div className="flex gap-3">
+    <div className="enter flex gap-3">
       <BotAvatar size={36} />
       <div className="min-w-0 flex-1">
         <p className="flex items-baseline gap-2">

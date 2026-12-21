@@ -101,13 +101,13 @@ export function StepperView({ request, draft, className, viewer, now }: { reques
           <li key={label} className={cn("min-w-0 flex-1", current && "max-sm:flex-[1.6]")} aria-current={current ? "step" : undefined}>
             <div className="flex items-center gap-2.5">
               {done ? (
-                <span aria-hidden className="grid size-[26px] shrink-0 place-items-center rounded-full bg-ok-bg text-ok"><Check size={14} strokeWidth={1.75} /></span>
+                <span aria-hidden className="pop grid size-[26px] shrink-0 place-items-center rounded-full bg-ok-bg text-ok" style={{ animationDelay: `${i * 140}ms` }}><Check size={14} strokeWidth={1.75} /></span>
               ) : who ? (
-                <span aria-hidden className={cn("rounded-full", current ? "ring-2 ring-primary ring-offset-2 ring-offset-background" : "opacity-65")}><PersonAvatar name={who} size={26} /></span>
+                <span aria-hidden className={cn("rounded-full", current ? "halo ring-2 ring-primary ring-offset-2 ring-offset-background" : "opacity-65")}><PersonAvatar name={who} size={26} /></span>
               ) : (
                 <span aria-hidden className={cn("grid size-[26px] shrink-0 place-items-center rounded-full bg-muted text-muted-foreground", current && "ring-2 ring-primary ring-offset-2 ring-offset-background", failed && current && "bg-bad-bg text-bad ring-destructive")}><KeyRound size={13} strokeWidth={1.75} /></span>
               )}
-              <span aria-hidden className={cn("mr-2.5 h-[1.5px] flex-1", done ? "bg-primary" : "bg-border", i === steps.length - 1 && "invisible")} />
+              <span aria-hidden className={cn("mr-2.5 h-[1.5px] flex-1", done ? "draw bg-primary" : "bg-border", i === steps.length - 1 && "invisible")} style={done ? { animationDelay: `${120 + i * 140}ms` } : undefined} />
             </div>
             <p className={cn("type-label mt-1.5 pr-1", !current && !done && "text-muted-foreground", failed && current && "text-bad")}>{deciding && request.waitingOn === viewer ? "You decide" : label}</p>
             {text.map((t, n) => (

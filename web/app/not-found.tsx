@@ -12,7 +12,7 @@ export default function NotFound() {
         <p className="type-read max-w-[34em] text-muted-foreground">The link may be old, or mistyped. Your requests and keys are safe. Go back to Home to continue.</p>
         <Button asChild size="lg"><Link href="/home">Go to Home</Link></Button>
       </div>
-      <Painting name="wanderer" y={0.35} className="min-h-[320px] max-md:order-first" />
+      <Painting name="wanderer" y={0.35} motion="drift" className="min-h-[320px] max-md:order-first" />
     </main>
   )
 }

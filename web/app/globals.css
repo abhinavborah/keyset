@@ -203,6 +203,7 @@
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
       animation-duration: 0.01ms !important;
+      animation-delay: 0ms !important;
       transition-duration: 0.01ms !important;
     }
   }
@@ -211,20 +212,20 @@
 /* The look of the frame around the work: dusk blue to warm light, the sky of the seaport painting, with paper grain. */
 @utility dusk {
   background-color: var(--sidebar);
-  background-image: url("/grain.png"), radial-gradient(90% 60% at 0% 0%, #cfdcec 0%, #cfdcec00 70%), radial-gradient(80% 55% at 0% 100%, #f8dcc0 0%, #f8dcc000 72%), linear-gradient(165deg, #e2e9f2 0%, #efedf1 48%, #f7ebdf 100%);
+  background-image: url("/grain.webp"), radial-gradient(90% 60% at 0% 0%, #cfdcec 0%, #cfdcec00 70%), radial-gradient(80% 55% at 0% 100%, #f8dcc0 0%, #f8dcc000 72%), linear-gradient(165deg, #e2e9f2 0%, #efedf1 48%, #f7ebdf 100%);
   background-size: 128px, auto, auto, auto;
 }
 /* Fine grain over a picture. */
-@utility grain { &::after { content: ""; position: absolute; inset: 0; background: url("/grain.png") 0 0 / 128px; pointer-events: none; } }
+@utility grain { &::after { content: ""; position: absolute; inset: 0; background: url("/grain.webp") 0 0 / 128px; pointer-events: none; } }
 /* The key tile of the wordmark and Keybot: night blue with a warm light in one corner. */
 @utility night {
   background-color: var(--btn);
-  background-image: url("/grain.png"), radial-gradient(90% 90% at 100% 100%, #e8a765b3 0%, #e8a76500 62%), linear-gradient(150deg, #5d779f 0%, #27314a 55%, #161a26 100%);
+  background-image: url("/grain.webp"), radial-gradient(90% 90% at 100% 100%, #e8a765b3 0%, #e8a76500 62%), linear-gradient(150deg, #5d779f 0%, #27314a 55%, #161a26 100%);
   background-size: 128px, auto, auto;
   color: #ffffff;
 }
 /* Light from the left across a coloured notice. */
-@utility wash { background-image: url("/grain.png"), linear-gradient(100deg, #ffffffb3 0%, #ffffff00 65%); background-size: 128px, auto; }
+@utility wash { background-image: url("/grain.webp"), linear-gradient(100deg, #ffffffb3 0%, #ffffff00 65%); background-size: 128px, auto; }
 /* Light from above on a tinted pill or avatar. */
 @utility sheen { background-image: linear-gradient(180deg, color-mix(in srgb, #ffffff var(--sheen, 60%), transparent) 0%, #ffffff00 85%); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 11%, transparent); }
 
@@ -242,3 +243,41 @@
 @utility type-code { font-family: var(--font-mono); font-size: var(--size-code); font-weight: 400; }
 @utility type-group { font-size: var(--size-meta); color: var(--muted-foreground); }
 @utility motion-state { transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease), border-color var(--dur) var(--ease), opacity var(--dur) var(--ease); }
+
+/* Motion. Short, once, and only on things that change or that you point at. All of it is off with reduced motion. */
+@keyframes enter { from { opacity: 0; transform: translateY(10px); } }
+@keyframes word { from { opacity: 0; transform: translateY(0.35em); filter: blur(6px); } }
+@keyframes pop { 0% { transform: scale(0.4); opacity: 0; } 60% { transform: scale(1.14); opacity: 1; } }
+@keyframes draw { from { transform: scaleX(0); } }
+@keyframes drift { from { transform: scale(1.09) translateX(1.5%); } }
+@keyframes halo { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--primary) 45%, transparent); } to { box-shadow: 0 0 0 12px transparent; } }
+@keyframes sink { to { transform: translateY(110px); } }
+@keyframes settle { from { transform: scale(1.14); } }
+@utility enter { animation: enter 460ms var(--ease) backwards; }
+/* Children come in one after the other. */
+@utility stagger {
+  & > * { animation: enter 420ms var(--ease) backwards; }
+  & > :nth-child(2) { animation-delay: 55ms; }
+  & > :nth-child(3) { animation-delay: 110ms; }
+  & > :nth-child(4) { animation-delay: 165ms; }
+  & > :nth-child(n + 5) { animation-delay: 210ms; }
+}
+@utility word { display: inline-block; animation: word 620ms var(--ease) backwards; }
+@utility pop { animation: pop 380ms var(--ease) backwards; }
+@utility draw { transform-origin: left; animation: draw 520ms var(--ease) backwards; }
+@utility drift { animation: drift 9s cubic-bezier(0.15, 0.6, 0.3, 1) backwards; }
+/* One pulse on the person a request waits on. */
+@utility halo { border-radius: 999px; animation: halo 1.3s ease-out 500ms 2; }
+@utility lift {
+  transition: transform 220ms var(--ease), box-shadow 220ms var(--ease), border-color 220ms var(--ease), background-color 220ms var(--ease);
+  @media (hover: hover) { &:hover { transform: translateY(-3px); box-shadow: 0 2px 4px #1018280a, 0 18px 36px -16px #22315066; } }
+  &:active { transform: translateY(-1px); }
+}
+@utility grow-line {
+  &::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 5px; height: 1.5px; border-radius: 2px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform 240ms var(--ease); }
+  &:hover::after, &[aria-current="true"]::after { transform: scaleX(1); }
+}
+/* Tied to the scroll position. Browsers without scroll timelines show the final state. */
+@utility reveal { @supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) { animation: enter linear both; animation-timeline: view(); animation-range: entry 5% entry 55%; } } }
+@utility settle { @supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) { animation: settle linear both; animation-timeline: view(); animation-range: entry 0% cover 60%; } } }
+@utility sink { @supports (animation-timeline: scroll()) { @media (prefers-reduced-motion: no-preference) { animation: sink linear both; animation-timeline: scroll(root); animation-range: 0px 800px; } } }
