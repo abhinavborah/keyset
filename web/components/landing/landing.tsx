@@ -1,10 +1,5 @@
 
 import { Painting } from "@/components/art/painting"
-import { KeyIdentity } from "@/components/domain/key-identity"
-import { problemsOf } from "@/components/keys/problems"
-import { StepperView } from "@/components/domain/stepper"
-import { reduce } from "@/lib/core/reducer.ts"
-import { presets, seedState } from "@/lib/core/state.ts"
 
 import { HeroCopy } from "./hero-copy"
 import { PictureScreen } from "./picture-frame"
@@ -12,17 +7,11 @@ import { PICTURE_STATES } from "./picture-states"
 import { ProductPicture } from "./product-picture"
 import { SiteFooter } from "./site-footer"
 import { SiteHeader } from "./site-header"
+import { Below } from "./below"
 import { SmoothScroll } from "./smooth-scroll"
 
 // The landing page builds its examples from the same seed and rules as the app, once, when the site is built.
 // The painting runs edge to edge and ends in a straight line. The product picture overlaps its lower edge.
-const start = seedState()
-const KEYS_TOTAL = start.keys.length
-const NO_OWNER_OR_PURPOSE = start.keys.filter((k) => !k.owner || !k.purpose).length // the same count as the Keys page
-const LUCAS = "Lucas Ferreira"
-const R002 = reduce({ ...start, viewer: LUCAS }, { type: "submit", draft: presets.find((x) => x.id === "R-002")!.draft }).requests[0]
-// The three keys that something depends on and nobody owns.
-const AT_RISK = ["K-020", "K-024", "K-027"].map((id) => start.keys.find((k) => k.id === id)!)
 
 export function Landing() {
   return (
@@ -43,46 +32,7 @@ export function Landing() {
           <div className="enter [animation-delay:780ms] mt-12 sm:mt-36"><ProductPicture wideFrames={PICTURE_STATES.map((s, i) => <PictureScreen key={i} state={s} />)} compactFrames={PICTURE_STATES.map((s, i) => <PictureScreen key={i} state={s} compact />)} /></div>
         </section>
 
-        <section id="walkthrough" className="mx-auto grid max-w-[1320px] items-center gap-x-16 gap-y-8 px-5 py-14 sm:px-8 sm:py-20 lg:grid-cols-[1fr_1.35fr]">
-          <div className="reveal min-w-0">
-            <h2 className="max-w-[16em] text-balance font-display text-[clamp(26px,3.2vw,36px)] leading-[1.12] tracking-[-0.02em]">Every request names who answers, and by when</h2>
-            <p className="type-read mt-3 max-w-[32em] text-muted-foreground">
-              Lucas asked for admin on the whole GitHub org. The risk is high, so two people decide. If Daniel Okafor does not answer in time, the request moves to the next person.
-            </p>
-          </div>
-          <div className="reveal lift min-w-0 rounded-xl border bg-card p-5 shadow-card sm:p-7">
-            <StepperView request={R002} viewer={LUCAS} now={start.now} />
-          </div>
-        </section>
-
-        <section id="old-keys" className="mx-auto grid max-w-[1320px] items-center gap-x-16 gap-y-8 px-5 py-14 sm:px-8 sm:py-20 lg:grid-cols-[1.35fr_1fr]">
-          <div className="reveal min-w-0 lg:order-last">
-            <h2 className="max-w-[16em] text-balance font-display text-[clamp(26px,3.2vw,36px)] leading-[1.12] tracking-[-0.02em]">{NO_OWNER_OR_PURPOSE} of {KEYS_TOTAL} old keys have no owner or no purpose</h2>
-            <p className="type-read mt-3 max-w-[32em] text-muted-foreground">
-              Three of them keep something running. Each one is sent to the person who made it, or to a tool admin if they left.
-            </p>
-          </div>
-          <div className="reveal min-w-0">
-            <ul className="min-w-0 divide-y rounded-xl border bg-card px-5 py-1 shadow-card">
-              {AT_RISK.map((k) => (
-                <li key={k.id} className="list-none py-3.5">
-                  <KeyIdentity keyRecord={k} />
-                  <p className="type-meta mt-1.5 pl-11 text-muted-foreground [overflow-wrap:anywhere]">{problemsOf(k).map((p) => p.text).join(" ")}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
-        <section id="key-record" className="mx-auto max-w-[1320px] px-5 pt-14 pb-20 sm:px-8 sm:pt-20">
-          <figure className="reveal">
-            <Painting name="keys" y={0.86} motion="settle" alt="Perugino, Delivery of the Keys. In an open square, one man gives a key to another while a crowd looks on." className="aspect-[4/3] rounded-xl sm:aspect-[21/9]" />
-            <figcaption className="mt-5 grid gap-x-16 gap-y-2 lg:grid-cols-2">
-              <h2 className="max-w-[16em] text-balance font-display text-[clamp(26px,3.2vw,36px)] leading-[1.12] tracking-[-0.02em]">One key, one giver, one receiver, and everyone can see it</h2>
-              <p className="type-read max-w-[32em] self-end text-muted-foreground">Each key record shows who asked, who said yes, what the key can do and when it ends.</p>
-            </figcaption>
-          </figure>
-        </section>
+        <Below />
       </main>
 
       <SiteFooter />
