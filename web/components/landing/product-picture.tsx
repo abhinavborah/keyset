@@ -87,7 +87,7 @@ function Step({ name, sub, state, who, last }: { name: string; sub: string; stat
   )
 }
 
-function Grant({ innerRef, selected, tag, title, rows, code, good }: { innerRef?: React.Ref<HTMLDivElement>; selected?: boolean; tag: string; title: string; rows: [boolean, string][]; code: string; good: boolean }) {
+function Grant({ innerRef, selected, tag, title, rows, code, good }: { innerRef?: React.Ref<HTMLDivElement>; selected?: boolean; tag: string; title: string; rows: [boolean | "risk", string][]; code: string; good: boolean }) {
   return (
     <div ref={innerRef} className={cn("rounded-[11px] border bg-card px-4 py-[15px] shadow-[0_1px_2px_rgba(28,27,24,0.04)] transition-[border-color,box-shadow] duration-200", selected && "border-primary shadow-[0_0_0_1px_var(--primary),0_2px_6px_rgba(13,84,70,0.1)]")}>
       <div className="mb-2.5 flex items-center justify-between">
@@ -98,8 +98,9 @@ function Grant({ innerRef, selected, tag, title, rows, code, good }: { innerRef?
       <ul className="grid gap-2 text-[14px]">
         {rows.map(([ok, text]) => (
           <li key={text} className={cn("flex items-start gap-2", good && !ok && "text-muted-foreground")}>
-            {good ? (ok ? <Check className="mt-0.5 size-4 flex-none text-[#1f7a5c]" strokeWidth={1.75} /> : <X className="mt-0.5 size-4 flex-none text-[#b0604f]" strokeWidth={1.75} />) : <TriangleAlert className="mt-0.5 size-4 flex-none text-[#b0604f]" strokeWidth={1.75} />}
+            {ok === "risk" ? <TriangleAlert className="mt-0.5 size-4 flex-none text-[#b0604f]" strokeWidth={1.75} /> : good ? (ok ? <Check className="mt-0.5 size-4 flex-none text-[#1f7a5c]" strokeWidth={1.75} /> : <X className="mt-0.5 size-4 flex-none text-[#b0604f]" strokeWidth={1.75} />) : <TriangleAlert className="mt-0.5 size-4 flex-none text-[#b0604f]" strokeWidth={1.75} />}
             {text}
+            {ok === "risk" && <span className="type-tag ml-1 self-center rounded-full bg-t3-bg px-2 py-1 text-t3">high risk</span>}
           </li>
         ))}
       </ul>
@@ -142,7 +143,7 @@ function Detail({ phase, cardRef, buttonRef }: { phase: Phase; cardRef: React.Re
 
         <div className="mb-2.5 mt-5 text-[14.5px] type-strong">Choose what the key can do</div>
         <div className="grid grid-cols-2 gap-3.5">
-          <Grant innerRef={cardRef} selected={chosen} good tag="Suggested" title="Admin on 6 repos, for 14 days" rows={[[true, "Admin on the 6 named repos"], [true, "Create repos in the main org"], [false, "Manage members or org settings"], [false, "Touch any other repo"]]} code="repo admin, 6 repos" />
+          <Grant innerRef={cardRef} selected={chosen} good tag="Suggested" title="Admin on 6 repos, for 14 days" rows={[[true, "Change settings and permissions on the 6 named repos"], [true, "Create repos in the main org"], ["risk", "Delete the 6 named repos"], [false, "Manage members, change org settings, or touch any other repo"]]} code="repo admin, 6 repos" />
           <Grant good={false} tag="As asked" title="Admin on the whole org" rows={[[false, "Manage every member"], [false, "Change org settings and billing"], [false, "Read, change and delete every repo"]]} code="admin:org" />
         </div>
         <div className="mt-3 flex items-center gap-2 text-[13.5px] text-muted-foreground"><Sparkles className="size-4" strokeWidth={1.75} />Org admin is not needed to move 6 repos.</div>
