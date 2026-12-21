@@ -13,6 +13,8 @@ function stepsFor(r: AccessRequest): { steps: string[]; at: number; failed?: boo
     return { steps: ["Asked", "Key live", "Security review", "Reviewed"], at: { with_oncall_admin: 0, emergency_live: 1, emergency_ended: 2, reviewed: 3 }[s] }
   }
   if (s === "with_key_owner" || s === "reused") return { steps: ["Asked", "Key owner", "Done"], at: s === "reused" ? 2 : 1 }
+  // Tier 1 has no decider: the key is ready at once.
+  if (r.tier === "1" && s === "ready") return { steps: ["Asked", "Approved at once", "Key ready"], at: 2 }
   const steps = ["Asked", "Tool admin", ...(r.tier === "3" ? ["Security"] : []), "Key ready"]
   if (s === "declined") return { steps: [...steps.slice(0, -1), "Declined"], at: steps.length - 1, failed: true }
   return { steps, at: s === "ready" ? steps.length - 1 : s === "with_security" ? 2 : 1 }
@@ -62,7 +64,7 @@ export function KeyFacts({ keyRecord: k }: { keyRecord: KeyRecord }) {
     ["Owner", <PersonName key="o" name={k.owner} empty="No owner" emptyAlert />],
     ["Fallback", <PersonName key="f" name={k.fallbackOwner} />],
     ["Purpose", k.purpose || <span className="text-muted-foreground">No purpose on record</span>],
-    ["Can do", <ScopeList key="sc" scopes={k.scopes} />],
+    ["Can do", <ScopeList key="sc" scopes={k.scopes} sensitivity={k.sensitivity} />],
     ["Target", k.target],
     ["Env", k.environment],
     ["Created", <span key="c">{k.createdBy}, <When iso={k.createdAt} exact /></span>],

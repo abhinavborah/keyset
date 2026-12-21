@@ -19,7 +19,7 @@ export function PersonName({ name, empty = "No one", emptyAlert, className }: { 
 /** A key id that links to its record. Pass name to show it next to the id. */
 export function KeyRef({ id, name, className }: { id: string; name?: string; className?: string }) {
   return (
-    <Link href={`/keys/record?id=${encodeURIComponent(id)}`} className={cn("motion-state inline-flex items-baseline gap-2 rounded-chip hover:text-primary", className)}>
+    <Link href={`/keys/record?id=${encodeURIComponent(id)}`} className={cn("motion-state inline-flex items-baseline gap-2 rounded-chip hover:text-primary max-md:-my-3 max-md:min-h-11 max-md:items-center", className)}>
       <span className="type-id">{id}</span>
       {name && <span className="type-label">{name}</span>}
     </Link>
