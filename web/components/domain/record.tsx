@@ -7,7 +7,7 @@ import type { AccessRequest, HistoryEvent, KeyRecord } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
 /** Steps depend on the path: emergency, reuse, or the normal tool admin (and security) route. */
-function stepsFor(r: AccessRequest): { steps: string[]; at: number; failed?: boolean } {
+export function stepsFor(r: AccessRequest): { steps: string[]; at: number; failed?: boolean } {
   const s = r.status
   if (s === "with_oncall_admin" || s === "emergency_live" || s === "emergency_ended" || s === "reviewed") {
     return { steps: ["Asked", "Key live", "Security review", "Reviewed"], at: { with_oncall_admin: 0, emergency_live: 1, emergency_ended: 2, reviewed: 3 }[s] }

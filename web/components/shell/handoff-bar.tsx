@@ -1,6 +1,9 @@
 "use client"
 import { createContext, useContext, useEffect, useState } from "react"
 
+import { X } from "lucide-react"
+
+import { PersonAvatar } from "@/components/domain/person"
 import { Button } from "@/components/ui/button"
 import { useStore } from "@/lib/store"
 import type { AccessRequest, KeyRecord } from "@/lib/types"
@@ -63,19 +66,24 @@ export function HandoffProvider({ children }: { children: React.ReactNode }) {
   )
 }
 
-/** Main way to follow a request: after an action, offer to become the next person. */
+/**
+ * The floating bar after an action: "R-002 now waits on Daniel Okafor" with the next person's avatar and View as.
+ * It sits at the bottom centre of the panel, above an action bar. The shell sets --handoff-space while it shows,
+ * and PageBody uses it as bottom padding, so the bar never covers a button.
+ */
 export function HandoffBar() {
   const { dispatch } = useStore()
   const handoff = useContext(Current)
   const setHandoff = useContext(SetCtx)
   if (!handoff) return null
   return (
-    <div role="status" className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b bg-selected px-4 py-2 md:px-11">
-      <p className="type-label min-w-0 basis-full sm:flex-1 sm:basis-0">{handoff.text}</p>
-      <Button className="max-sm:h-11" onClick={() => { dispatch({ type: "view_as", person: handoff.person }) }}>
-        View as {handoff.person}
-      </Button>
-      <Button variant="ghost" className="max-sm:h-11 sm:-mr-2.5" onClick={() => setHandoff(null)}>Dismiss</Button>
+    <div className="pointer-events-none absolute inset-x-0 bottom-[88px] z-30 flex justify-center px-3">
+      <div role="status" className="pointer-events-auto flex max-w-full flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border bg-card py-2 pr-2 pl-3 shadow-[0_8px_24px_#1c1b1822,0_1px_3px_#1c1b1814] animate-in fade-in-0 slide-in-from-bottom-2 duration-200">
+        <PersonAvatar name={handoff.person} size={28} />
+        <p className="type-label min-w-0 flex-1">{handoff.text}</p>
+        <Button size="sm" className="max-md:h-11" onClick={() => dispatch({ type: "view_as", person: handoff.person })}>View as {handoff.person}</Button>
+        <Button variant="ghost" size="icon-sm" className="max-md:size-11" aria-label="Dismiss" onClick={() => setHandoff(null)}><X /></Button>
+      </div>
     </div>
   )
 }

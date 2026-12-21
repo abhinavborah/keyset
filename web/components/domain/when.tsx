@@ -14,3 +14,6 @@ export function When({ iso, exact }: { iso: string; exact?: boolean }) {
     </span>
   )
 }
+
+/** Same as When, named for screens: the one date shown everywhere. */
+export const DateText = When

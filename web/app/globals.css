@@ -54,12 +54,17 @@
   --color-ok-bg: var(--ok-bg);
   --color-bad: var(--bad);
   --color-bad-bg: var(--bad-bg);
+  --color-yes: var(--yes);
+  --color-no: var(--no);
   --radius-sm: var(--r-chip);
   --radius-md: var(--r-control);
-  --radius-lg: var(--r-panel);
-  --radius-xl: var(--r-panel);
+  --radius-lg: var(--r-control);
+  --radius-xl: var(--r-card);
   --radius-2xl: var(--r-panel);
   --radius-3xl: var(--r-panel);
+  --shadow-card: var(--sh-card);
+  --shadow-control: var(--sh-control);
+  --shadow-primary: var(--sh-primary);
   --radius-4xl: 999px;
   --font-display: var(--font-serif);
   --color-risk: var(--risk);
@@ -70,6 +75,7 @@
   --radius-chip: var(--r-chip);
   --radius-control: var(--r-control);
   --radius-panel: var(--r-panel);
+  --radius-card: var(--r-card);
 }
 
 :root {
@@ -103,28 +109,34 @@
   --paper: #faf8f3;
   --selected: #f0eee4;
 
-  --t1: #4d5a4f;
-  --t1-bg: #eef0e8;
+  --t1: #3f5a47;
+  --t1-bg: #e8eee4;
   --t2: #74500f;
   --t2-bg: #f6ecd6;
   --t3: #8f2f1d;
   --t3-bg: #f7e4dc;
   --em: #fffefb;
   --em-bg: #8f2f1d;
-  /* Status is plain text: ink while waiting, green-grey when done, red when declined. */
-  --wait: #1c1b18;
-  --wait-bg: transparent;
-  --ok: #4d5a4f;
-  --ok-bg: transparent;
+  /* Status is a soft pill with a dot: ink while waiting, green when done, red when declined. */
+  --wait: #74500f;
+  --wait-bg: #f6ecd6;
+  --ok: #0d5446;
+  --ok-bg: #e2ede6;
   --bad: #8f2f1d;
-  --bad-bg: transparent;
+  --bad-bg: #f7e4dc;
+  --yes: #1f7a5c;
+  --no: #b0604f;
   --noowner: #8f2f1d;
   --risk: #8f2f1d;
 
-  --radius: 5px;
+  --radius: 7px;
   --r-chip: 4px;
-  --r-control: 5px;
-  --r-panel: 6px;
+  --r-control: 7px;
+  --r-card: 11px;
+  --r-panel: 12px;
+  --sh-card: 0 1px 2px #1c1b180a;
+  --sh-control: 0 1px 1.5px #1c1b180d;
+  --sh-primary: 0 1px 2px #0d544640, inset 0 1px 0 #ffffff26;
   --gutter: 84px;
 
   /* Type roles. Components use the type-* utilities below, never raw size, weight or family. */
@@ -190,6 +202,7 @@
 @utility type-read { font-size: var(--size-read); line-height: 1.5; }
 @utility type-meta { font-size: var(--size-meta); line-height: 1.4; }
 @utility type-tag { font-size: var(--size-tag); font-weight: 500; line-height: 1; }
+@utility type-label-quiet { font-weight: var(--weight-strong); color: var(--muted-foreground); }
 @utility type-id { font-size: var(--size-meta); font-variant-numeric: tabular-nums; }
 @utility type-code { font-family: var(--font-mono); font-size: var(--size-code); font-weight: 400; }
 @utility type-group { font-size: var(--size-meta); color: var(--muted-foreground); }
