@@ -37,7 +37,7 @@ export function ViewerSwitcher() {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button variant="outline" className="min-w-0 max-w-[9.5rem] justify-between sm:max-w-none" aria-label={`Viewing as ${state.viewer}. Change person`}>
+        <Button variant="ghost" className="min-w-0 max-w-[9.5rem] justify-between text-muted-foreground sm:max-w-none" aria-label={`Viewing as ${state.viewer}. Change person`}>
           <span className="hidden text-muted-foreground sm:inline">Viewing as</span>
           <span className="truncate type-label">{state.viewer}</span>
         </Button>

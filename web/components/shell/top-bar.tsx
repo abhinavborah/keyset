@@ -19,9 +19,9 @@ function ClockMenu() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" aria-label={`Mock clock, ${fmt(state.now)}`}>
+        <Button variant="ghost" className="text-muted-foreground" aria-label={`Mock clock, ${fmt(state.now)}`}>
           <span className="sm:hidden">Clock</span>
-          <span className="type-id hidden sm:inline">{fmt(state.now)}</span>
+          <span className="hidden sm:inline">{fmt(state.now)}</span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-60">
@@ -42,7 +42,7 @@ function ResetButton() {
   const [open, setOpen] = useState(false)
   return (
     <>
-      <Button variant="outline" onClick={() => setOpen(true)}>
+      <Button variant="ghost" className="text-muted-foreground" onClick={() => setOpen(true)}>
         Reset
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
@@ -63,9 +63,9 @@ function ResetButton() {
 
 export function TopBar() {
   return (
-    <header className="sticky top-0 z-20 flex h-12 shrink-0 items-center gap-2 border-b bg-background px-3 md:px-8">
+    <header className="sticky top-0 z-20 flex h-12 shrink-0 items-center gap-1 bg-background px-3 md:px-11">
       <SidebarTrigger className="-ml-1 md:hidden" />
-      <div className="ml-auto flex min-w-0 items-center gap-2">
+      <div className="ml-auto flex min-w-0 items-center gap-1 md:-mr-2.5">
         <ViewerSwitcher />
         <ClockMenu />
         <ResetButton />

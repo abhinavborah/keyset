@@ -2,9 +2,8 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 
-import { PersonName } from "@/components/domain/people"
 import {
-  Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
+  Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent,
   SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar,
 } from "@/components/ui/sidebar"
 import { useStore, waitingOn } from "@/lib/store"
@@ -25,7 +24,6 @@ export function pathKey(pathname: string) {
 
 export function AppSidebar() {
   const path = pathKey(usePathname())
-  const { state } = useStore()
   const { setOpenMobile } = useSidebar()
   const counts = useNavCounts()
   const groups = [
@@ -34,18 +32,21 @@ export function AppSidebar() {
   ]
   return (
     <Sidebar>
-      <SidebarHeader className="px-4 pt-4 pb-0">
-        <span className="type-section">Key requests</span>
+      <SidebarHeader className="px-5 pt-5 pb-3">
+        <span className="type-wordmark">Key requests</span>
       </SidebarHeader>
-      <SidebarContent className="px-2 pb-2">
-        {groups.map((g) => (
-          <SidebarGroup key={g.label} className="p-1 pt-3">
-            <SidebarGroupLabel className="type-group h-6 px-2">{g.label}</SidebarGroupLabel>
+      <SidebarContent className="gap-0 px-3 pb-2">
+        {groups.map((g, i) => (
+          <SidebarGroup key={g.label} className={i ? "mt-3 border-t p-0 pt-3" : "p-0"}>
             <SidebarGroupContent>
               <SidebarMenu>
                 {g.items.map((it) => (
                   <SidebarMenuItem key={it.href}>
-                    <SidebarMenuButton asChild isActive={it.href === "/" ? path === "/" : path.startsWith(it.href)} className="motion-state type-regular data-[active=true]:type-label justify-between text-sm">
+                    <SidebarMenuButton
+                      asChild
+                      isActive={it.href === "/" ? path === "/" : path.startsWith(it.href)}
+                      className="motion-state type-regular h-8 justify-between rounded-control px-2.5 text-muted-foreground data-[active=true]:text-foreground data-[active=true]:font-medium"
+                    >
                       <Link href={it.href} onClick={() => setOpenMobile(false)}>
                         <span>{it.label}</span>
                         {!!it.count && <span className="type-id" aria-label={`${it.count} waiting`}>{it.count}</span>}
@@ -58,10 +59,6 @@ export function AppSidebar() {
           </SidebarGroup>
         ))}
       </SidebarContent>
-      <SidebarFooter className="border-t px-4 py-3">
-        <p className="type-group">Viewing as</p>
-        <PersonName name={state.viewer} className="type-label" />
-      </SidebarFooter>
     </Sidebar>
   )
 }

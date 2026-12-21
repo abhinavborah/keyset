@@ -31,12 +31,12 @@ export function HandoffBar() {
   }
   if (!handoff) return null
   return (
-    <div role="status" className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b bg-selected px-4 py-2 md:px-8">
-      <p className="min-w-0 flex-1 type-label">{handoff.text}</p>
+    <div role="status" className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b bg-selected px-4 py-2 md:px-11">
+      <p className="type-label min-w-0 basis-full sm:flex-1 sm:basis-0">{handoff.text}</p>
       <Button onClick={() => { dispatch({ type: "view_as", person: handoff.person }) }}>
         View as {handoff.person}
       </Button>
-      <Button variant="ghost" onClick={() => setHandoff(null)}>Dismiss</Button>
+      <Button variant="ghost" className="sm:-mr-2.5" onClick={() => setHandoff(null)}>Dismiss</Button>
     </div>
   )
 }
