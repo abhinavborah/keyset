@@ -159,26 +159,28 @@ export function KeysView() {
 
   return (
     <PageBody>
-      {gaps === 0 ? (
-        <PageHeader title={`All ${live.length} live keys have an owner and a purpose on record`} description="Every key can be reviewed, renewed or switched off by someone who knows it." className="mb-5" />
-      ) : (
-        <PageHeader
-          figure={gaps}
-          figureTone="risk"
-          figureOf={live.length}
-          title="keys have no owner or no purpose on record"
-          below={<GapSummary keys={live} />}
-          className="mb-5 xl:[&_h1]:max-w-none"
-        />
-      )}
-      <div className="mb-3 flex flex-wrap items-center gap-2">
+      <div data-tour="keys-head">
+        {gaps === 0 ? (
+          <PageHeader title={`All ${live.length} live keys have an owner and a purpose on record`} description="Every key can be reviewed, renewed or switched off by someone who knows it." className="mb-5" />
+        ) : (
+          <PageHeader
+            figure={gaps}
+            figureTone="risk"
+            figureOf={live.length}
+            title="keys have no owner or no purpose on record"
+            below={<GapSummary keys={live} />}
+            className="mb-5 xl:[&_h1]:max-w-none"
+          />
+        )}
+      </div>
+      <div data-tour="keys-filters" className="mb-3 flex flex-wrap items-center gap-2">
         <SearchInput className="max-w-sm min-w-48 flex-1" value={q} onChange={(v) => set({ q: v })} placeholder="Search keys" />
         <FilterMenu label="Tool" all="All tools" value={tool} onChange={(v) => set({ tool: v })} options={tools.map((t) => ({ value: t, label: t }))} />
         <FilterMenu label="Risk" all="All risk levels" value={tier} onChange={(v) => set({ tier: v })} options={RISKS} />
         <div className="md:hidden"><SortMenu cols={COLS} sort={sort} onSort={sortBy} /></div>
         {filtered && <Button variant="ghost" onClick={clear}><X aria-hidden />Clear</Button>}
       </div>
-      <div className="mb-4 max-w-full overflow-x-auto overflow-y-hidden [scrollbar-width:none]">
+      <div data-tour="keys-tabs" className="mb-4 max-w-full overflow-x-auto overflow-y-hidden [scrollbar-width:none]">
         <CountTabs
           className="w-max"
           value={quick || "all"}
@@ -197,7 +199,7 @@ export function KeysView() {
           action={<Button variant="outline" onClick={clear}>Clear filters</Button>}
         />
       ) : (
-        <div ref={listRef} className="scroll-mt-4">
+        <div ref={listRef} data-tour="keys-list" className="scroll-mt-4">
           <div className="hidden rounded-xl border bg-card shadow-card md:block" style={pg.pages > 1 ? { minHeight: HEAD_H + 2 + pg.size * ROW_H } : undefined}>
             <table className="w-full min-w-[670px] table-fixed border-separate xl:min-w-[810px] border-spacing-0 text-left">
               <thead>
