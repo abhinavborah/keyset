@@ -1,4 +1,5 @@
 "use client"
+import { useEffect, useRef, useState } from "react"
 import { CalendarClock, Hourglass, UserRoundCheck } from "lucide-react"
 
 import { PersonName } from "@/components/domain/people"
@@ -36,7 +37,17 @@ export function RenewBlock({ k }: { k: KeyRecord }) {
   const handover = handoverLine(k, state)
   const why = canRenew(state, k)
   const result = useFocusResult<HTMLHeadingElement>(why === "")
-  if (!line && !handover) return null
+  // After an answer the block may have nothing left to say. Keep the answer as one line, so the focus has a place to go.
+  const [done, setDone] = useState("")
+  const doneRef = useRef<HTMLParagraphElement>(null)
+  const wasOpen = useRef(why === "")
+  const empty = !line && !handover
+  useEffect(() => {
+    if (wasOpen.current && why !== "" && empty) setDone(k.history[k.history.length - 1]?.text ?? "")
+    wasOpen.current = why === ""
+  }, [why, empty, k.history])
+  useEffect(() => { if (done) doneRef.current?.focus() }, [done])
+  if (empty) return done ? <section aria-label="End of the key" className="mb-5 rounded-xl border bg-card p-5 shadow-card"><p ref={doneRef} tabIndex={-1} className="outline-none">{done}</p></section> : null
   return (
     <section aria-label="End of the key" className="mb-5 rounded-xl border bg-card p-5 shadow-card">
       {line && (

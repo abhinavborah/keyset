@@ -47,7 +47,7 @@ export function startTour() {
   const hand = pointer(still)
   const here = steps.flatMap((s): DriveStep[] => {
     const element = find(s.at)
-    return element ? [{ element, popover: { title: s.title, description: s.text, side: "right", align: "start" } }] : []
+    return element ? [{ element, popover: { title: s.title, description: s.at === "menu" && !find("demo") ? `${s.text} The clock, to skip time or let Yuki Tanaka leave, and Reset the demo are in it too.` : s.text, side: "right", align: "start" } }] : []
   })
   const tour = driver({
     steps: here,
