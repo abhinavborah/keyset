@@ -11,6 +11,7 @@ import { presets, seedState } from "@/lib/core/state.ts"
 import { cn } from "@/lib/utils"
 
 import { ProductPicture } from "./product-picture"
+import { SiteFooter } from "./site-footer"
 import { SiteHeader } from "./site-header"
 import { SmoothScroll } from "./smooth-scroll"
 
@@ -104,9 +105,7 @@ export function Landing() {
         </section>
       </main>
 
-      <footer className="mx-auto max-w-[1200px] border-t px-5 py-6 text-[13px] text-muted-foreground sm:px-8">
-        A prototype with made-up data. Paintings: Claude Lorrain, Perugino, Turner and Friedrich, all in the public domain. Illustrations in the app: <a href="https://www.thiings.co" className="underline underline-offset-4 hover:text-foreground">thiings.co</a>
-      </footer>
+      <SiteFooter />
     </div>
   )
 }
