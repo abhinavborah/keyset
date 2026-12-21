@@ -1,5 +1,5 @@
 "use client"
-import { Check, History, Link2, Power } from "lucide-react"
+import { Check, History, Link2, PenLine, Power } from "lucide-react"
 import { useState } from "react"
 
 import { TierBadge } from "@/components/domain/badges"
@@ -10,7 +10,8 @@ import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Textarea } from "@/components/ui/textarea"
-import { UNUSED_DAYS, unusedDays } from "@/components/keys/model"
+import { UNUSED_DAYS, unusedDays, usedSentence } from "@/components/keys/model"
+import { ifOffText } from "@/components/keys/problems"
 import { canDo, useStore } from "@/lib/store"
 import type { Action, AppState, KeyRecord } from "@/lib/types"
 
@@ -35,7 +36,6 @@ export function ClaimCard({ k, done, onAnswered }: { k: KeyRecord; done: boolean
   const [days, setDays] = useState<"30" | "90">("90")
   const [refused, setRefused] = useState("")
   const last = k.history[k.history.length - 1]
-  const d = unusedDays(state, k)
   const answer = (a: Action) => {
     const can = canDo(state, a)
     if (!can.ok) return setRefused(can.reason)
@@ -63,8 +63,9 @@ export function ClaimCard({ k, done, onAnswered }: { k: KeyRecord; done: boolean
       ) : (
         <>
           <div className="flex flex-wrap gap-x-5 gap-y-1.5 text-muted-foreground">
-            <FactRow icon={<History aria-hidden size={15} strokeWidth={1.75} />}>{Number.isFinite(d) ? `Unused for ${d} days` : "Never used"}</FactRow>
-            <FactRow icon={<Link2 aria-hidden size={15} strokeWidth={1.75} />}>{k.dependsOn ? `Used by ${k.dependsOn}` : "Nothing depends on it"}</FactRow>
+            <FactRow icon={<History aria-hidden size={15} strokeWidth={1.75} />}>{usedSentence(state, k)}</FactRow>
+            <FactRow icon={<PenLine aria-hidden size={15} strokeWidth={1.75} />}>{k.creatorStatus === "left" ? `Made by ${k.createdBy}, who has left Kestrel` : `Made by ${k.createdBy}`}</FactRow>
+            <FactRow icon={<Link2 aria-hidden size={15} strokeWidth={1.75} />}>{k.dependsOn ? ifOffText(k.dependsOn) : "Nothing depends on it"}</FactRow>
           </div>
           <p className="type-meta text-muted-foreground">{suggest(state, k)}</p>
           <div className="flex flex-wrap items-center gap-2">

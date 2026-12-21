@@ -9,7 +9,9 @@ import { EmptyState, PageBody, PageHeader, SearchInput } from "@/components/doma
 import { PersonName } from "@/components/domain/people"
 import { Button } from "@/components/ui/button"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { ago, useStore } from "@/lib/store"
+import { lastUsedText } from "@/components/keys/model"
+import { ifOffText } from "@/components/keys/problems"
+import { useStore } from "@/lib/store"
 import type { KeyRecord } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
@@ -48,11 +50,12 @@ export function ClaimsView() {
   const needle = q.trim().toLowerCase()
   const rows = others.filter((k) => !needle || [k.name, k.tool, k.id, k.claimWith].some((t) => t.toLowerCase().includes(needle)))
   const total = open.length + doneMine.length
+  const waitingOnOthers = round.filter((k) => pending(k) && !open.includes(k)).length
 
   return (
     <PageBody>
       <PageHeader
-        title={open.length ? `${open.length} ${open.length === 1 ? "key may be" : "keys may be"} yours` : doneMine.length ? "All your claims are answered" : "Nothing waits on you"}
+        title={open.length ? `${open.length} ${open.length === 1 ? "key may be" : "keys may be"} yours` : doneMine.length ? "All your claims are answered" : waitingOnOthers ? `${waitingOnOthers} old ${waitingOnOthers === 1 ? "key waits" : "keys wait"} for an answer` : "Nothing waits on you"}
         description="Keep a key and you become its owner. A key nobody claims in 30 days is paused."
       />
       {round.length > 0 && <Progress marks={marks} done={round.filter(answered).length} total={round.length} />}
@@ -77,7 +80,7 @@ export function ClaimsView() {
               <TableHeader>
                 <TableRow>
                   <TableHead>Key</TableHead><TableHead>Risk</TableHead><TableHead>Asked</TableHead>
-                  <TableHead className="max-md:hidden">Last used</TableHead><TableHead className="max-[1500px]:hidden">If turned off</TableHead><TableHead><span className="sr-only">Action</span></TableHead>
+                  <TableHead className="max-md:hidden">Last used</TableHead><TableHead className="max-[1359px]:hidden">If turned off</TableHead><TableHead><span className="sr-only">Action</span></TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -86,8 +89,8 @@ export function ClaimsView() {
                     <TableCell><KeyIdentity keyRecord={k} /></TableCell>
                     <TableCell><TierBadge tier={k.tier} /></TableCell>
                     <TableCell><PersonName name={k.claimWith} avatar /></TableCell>
-                    <TableCell className="max-md:hidden">{k.lastUsedAt ? ago(state, k.lastUsedAt) : "Never used"}</TableCell>
-                    <TableCell className="max-[1500px]:hidden">{k.dependsOn || "Nothing on record"}</TableCell>
+                    <TableCell className="max-md:hidden">{lastUsedText(state, k)}</TableCell>
+                    <TableCell className="max-[1359px]:hidden">{k.dependsOn ? ifOffText(k.dependsOn) : "Nothing on record"}</TableCell>
                     <TableCell className="text-right"><Button variant="ghost" size="icon-sm" aria-label={`View as ${k.claimWith}`} title={`View as ${k.claimWith}`} onClick={() => dispatch({ type: "view_as", person: k.claimWith })}><Eye aria-hidden /></Button></TableCell>
                   </TableRow>
                 ))}
