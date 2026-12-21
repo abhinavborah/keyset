@@ -165,7 +165,6 @@ export function KeysView() {
         ) : (
           <PageHeader
             figure={gaps}
-            figureTone="risk"
             figureOf={live.length}
             title="keys have no owner or no purpose on record"
             below={<GapSummary keys={live} />}
@@ -180,7 +179,7 @@ export function KeysView() {
         <div className="md:hidden"><SortMenu cols={COLS} sort={sort} onSort={sortBy} /></div>
         {filtered && <Button variant="ghost" onClick={clear}><X aria-hidden />Clear</Button>}
       </div>
-      <div data-tour="keys-tabs" className="mb-4 max-w-full overflow-x-auto overflow-y-hidden [scrollbar-width:none]">
+      <div data-tour="keys-tabs" className="mb-4 max-w-full overflow-x-auto overflow-y-hidden [scrollbar-width:none] max-md:[mask-image:linear-gradient(to_right,#000_calc(100%-24px),transparent)]">
         <CountTabs
           className="w-max"
           value={quick || "all"}

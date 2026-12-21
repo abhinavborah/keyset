@@ -70,11 +70,11 @@ const COLS: SortCol[] = [
 ]
 /** Fixed column shares, so a sort or a page never moves a header. Each is the longest content of any page, as a share of the table minimum. Each set adds up to 100. */
 const SHARE: Record<string, string> = {
-  name: "w-[45.9%] min-[768px]:w-[38%] min-[1360px]:w-[20.6%]",
+  name: "w-[45.9%] min-[768px]:w-[38%] min-[1360px]:w-[27%]",
   tier: "w-[16%] min-[768px]:w-[13.2%] min-[1360px]:w-[7.2%]",
   asked: "w-[27.3%] min-[768px]:w-[22.6%] min-[1360px]:w-[12.3%]",
   used: "min-[768px]:w-[17.2%] min-[1360px]:w-[9.3%]",
-  off: "min-[1360px]:w-[45.7%]",
+  off: "min-[1360px]:w-[33.3%]",
 }
 const sortValue = (k: KeyRecord, c: string): Cell => {
   switch (c) {
@@ -144,8 +144,8 @@ function Claims() {
   return (
     <PageBody>
       <PageHeader
-        figure={open.length || undefined}
-        title={open.length ? (open.length === 1 ? "key may be yours" : "keys may be yours") : doneMine.length ? "All your claims are answered" : waitingOnOthers ? `${waitingOnOthers} old ${waitingOnOthers === 1 ? "key waits" : "keys wait"} for an answer` : ended ? `${ended} old ${ended === 1 ? "key ended" : "keys ended"} with no answer` : "Nothing waits on you"}
+        figure={open.length || waitingOnOthers || ended || undefined}
+        title={open.length ? (open.length === 1 ? "key may be yours" : "keys may be yours") : doneMine.length ? "All your claims are answered" : waitingOnOthers ? `old ${waitingOnOthers === 1 ? "key waits" : "keys wait"} for an answer` : ended ? `old ${ended === 1 ? "key ended" : "keys ended"} with no answer` : "Nothing waits on you"}
         description="Keep a key and you become its owner. A key nobody claims in 30 days is paused."
       />
       {round.length > 0 && <Progress marks={marks} done={round.filter(answered).length} total={round.length} />}
@@ -180,7 +180,7 @@ function Claims() {
                   {COLS.map((c) => (
                     <SortHead key={c.id} col={c} sort={sort} onSort={sortBy} className={cn("px-4", SHARE[c.id], c.id === "used" && "max-md:hidden", c.id === "off" && "max-[1359px]:hidden")} />
                   ))}
-                  <th scope="col" className="type-meta h-11 w-[10.8%] bg-paper px-4 last:rounded-tr-xl min-[768px]:w-[9%] min-[1360px]:w-[4.9%]"><span className="sr-only">Action</span></th>
+                  <th scope="col" className="type-meta h-11 w-[10.8%] bg-paper px-4 last:rounded-tr-xl min-[768px]:w-[9%] min-[1360px]:w-[10.9%]"><span className="sr-only">Action</span></th>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -191,7 +191,7 @@ function Claims() {
                     <TableCell><PersonName name={k.claimWith} avatar /></TableCell>
                     <TableCell className="max-md:hidden">{lastUsedText(state, k)}</TableCell>
                     <TableCell className="whitespace-normal max-[1359px]:hidden"><span className="line-clamp-2">{k.dependsOn ? ifOffText(k.dependsOn) : "Nothing on record"}</span></TableCell>
-                    <TableCell className="text-right"><Button variant="ghost" size="icon-sm" className="max-md:min-h-11 max-md:min-w-11" aria-label={`View as ${k.claimWith}`} title={`View as ${k.claimWith}`} onClick={() => dispatch({ type: "view_as", person: k.claimWith })}><Eye aria-hidden /></Button></TableCell>
+                    <TableCell className="text-right"><Button variant="ghost" size="sm" className="max-md:min-h-11 max-md:min-w-11" aria-label={`View as ${k.claimWith}`} title={`View as ${k.claimWith}`} onClick={() => dispatch({ type: "view_as", person: k.claimWith })}><Eye aria-hidden /><span aria-hidden className="max-[1359px]:sr-only">View</span></Button></TableCell>
                   </TableRow>
                 ))}
               </TableBody>
