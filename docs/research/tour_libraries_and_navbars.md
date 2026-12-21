@@ -26,10 +26,10 @@ Checked 2026-12-21 with `npm view`. Feeds [tour and search](../decisions/tour_an
 AGPL-3.0 is a copyleft licence, so the agent set those two aside (a judgement, not a legal opinion). driver.js has a permissive licence, no dependencies and a recent update.
 
 ## Landing bars
-Source: a survey of 24 landing pages of YC 2026 companies, reported to this session. The list of companies was not saved, so this cannot be re-checked.
+Source: pictures of the top of 24 landing pages of YC 2026 companies, taken on 2026-12-21 at 1360 px: agenticfabriq.com, agentmuxer.com, captain.dev, context.dev, corvera.ai, didit.me, ergodex.ai, grep.ai, hickory.co, hoplite.sh, inth.com, linzumi.com, orthogonal.com, palisade.run, primitive.dev, replicas.dev, roma.app, sazabi.com, sensor.dev, sentrial.com, theo.site, trident.security, tryscope.com, vorflux.ai. The company list came from the public YC directory data.
 
 - Most have a small mark and the name on the left.
-- A few have plain text links.
-- One has a single filled button.
+- Most have a few plain text links and one filled button on the right.
+- The links sit in the centre, on the left or on the right. No place is clearly the rule.
 
 A sample of 24 shows a common pattern. It does not show what works best.

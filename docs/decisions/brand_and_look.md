@@ -17,7 +17,7 @@ Decided 2026-12-21. This builds on visual direction A in [app architecture](app_
 - Type: Newsreader for titles and Switzer for body text.
 - Name: Keyset. Line: "Every key has a sunset".
 - The name is set in Gambarino. Melodrama and Gloock were rejected. Gloock was used in an earlier build.
-- Mark: a flat seal with a sun over water. A painted sun and two 3D brass renders were rejected.
+- Mark: a flat seal with fourteen lobes, like sun rays, and a keyhole. A sun over water, a painted sun and two 3D brass renders were rejected.
 - The painting inside the footer name stays still. A water reflection and scroll motion were rejected.
 - No gold or navy filled bar on the landing page.
 - The landing demo loops. It has a pause button.
