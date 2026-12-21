@@ -17,8 +17,8 @@ const tierMeta: Record<Tier, [string, string, string]> = {
   "1": ["Tier 1", "low risk", "bg-t1-bg text-t1"],
   "2": ["Tier 2", "medium risk", "bg-t2-bg text-t2"],
   "3": ["Tier 3", "high risk", "bg-t3-bg text-t3"],
-  Emergency: ["Emergency", "", "bg-em-bg text-em [--sheen:0%]"],
-  "Emergency plus admin approval": ["Emergency", "admin scope", "bg-em-bg text-em [--sheen:0%]"],
+  Emergency: ["Emergency", "", "bg-t3-bg text-t3 ring-1 ring-inset ring-t3/40"],
+  "Emergency plus admin approval": ["Emergency", "admin scope", "bg-t3-bg text-t3 ring-1 ring-inset ring-t3/40"],
 }
 
 /** long adds the risk words, for example "Tier 3, high risk". */
