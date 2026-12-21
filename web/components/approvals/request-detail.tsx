@@ -7,7 +7,7 @@ import { KeyRef, PersonName } from "@/components/domain/people"
 import { HistoryList } from "@/components/domain/record"
 import { GrantCompare } from "@/components/domain/scope"
 import { narrowerReason } from "@/lib/core/rules"
-import { ago, useStore } from "@/lib/store"
+import { ago, useStore, verbPhrase } from "@/lib/store"
 import type { AccessRequest } from "@/lib/types"
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
@@ -21,7 +21,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 export function RequestDetail({ r }: { r: AccessRequest }) {
   const { state } = useStore()
-  const what = r.asked.can.map((c) => c.text).join("; ")
+  const what = verbPhrase(r.asked.title ?? r.asked.sentence)
   const dups = r.duplicateOf.map((id) => state.keys.find((k) => k.id === id)).filter((k) => !!k)
   const theirs = state.keys.filter((k) => k.id !== r.issuedKeyId && (k.owner === r.requester || (!k.owner && k.createdBy === r.requester)))
   const rows: [string, React.ReactNode][] = [

@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button"
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Label } from "@/components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
-import { declineReasons, useStore } from "@/lib/store"
+import { declineReasons, useStore, verbPhrase } from "@/lib/store"
 import type { AccessRequest } from "@/lib/types"
 
 const Bar = ({ children, note }: { children?: React.ReactNode; note?: React.ReactNode }) => (
@@ -108,7 +108,7 @@ export function DecisionBar({ r }: { r: AccessRequest }) {
         wider ? (
           <>{r.toolAdmin} approved the narrower grant. A wider grant must go back to {r.toolAdmin}, so Approve as asked is not offered.</>
         ) : r.tier === "3" ? (
-          <>Approve as asked allows {r.asked.can.map((c) => c.text).join("; ")}. Time: {r.asked.duration}.</>
+          <>Approve as asked gives {verbPhrase(r.asked.title ?? r.asked.sentence)} for {r.asked.duration}.</>
         ) : undefined
       }
     >

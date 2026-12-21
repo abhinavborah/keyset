@@ -46,7 +46,7 @@ function KeyRows({ keys, children }: { keys: KeyRecord[]; children: (k: KeyRecor
 function FormBody({ initial, onClose, onDone }: { initial: RequestDraft; onClose: () => void; onDone: () => void }) {
   const { state, dispatch } = useStore()
   const uid = useId()
-  const [draft, setDraft] = useState(initial)
+  const [raw, setDraft] = useState(initial)
   const [touched, setTouched] = useState<Touched>({})
   const [submitted, setSubmitted] = useState(false)
   const [mode, setMode] = useState<"" | "new">("")
@@ -55,6 +55,9 @@ function FormBody({ initial, onClose, onDone }: { initial: RequestDraft; onClose
   const touch = (f: keyof RequestDraft) => () => setTouched((t) => ({ ...t, [f]: true }))
   const id = (f: string) => `${uid}-${f}`
 
+  // The rules set how long a key may last. A choice that became too long falls back to the longest allowed.
+  const limits = previewRequest(state, raw).durations.map((d) => d.label)
+  const draft = !raw.productionDown && limits.length > 0 && !limits.includes(raw.duration) ? { ...raw, duration: limits[0] } : raw
   const p = previewRequest(state, draft)
   const pr = previewRequest(state, draft, true)
   const emergency = draft.productionDown
@@ -63,7 +66,7 @@ function FormBody({ initial, onClose, onDone }: { initial: RequestDraft; onClose
   const err = (f: keyof RequestDraft) => ((submitted || touched[f]) && (f !== "newKeyReason" || mode === "new") ? p.errors[f] : undefined)
   const inv = (f: keyof RequestDraft) => ({ id: id(f), "aria-invalid": !!err(f), "aria-describedby": err(f) ? `${id(f)}-err` : undefined })
   const actions = catalog.filter((c) => c.tool === draft.tool)
-  const durations = [...new Set([draft.duration, "7 days", "14 days", "30 days", "90 days"].filter(Boolean))]
+  const durations = limits.length > 0 ? limits : [draft.duration].filter(Boolean)
   const fallbacks = people.filter((x) => x.status === "active" && x.name !== draft.requester)
 
   const focusFirstError = () => setTimeout(() => document.querySelector<HTMLElement>("[role=dialog] [aria-invalid=true]")?.focus(), 0)
@@ -130,7 +133,7 @@ function FormBody({ initial, onClose, onDone }: { initial: RequestDraft; onClose
           {emergency ? (
             <p><span className="type-label">Time</span> <span className="text-muted-foreground">4 hours, fixed for an emergency.</span></p>
           ) : (
-            <Row id={id("duration")} label="How long" error={err("duration")}>
+            <Row id={id("duration")} label="How long" error={err("duration")} hint={p.tier ? `At most ${durations[0]} for this risk.` : undefined}>
               <Select value={draft.duration} onValueChange={(v) => { set({ duration: v }); touch("duration")() }}>
                 <SelectTrigger {...inv("duration")} className="w-full" onBlur={touch("duration")}><SelectValue /></SelectTrigger>
                 <SelectContent>{durations.map((d) => <SelectItem key={d} value={d}>{d}</SelectItem>)}</SelectContent>
