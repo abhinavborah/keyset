@@ -65,7 +65,10 @@ test("H7: canDo gives ok or a reason, and agrees with reduce", () => {
   assert.ok(!no.ok && no.reason.length > 10 && no.reason.endsWith("."))
   const acts: Action[] = [approve("R-002"), { type: "turn_off_key", keyId: "K-001" }, { type: "mark_reviewed", requestId: "R-002" }, { type: "turn_on_key", keyId: "K-001" }]
   for (const person of ["Daniel Okafor", "Lucas Ferreira", "Arjun Mehta"]) {
-    for (const a of acts) assert.equal(canDo(as(s, person), a).ok, reduce(as(s, person), a) !== as(s, person), a.type)
+    {
+      const v = as(s, person)
+      for (const a of acts) assert.equal(canDo(v, a).ok, reduce(v, a) !== v, a.type)
+    }
   }
 })
 
