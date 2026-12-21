@@ -10,7 +10,10 @@ import { cn } from "@/lib/utils"
 export function stepsFor(r: AccessRequest): { steps: string[]; at: number; failed?: boolean } {
   const s = r.status
   if (s === "with_oncall_admin" || s === "emergency_live" || s === "emergency_ended" || s === "reviewed") {
-    return { steps: ["Asked", "Key live", "Security review", "Reviewed"], at: { with_oncall_admin: 0, emergency_live: 1, emergency_ended: 2, reviewed: 3 }[s] }
+    // An emergency that asks for admin power waits first for the on-call admin.
+    const admin = r.tier === "Emergency plus admin approval"
+    const base = { with_oncall_admin: 0, emergency_live: 1, emergency_ended: 2, reviewed: 3 }[s]
+    return { steps: ["Asked", ...(admin ? ["On-call admin"] : []), "Key live", "Security review", "Reviewed"], at: base + (admin ? 1 : 0) }
   }
   if (s === "with_key_owner" || s === "reused") return { steps: ["Asked", "Key owner", "Done"], at: s === "reused" ? 2 : 1 }
   // Tier 1 has no decider: the key is ready at once.
