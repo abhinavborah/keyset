@@ -28,8 +28,8 @@ function ClockMenu() {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-60">
-        <DropdownMenuLabel className="font-normal">
-          <span className="block text-xs text-muted-foreground">Mock clock, nothing is real</span>
+        <DropdownMenuLabel className="type-regular">
+          <span className="block type-meta text-muted-foreground">Mock clock, nothing is real</span>
           <span className="tabular-nums">{fmt(state.now)}</span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
@@ -70,7 +70,7 @@ export function TopBar() {
   return (
     <header className="sticky top-0 z-20 flex h-12 shrink-0 items-center gap-2 border-b bg-background/95 px-3 md:px-6">
       <SidebarTrigger className="-ml-1" />
-      <span className="truncate font-semibold">{title}</span>
+      <span className="truncate type-strong">{title}</span>
       <div className="ml-auto flex min-w-0 items-center gap-2">
         <ViewerSwitcher />
         <ClockMenu />

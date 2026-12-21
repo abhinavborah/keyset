@@ -14,10 +14,10 @@ export function TryPanel() {
   const [open, setOpen] = useState(true)
   if (!open || !presets.length) return null
   return (
-    <section aria-labelledby="try-h" className="mb-6 rounded-lg border bg-muted/40 p-4">
+    <section aria-labelledby="try-h" className="mb-6 rounded-panel border bg-muted/40 p-4">
       <div className="mb-3 flex items-start justify-between gap-3">
         <div>
-          <h2 id="try-h" className="font-semibold">{presets.length} requests to try</h2>
+          <h2 id="try-h" className="type-strong">{presets.length} requests to try</h2>
           <p className="text-muted-foreground">Each one opens the request form as the person who would send it.</p>
         </div>
         <Button size="icon-sm" variant="ghost" aria-label="Close this panel" onClick={() => setOpen(false)}><X /></Button>
@@ -27,7 +27,7 @@ export function TryPanel() {
           <li key={p.id}>
             <button
               type="button"
-              className="flex h-full w-full flex-col gap-0.5 rounded-md border bg-background p-3 text-left transition-colors hover:border-foreground/30"
+              className="flex h-full w-full flex-col gap-0.5 rounded-control border bg-background p-3 text-left transition-colors hover:border-foreground/30"
               onClick={() => {
                 dispatch({ type: "view_as", person: p.draft.requester })
                 dispatch({ type: "set_draft", draft: p.draft })
@@ -35,11 +35,11 @@ export function TryPanel() {
               }}
             >
               <span className="flex items-center gap-2">
-                <span className="font-mono text-xs text-muted-foreground">{p.id}</span>
-                <span className="font-medium">{p.title}</span>
+                <span className="type-id type-meta text-muted-foreground">{p.id}</span>
+                <span className="type-label">{p.title}</span>
               </span>
               <span className="text-muted-foreground">{p.summary}</span>
-              <span className="mt-1 text-xs text-muted-foreground">As <PersonName name={p.draft.requester} className="text-foreground" /></span>
+              <span className="mt-1 type-meta text-muted-foreground">As <PersonName name={p.draft.requester} className="text-foreground" /></span>
             </button>
           </li>
         ))}

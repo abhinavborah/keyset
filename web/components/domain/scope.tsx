@@ -21,32 +21,32 @@ export function ScopeList({ scopes }: { scopes: string }) {
   return (
     <div className="space-y-1.5">
       <CanList items={scopeText(scopes)} />
-      <p className="font-mono text-xs break-words text-muted-foreground">{scopes}</p>
+      <p className="type-id type-meta break-words text-muted-foreground">{scopes}</p>
     </div>
   )
 }
 
 function GrantColumn({ title, grant, tone }: { title: string; grant: Grant; tone?: string }) {
   return (
-    <section aria-label={title} className={cn("min-w-0 space-y-3 rounded-lg border p-3", tone)}>
-      <h4 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{title}</h4>
+    <section aria-label={title} className={cn("min-w-0 space-y-3 rounded-panel border p-3", tone)}>
+      <h4 className="type-overline text-muted-foreground">{title}</h4>
       <div>
-        <p className="mb-1.5 text-xs font-medium text-muted-foreground">It can</p>
+        <p className="mb-1.5 type-meta type-label text-muted-foreground">It can</p>
         <CanList items={grant.can} />
       </div>
       {grant.cannot && (
         <div>
-          <p className="mb-1.5 text-xs font-medium text-muted-foreground">It cannot</p>
+          <p className="mb-1.5 type-meta type-label text-muted-foreground">It cannot</p>
           <p>{grant.cannot}</p>
         </div>
       )}
-      <dl className="grid grid-cols-[4.5rem_1fr] gap-x-2 gap-y-1 text-xs">
+      <dl className="grid grid-cols-[4.5rem_1fr] gap-x-2 gap-y-1 type-meta">
         <dt className="text-muted-foreground">Target</dt>
         <dd>{grant.target}</dd>
         <dt className="text-muted-foreground">Time</dt>
         <dd>{grant.duration}</dd>
         <dt className="text-muted-foreground">Scopes</dt>
-        <dd className="font-mono break-words">{grant.scopes}</dd>
+        <dd className="type-id break-words">{grant.scopes}</dd>
       </dl>
     </section>
   )

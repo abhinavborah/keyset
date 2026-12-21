@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils"
 // Colour is never the only signal: every chip carries its words.
 function Chip({ tone, children, className }: { tone: string; children: React.ReactNode; className?: string }) {
   return (
-    <span className={cn("inline-flex h-5 shrink-0 items-center gap-1.5 rounded-sm px-1.5 text-xs font-medium whitespace-nowrap", tone, className)}>
+    <span className={cn("inline-flex h-5 shrink-0 items-center gap-1.5 rounded-chip px-1.5 type-meta type-label whitespace-nowrap", tone, className)}>
       <span aria-hidden className="size-1.5 rounded-full bg-current" />
       {children}
     </span>

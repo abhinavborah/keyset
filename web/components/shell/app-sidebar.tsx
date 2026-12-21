@@ -38,16 +38,16 @@ export function AppSidebar() {
     <Sidebar>
       <SidebarHeader className="h-12 justify-center border-b px-4">
         <div className="flex items-center gap-2">
-          <span aria-hidden className="grid size-6 place-items-center rounded-md bg-primary text-primary-foreground">
+          <span aria-hidden className="grid size-6 place-items-center rounded-control bg-primary text-primary-foreground">
             <KeyRound className="size-3.5" />
           </span>
-          <span className="font-semibold tracking-tight">Key requests</span>
+          <span className="type-strong">Key requests</span>
         </div>
       </SidebarHeader>
       <SidebarContent className="px-2 py-2">
         {groups.map((g) => (
           <SidebarGroup key={g.label} className="p-1">
-            <SidebarGroupLabel className="h-6 text-2xs font-semibold tracking-wider uppercase">{g.label}</SidebarGroupLabel>
+            <SidebarGroupLabel className="h-6 type-overline">{g.label}</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
                 {g.items.map((it) => (
@@ -67,8 +67,8 @@ export function AppSidebar() {
         ))}
       </SidebarContent>
       <SidebarFooter className="border-t px-4 py-3">
-        <p className="text-xs text-sidebar-foreground/70">Viewing as</p>
-        <PersonName name={state.viewer} avatar className="font-medium" />
+        <p className="type-meta text-sidebar-foreground/70">Viewing as</p>
+        <PersonName name={state.viewer} avatar className="type-label" />
       </SidebarFooter>
     </Sidebar>
   )

@@ -29,14 +29,14 @@ export function StatusTracker({ request }: { request: AccessRequest }) {
         {steps.map((label, i) => (
           <li key={label} className="min-w-0 flex-1" aria-current={i === at ? "step" : undefined}>
             <div className={cn("h-1 rounded-full", i < at || (i === at && done) ? "bg-primary" : i === at ? (failed ? "bg-bad" : "bg-primary/50") : "bg-border")} />
-            <p className={cn("mt-1 truncate text-xs", i === at ? "font-medium text-foreground" : "text-muted-foreground")}>{label}</p>
+            <p className={cn("mt-1 truncate type-meta", i === at ? "type-label text-foreground" : "text-muted-foreground")}>{label}</p>
           </li>
         ))}
       </ol>
-      <p className="text-xs text-muted-foreground">
+      <p className="type-meta text-muted-foreground">
         {request.waitingOn ? (
           <>
-            Waiting on <PersonName name={request.waitingOn} className="font-medium text-foreground" />
+            Waiting on <PersonName name={request.waitingOn} className="type-label text-foreground" />
             {request.targetTime && <>, target {ago(state, request.targetTime)}</>}
           </>
         ) : (
@@ -57,7 +57,7 @@ export function HistoryList({ events }: { events: HistoryEvent[] }) {
         <li key={i} className="relative">
           <span aria-hidden className="absolute top-1.5 -left-[16.5px] size-1.5 rounded-full bg-border ring-2 ring-background" />
           <p>{e.text}</p>
-          <p className="text-xs text-muted-foreground">{e.actor}, {ago(state, e.at)}</p>
+          <p className="type-meta text-muted-foreground">{e.actor}, {ago(state, e.at)}</p>
         </li>
       ))}
     </ol>

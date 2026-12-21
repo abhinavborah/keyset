@@ -19,20 +19,21 @@ Use the Tailwind names, never raw colours.
 Risk is never teal. Tier and status always carry words, not only colour.
 
 ## Type
-Geist, 15px base. Mono (Geist Mono) for ids, scopes, targets.
-| Role | Class |
+Fonts and values are set in globals.css tokens only. Components use these utilities, never raw size, weight, family or radius classes.
+| Utility | Role |
 |---|---|
-| Page title | text-xl font-semibold tracking-tight (PageHeader) |
-| Section title | text-sm font-semibold |
-| Body | default 15px |
-| Meta, labels, chips | text-xs (text-muted-foreground for meta) |
-| Overline | text-2xs uppercase tracking-wider font-semibold |
-Numbers use tabular figures already (set on body).
+| type-title | Page title (display face) |
+| type-strong | Section titles, names that need weight |
+| type-label | Medium weight labels and names in rows |
+| type-meta | Small meta, chips, captions |
+| type-overline | Small uppercase group label |
+| type-id | Ids, scopes, targets (mono) |
+Radius utilities: rounded-chip, rounded-control, rounded-panel. Numbers use tabular figures (set on body).
 
 ## Space and shape
 - Page padding px-4 md:px-8, max width 6xl, set by the shell. Do not add another wrapper or another main.
 - Spacing: 4, 8, 12, 16, 24. Row padding px-3 py-2.5. Section gap mb-7.
-- Radius: 4 chips, 6 buttons and inputs, 8 lists and cards.
+- Radius: rounded-chip for chips, rounded-control for buttons and inputs, rounded-panel for lists and cards.
 - A list is one bordered box with divide-y. No card inside a card. No shadows, no gradients, no glass.
 - Motion: none beyond hover colour. Reduced motion is respected globally.
 

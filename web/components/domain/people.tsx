@@ -17,11 +17,11 @@ export function PersonName({ name, empty = "No one", avatar = false, className }
     <span className={cn("inline-flex min-w-0 items-center gap-1.5", className)}>
       {avatar && (
         <Avatar className="size-5">
-          <AvatarFallback className="text-2xs">{initials(name)}</AvatarFallback>
+          <AvatarFallback className="type-meta">{initials(name)}</AvatarFallback>
         </Avatar>
       )}
       <span className="truncate">{name}</span>
-      {name === state.viewer && <span className="font-normal text-muted-foreground">(you)</span>}
+      {name === state.viewer && <span className="type-regular text-muted-foreground">(you)</span>}
     </span>
   )
 }
@@ -29,8 +29,8 @@ export function PersonName({ name, empty = "No one", avatar = false, className }
 /** A key id that links to its record. Pass name to show it next to the id. */
 export function KeyRef({ id, name, className }: { id: string; name?: string; className?: string }) {
   return (
-    <Link href={`/keys/record?id=${encodeURIComponent(id)}`} className={cn("inline-flex items-baseline gap-1.5 rounded-sm text-primary underline-offset-2 hover:underline", className)}>
-      <span className="font-mono text-[0.85em]">{id}</span>
+    <Link href={`/keys/record?id=${encodeURIComponent(id)}`} className={cn("inline-flex items-baseline gap-1.5 rounded-chip text-primary underline-offset-2 hover:underline", className)}>
+      <span className="type-id">{id}</span>
       {name && <span className="text-foreground">{name}</span>}
     </Link>
   )
