@@ -224,14 +224,6 @@
   background-size: 128px, auto, auto;
   color: #ffffff;
 }
-/* The landing header: the same night blue as the key tile, dark enough for white text over any part of a painting. */
-@utility night-glass {
-  background: url("/grain.webp") 0 0 / 128px, radial-gradient(50% 180% at 100% 0%, #c98a4a40 0%, #c98a4a00 100%), linear-gradient(100deg, #1a2440eb 0%, #131a2ceb 60%, #1f2233eb 100%);
-  box-shadow: inset 0 0 0 1px #ffffff1f, inset 0 1px 0 #ffffff24;
-  backdrop-filter: blur(18px) saturate(1.4);
-}
-/* Sunset light: the action of the landing page and its key tile. */
-@utility sun { background-image: url("/grain.webp"), linear-gradient(165deg, #ffe6c2 0%, #f3c486 45%, #dd9450 100%); background-size: 128px, auto; box-shadow: inset 0 1px 0 #ffffff99, 0 1px 2px #1018284d; }
 /* Light from the left across a coloured notice. */
 @utility wash { background-image: url("/grain.webp"), linear-gradient(100deg, #ffffffb3 0%, #ffffff00 65%); background-size: 128px, auto; }
 /* Light from above on a tinted pill or avatar. */
@@ -260,7 +252,6 @@
 @keyframes drift { from { transform: scale(1.09) translateX(1.5%); } }
 @keyframes halo { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--primary) 45%, transparent); } to { box-shadow: 0 0 0 12px transparent; } }
 @keyframes sink { to { transform: translateY(110px); } }
-@keyframes scrolled { from { transform: scaleX(0); } }
 @keyframes settle { from { transform: scale(1.14); } }
 @utility enter { animation: enter 460ms var(--ease) backwards; }
 /* Children come in one after the other. */
@@ -290,5 +281,3 @@
 @utility reveal { @supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) { animation: enter linear both; animation-timeline: view(); animation-range: entry 5% entry 55%; } } }
 @utility settle { @supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) { animation: settle linear both; animation-timeline: view(); animation-range: entry 0% cover 60%; } } }
 @utility sink { @supports (animation-timeline: scroll()) { @media (prefers-reduced-motion: no-preference) { animation: sink linear both; animation-timeline: scroll(root); animation-range: 0px 800px; } } }
-/* Fills from left to right as the page scrolls. */
-@utility scroll-line { display: none; transform-origin: left; background: linear-gradient(90deg, #dd9450, #ffe6c2); @supports (animation-timeline: scroll()) { display: block; animation: scrolled linear both; animation-timeline: scroll(root); } }

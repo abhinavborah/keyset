@@ -12,8 +12,6 @@ const buttonVariants = cva(
         default: "border-btn bg-linear-to-b from-btn-hi to-btn text-white shadow-primary hover:from-btn hover:to-btn",
         // Only for a yes to someone's request.
         approve: "border-approve bg-linear-to-b from-approve-hi to-approve text-white shadow-primary hover:from-approve hover:to-approve",
-        // Only on the landing page, over a painting or the night bar.
-        sun: "sun text-btn font-semibold hover:brightness-105",
         outline: "border-input bg-card shadow-control hover:bg-muted aria-expanded:bg-muted",
         secondary: "bg-secondary text-secondary-foreground hover:bg-muted",
         ghost: "text-muted-foreground hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground",
