@@ -1,43 +1,39 @@
 "use client"
-// Stub so screens compile while the core packet is built. The core packet replaces this file and keeps every export.
-import type { AccessRequest, Action, AppState, CatalogAction, KeyRecord, Message, Preset, Preview, RequestDraft } from "./types"
+import { createContext, useContext, useEffect, useReducer, useRef } from "react"
+import type { Action, AppState } from "./types"
+import { reduce } from "./core/reducer.ts"
+import { seedState } from "./core/state.ts"
+
+export { ago, catalog, declineReasons, emptyDraft, messagesFor, people, presets, rolesOf, tools, waitingOn } from "./core/state.ts"
+export { scopeText } from "./core/catalog.ts"
+export { preview as previewRequest } from "./core/rules.ts"
+
+const KEY = "kestrel-prototype-state"
+type Internal = Action | { type: "load"; state: AppState }
+const Ctx = createContext<{ state: AppState; dispatch: (a: Action) => void } | null>(null)
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
-  return children
+  const [state, dispatch] = useReducer((s: AppState, a: Internal) => (a.type === "load" ? a.state : reduce(s, a)), undefined, seedState)
+  const ready = useRef(false)
+  // Declared first, so on mount it sees ready false and does not overwrite the saved state with the seed.
+  useEffect(() => {
+    if (ready.current) sessionStorage.setItem(KEY, JSON.stringify(state))
+  }, [state])
+  // Load after mount, so the server page and the first browser render match.
+  useEffect(() => {
+    try {
+      const saved = sessionStorage.getItem(KEY)
+      if (saved) dispatch({ type: "load", state: JSON.parse(saved) })
+    } catch {
+      // A broken saved state is ignored: the seed stays.
+    }
+    ready.current = true
+  }, [])
+  return <Ctx.Provider value={{ state, dispatch }}>{children}</Ctx.Provider>
 }
-export function useStore(): { state: AppState; dispatch: (a: Action) => void } {
-  return { state: { now: "2026-12-21T09:00:00", viewer: "Lucas Ferreira", requests: [], keys: [], messages: [], draft: null }, dispatch: () => {} }
-}
-export const people: { name: string; team: string; role: string; manager: string; status: string }[] = []
-export const catalog: CatalogAction[] = []
-export const presets: Preset[] = []
-export const tools: string[] = []
-/** Which hat a person wears, for the switcher and page access. */
-export function rolesOf(_person: string): { toolAdminOf: string[]; security: boolean; ownsKeys: boolean } {
-  return { toolAdminOf: [], security: false, ownsKeys: false }
-}
-export function emptyDraft(_requester: string): RequestDraft {
-  throw new Error("core packet")
-}
-export function previewRequest(_state: AppState, _draft: RequestDraft): Preview {
-  throw new Error("core packet")
-}
-/** Requests, emergency reviews and claims waiting on this person. */
-export function waitingOn(_state: AppState, _person: string): { requests: AccessRequest[]; reviews: AccessRequest[]; claims: KeyRecord[] } {
-  return { requests: [], reviews: [], claims: [] }
-}
-/** Messages in a direct chat with Keybot (person) or in a channel (starts with #), oldest first. */
-export function messagesFor(_state: AppState, _to: string): Message[] {
-  return []
-}
-/** Decline choices that fit this request, each with the next step the requester sees. */
-export function declineReasons(_state: AppState, _request: AccessRequest): { reason: string; nextStep: string }[] {
-  return []
-}
-export function scopeText(_scopes: string): { text: string; scope: string; risk?: string }[] {
-  return []
-}
-/** For example "today", "yesterday", "203 days ago", on the mock clock. */
-export function ago(_state: AppState, _iso: string): string {
-  return ""
+
+export function useStore() {
+  const v = useContext(Ctx)
+  if (!v) throw new Error("useStore needs StoreProvider")
+  return v
 }
