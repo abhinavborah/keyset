@@ -1,0 +1,33 @@
+import { reduce } from "@/lib/core/reducer.ts"
+import { daysBetween } from "@/lib/core/time.ts"
+import { isEmergency, tierReason } from "@/lib/core/rules.ts"
+import { splitScopes } from "@/lib/core/catalog.ts"
+import type { Action, AppState, KeyRecord } from "@/lib/types"
+
+export const UNUSED_DAYS = 180
+
+/** Ask the core: the reducer returns the same state when it refuses an action. Screens offer only what passes. */
+export const allowed = (state: AppState, action: Action) => reduce(state, action) !== state
+
+export const unusedDays = (state: AppState, k: KeyRecord) => (k.lastUsedAt ? daysBetween(state.now, k.lastUsedAt) : Infinity)
+export const isDuplicate = (state: AppState, k: KeyRecord) => !!k.duplicateOf || state.keys.some((o) => o.duplicateOf === k.id)
+
+export const QUICK = [
+  { id: "noowner", label: "No owner", test: (_s: AppState, k: KeyRecord) => !k.owner },
+  { id: "left", label: "Creator left", test: (_s: AppState, k: KeyRecord) => k.creatorStatus === "left" },
+  { id: "unused", label: `Unused over ${UNUSED_DAYS} days`, test: (s: AppState, k: KeyRecord) => unusedDays(s, k) > UNUSED_DAYS },
+  { id: "depends", label: "Something depends on it", test: (_s: AppState, k: KeyRecord) => !!k.dependsOn },
+  { id: "dup", label: "Duplicate", test: isDuplicate },
+] as const
+export type QuickId = (typeof QUICK)[number]["id"]
+
+/** For example "today", "5 days ago", "in 30 days". */
+export function when(state: AppState, iso: string): string {
+  const n = daysBetween(state.now, iso)
+  return n === 0 ? "today" : n === 1 ? "yesterday" : n > 0 ? `${n} days ago` : `in ${-n} days`
+}
+
+export const tierWhy = (k: KeyRecord) =>
+  tierReason({ scopes: splitScopes(k.scopes), accessLevel: k.accessLevel, sensitivity: k.sensitivity, orgWide: k.orgWide, emergency: isEmergency(k.tier) }, k.tier)
+
+export const tierRank = (k: KeyRecord) => (k.tier === "1" ? 1 : k.tier === "2" ? 2 : k.tier === "3" ? 3 : 4)

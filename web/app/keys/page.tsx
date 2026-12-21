@@ -1,0 +1,10 @@
+import { Suspense } from "react"
+import { KeysView } from "@/components/keys/keys-view"
+
+export default function Page() {
+  return (
+    <Suspense>
+      <KeysView />
+    </Suspense>
+  )
+}
