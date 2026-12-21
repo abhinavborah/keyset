@@ -3,20 +3,22 @@ import Link from "next/link"
 
 import { TryPanel } from "./try-panel"
 import { StatusBadge, TierBadge } from "@/components/domain/badges"
-import { PageHeader } from "@/components/domain/page"
+import { PageHeader, SectionHeading } from "@/components/domain/page"
 import { LedgerList, LedgerRow } from "@/components/domain/ledger"
-import { KeyRef, PersonName } from "@/components/domain/people"
+import { PersonName } from "@/components/domain/people"
 import { StatusTracker } from "@/components/domain/record"
+import { When } from "@/components/domain/when"
+import { useHandoffOpen } from "@/components/shell/handoff-bar"
 import { Button } from "@/components/ui/button"
 import { useStore, waitingOn } from "@/lib/store"
 
 function Section({ title, count, children }: { title: string; count?: number; children: React.ReactNode }) {
   return (
-    <section className="mb-8">
-      <h2 className="type-section mb-2 flex items-baseline gap-2">
+    <section className="mt-10 [header+&]:mt-0">
+      <SectionHeading className="mt-0 flex items-baseline gap-2">
         {title}
         {count !== undefined && <span className="type-id type-regular text-muted-foreground">{count}</span>}
-      </h2>
+      </SectionHeading>
       {children}
     </section>
   )
@@ -33,6 +35,7 @@ function headline(requests: number, claims: number): { lead?: string; title: str
 
 export function HomeView() {
   const { state } = useStore()
+  const handoffOpen = useHandoffOpen()
   const me = state.viewer
   const w = waitingOn(state, me)
   const mine = state.requests.filter((r) => r.requester === me)
@@ -46,7 +49,7 @@ export function HomeView() {
     <Section title="Waiting on you" count={waiting}>
       <LedgerList>
         {decisions.map((r) => (
-          <LedgerRow key={r.id} gutter={r.id} href="/approvals" trailing={<span className="type-meta text-muted-foreground">Open in Approvals</span>}>
+          <LedgerRow key={r.id} gutter={r.id} href={`/approvals?id=${encodeURIComponent(r.id)}`} trailing={<span className="type-meta text-muted-foreground">Waiting since <When iso={r.stageSince} />, target {r.targetTime}</span>}>
             <span className="flex flex-wrap items-baseline gap-x-2">
               <span className="type-label">{r.tool}</span> <TierBadge tier={r.tier} />
               <span className="text-muted-foreground">from <PersonName name={r.requester} /></span>
@@ -54,7 +57,7 @@ export function HomeView() {
           </LedgerRow>
         ))}
         {w.claims.map((k) => (
-          <LedgerRow key={k.id} gutter={k.id} href="/claims" trailing={<span className="type-meta text-muted-foreground">Open in Claims</span>}>
+          <LedgerRow key={k.id} gutter={k.id} href="/claims" trailing={<span className="type-meta text-muted-foreground">{k.lastUsedAt ? <>Last used <When iso={k.lastUsedAt} /></> : "Never used"}</span>}>
             <span className="flex flex-wrap items-baseline gap-x-2"><span className="type-label">{k.name}</span> <span className="text-muted-foreground">Is this key still yours?</span></span>
           </LedgerRow>
         ))}
@@ -80,7 +83,12 @@ export function HomeView() {
     <Section title="Your keys" count={keys.length}>
       <LedgerList>
         {keys.map((k) => (
-          <LedgerRow key={k.id} gutter={<KeyRef id={k.id} />} trailing={<StatusBadge status={k.status} />}>
+          <LedgerRow key={k.id} gutter={k.id} href={`/keys/record?id=${encodeURIComponent(k.id)}`} trailing={
+            <span className="flex flex-wrap items-baseline gap-x-3 md:justify-end">
+              <StatusBadge status={k.status} />
+              <span className="type-meta text-muted-foreground">{k.expiresAt ? <>Expires <When iso={k.expiresAt} /></> : k.lastUsedAt ? <>Last used <When iso={k.lastUsedAt} /></> : "Never used"}</span>
+            </span>
+          }>
             <span className="flex flex-wrap items-baseline gap-x-2">
               <span className="type-label">{k.name}</span> <span className="text-muted-foreground">{k.tool}</span> <TierBadge tier={k.tier} />
             </span>
@@ -100,7 +108,7 @@ export function HomeView() {
             ? "Say what access you need. The app shows what the key could do, who decides and by when. This prototype uses made-up data that stays in your browser."
             : "Requests that wait on you, what you asked for, and the keys you own."
         }
-        actions={<Button asChild><Link href="/chat">Request a key</Link></Button>}
+        actions={<Button asChild variant={handoffOpen ? "secondary" : "default"}><Link href="/chat">Request a key</Link></Button>}
       />
       {first ? (
         <>

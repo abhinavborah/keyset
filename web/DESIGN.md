@@ -61,9 +61,10 @@ Serif wordmark, sidebar in two groups split by a hairline with no labels and no 
 | StatusTracker | request | Hairline with ticks, stage names, times in words |
 | HistoryList | events | Newest first, time in the gutter |
 | KeyFacts | keyRecord | Labels in the gutter |
-| When | iso, exact? | Date in words with the exact day in the title |
-| PageHeader | title, lead?, description?, actions? | Title states the work. lead is the leading part in the risk colour, only for a problem that needs action |
-| EmptyState | title, description?, action? | One muted line in the ledger layout. action is a text link |
+| When | iso, exact? | The one date for all screens. Today shows the clock time, other days show words. Exact date and time in the title |
+| PageHeader | title, lead?, description?, actions?, back? | Title states the work. lead is the leading part in the risk colour, only for a problem that needs action. back={{ label, href }} is a quiet link above the title on pages that open from a list |
+| SectionHeading | children, className? | h2 with 40px above and 8px below, so it never sits glued to the list before it |
+| EmptyState | title, description?, action? | One muted line in the ledger layout, gutter empty. Say what is true, then one next step as action |
 
 ## Rules for screen workers
 1. Use components/ui and components/domain first. Add parts only under your own folder.
@@ -76,3 +77,10 @@ Serif wordmark, sidebar in two groups split by a hairline with no labels and no 
 8. Time comes from state.now through When or ago(), never Date.
 9. Change data only with dispatch(Action). Empty states use EmptyState.
 10. Do not edit layout.tsx, globals.css or the shell. Ask the orchestrator.
+
+## Addendum 2026-12-21 (uifix)
+- Grants: GrantCompare shows the short title (grant.title, else the sentence), the can list without the title, "Cannot:" as a muted label before the limits, then the raw permission in mono. Without an id the gutter column is dropped.
+- Ghost buttons at the right end of a ledger row or a page header sit 10px out (-mr-2.5), so the text ends on the rule. LedgerRow trailing and PageHeader actions do this for the last ghost button. Other places add -mr-2.5 themselves.
+- HandoffProvider (in the shell) holds the handoff. useHandoffOpen() is true while the bar shows: keep one primary button, so make your own primary secondary.
+- ScopeList takes sensitivity (the key's data_sensitivity). Pass it for any key, so a public target does not show "sensitive data".
+- Phones: every control is 44px high. Row links put the whole row in one link: do not put KeyRef or a button inside such a row.
