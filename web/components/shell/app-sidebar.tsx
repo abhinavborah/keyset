@@ -11,7 +11,8 @@ import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Sidebar, useSidebar } from "@/components/ui/sidebar"
-import { people, useStore, waitingOn } from "@/lib/store"
+import { openRenewals } from "@/components/chat/rules"
+import { canDo, nextKeyDate, people, useStore, waitingOn } from "@/lib/store"
 import { cn } from "@/lib/utils"
 import { BrandMark } from "@/components/brand-mark"
 import { BRAND } from "@/lib/brand"
@@ -19,7 +20,7 @@ import { BRAND } from "@/lib/brand"
 export function useNavCounts() {
   const { state } = useStore()
   const w = waitingOn(state, state.viewer)
-  return { approvals: w.requests.length + w.reviews.length, claims: w.claims.length }
+  return { approvals: w.requests.length + w.reviews.length, claims: w.claims.length, renewals: openRenewals(state, state.viewer).length }
 }
 
 export const pageTitles: Record<string, string> = {
@@ -40,6 +41,9 @@ export function Wordmark({ className }: { className?: string }) {
   )
 }
 
+const YUKI = "Yuki Tanaka"
+const NEXT_WORDS = { reminder: "Go to the next key reminder", end_date: "Go to the next key end date", grace_end: "Go to the end of a grace period", handover_limit: "Go to the end of a handover" } as const
+
 const fmt = (iso: string) => {
   const d = new Date(iso)
   return `${d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}, ${d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`
@@ -58,6 +62,9 @@ function DemoBox() {
     forgetTour()
     router.push("/home")
   }
+  const next = nextKeyDate(state)
+  const nextCan = canDo(state, { type: "advance", to: "next_key_date" })
+  const yuki = canDo(state, { type: "person_left", person: YUKI })
   const row = "motion-state type-meta flex h-8 w-full items-center gap-2 rounded-control px-1.5 text-left text-muted-foreground hover:bg-white/55 hover:text-foreground max-md:h-11"
   return (
     <div data-tour="demo" className="mb-2.5 rounded-[10px] border border-dashed border-foreground/20 p-1.5">
@@ -66,7 +73,7 @@ function DemoBox() {
           <span className="flex items-center gap-2"><Clock aria-hidden size={14} strokeWidth={1.75} />{fmt(state.now)}</span>
           <ChevronDown aria-hidden size={14} strokeWidth={1.75} />
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" side="top" className="w-60">
+        <DropdownMenuContent align="start" side="top" className="w-64 max-w-[calc(100vw-1.5rem)]">
           <DropdownMenuLabel className="type-regular">
             <span className="type-meta block text-muted-foreground">Mock clock, nothing is real</span>
             <span>{fmt(state.now)}</span>
@@ -74,6 +81,16 @@ function DemoBox() {
           <DropdownMenuSeparator />
           <DropdownMenuItem onSelect={() => dispatch({ type: "advance", to: "next_working_day" })}>Skip to next working day</DropdownMenuItem>
           <DropdownMenuItem onSelect={() => dispatch({ type: "advance", to: "target_passed" })}>Let the target time pass</DropdownMenuItem>
+          <DropdownMenuItem disabled={!nextCan.ok} onSelect={() => dispatch({ type: "advance", to: "next_key_date" })} className="flex-col items-start gap-0">
+            {next ? NEXT_WORDS[next.kind] : "Go to the next key reminder"}
+            {!nextCan.ok && <span className="type-meta text-muted-foreground">{nextCan.reason}</span>}
+          </DropdownMenuItem>
+          {!state.left.includes(YUKI) && (
+            <DropdownMenuItem disabled={!yuki.ok} onSelect={() => dispatch({ type: "person_left", person: YUKI })} className="flex-col items-start gap-0">
+              {YUKI} leaves
+              {!yuki.ok && <span className="type-meta text-muted-foreground">{yuki.reason}</span>}
+            </DropdownMenuItem>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
       <button type="button" className={row} onClick={showTour}>
@@ -129,8 +146,8 @@ export function AppSidebar() {
   const path = pathKey(usePathname())
   const { setOpenMobile } = useSidebar()
   const counts = useNavCounts()
-  // Keybot posts one card for approvals and one for claims, so Chat counts the cards that have something waiting.
-  const n: Record<string, number> = { approvals: counts.approvals, claims: counts.claims, chat: (counts.approvals ? 1 : 0) + (counts.claims ? 1 : 0) }
+  // Keybot posts one card for approvals and one for claims, and one card for each renewal, so Chat counts the cards that have something waiting.
+  const n: Record<string, number> = { approvals: counts.approvals, claims: counts.claims, chat: (counts.approvals ? 1 : 0) + (counts.claims ? 1 : 0) + counts.renewals }
   return (
     <Sidebar variant="inset" className="[&_[data-slot=sidebar-inner]]:bg-transparent">
       <div className="flex h-full min-h-0 flex-col px-1.5 pt-2 pb-1">
