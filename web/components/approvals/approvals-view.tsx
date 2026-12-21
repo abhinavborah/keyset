@@ -14,7 +14,7 @@ import type { AccessRequest } from "@/lib/types"
 
 const tryPanel = (
   <Button asChild variant="outline">
-    <Link href="/">Open the try panel on Home</Link>
+    <Link href="/home">Open the try panel on Home</Link>
   </Button>
 )
 

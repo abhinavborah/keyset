@@ -15,7 +15,7 @@ export function useNavCounts() {
 }
 
 export const pageTitles: Record<string, string> = {
-  "/": "Home", "/chat": "Chat", "/approvals": "Approvals", "/keys": "Keys", "/keys/record": "Key record", "/claims": "Claims",
+  "/home": "Home", "/chat": "Chat", "/approvals": "Approvals", "/keys": "Keys", "/keys/record": "Key record", "/claims": "Claims",
 }
 
 export function pathKey(pathname: string) {
@@ -27,7 +27,7 @@ export function AppSidebar() {
   const { setOpenMobile } = useSidebar()
   const counts = useNavCounts()
   const groups = [
-    { label: "Work", items: [{ href: "/", label: "Home" }, { href: "/chat", label: "Chat" }, { href: "/approvals", label: "Approvals", count: counts.approvals }] },
+    { label: "Work", items: [{ href: "/home", label: "Home" }, { href: "/chat", label: "Chat" }, { href: "/approvals", label: "Approvals", count: counts.approvals }] },
     { label: "Inventory", items: [{ href: "/keys", label: "Keys" }, { href: "/claims", label: "Claims", count: counts.claims }] },
   ]
   return (
@@ -44,7 +44,7 @@ export function AppSidebar() {
                   <SidebarMenuItem key={it.href}>
                     <SidebarMenuButton
                       asChild
-                      isActive={it.href === "/" ? path === "/" : path.startsWith(it.href)}
+                      isActive={path.startsWith(it.href)}
                       className="motion-state type-regular h-8 justify-between rounded-control px-2.5 text-muted-foreground data-[active=true]:text-foreground data-[active=true]:font-medium"
                     >
                       <Link href={it.href} onClick={() => setOpenMobile(false)}>

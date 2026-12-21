@@ -3,8 +3,6 @@ import { Fragment_Mono, Newsreader } from "next/font/google"
 import localFont from "next/font/local"
 
 import "./globals.css"
-import { AppShell } from "@/components/shell/app-shell"
-import { StoreProvider } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
 const sans = localFont({ src: "./fonts/Switzer-Variable.woff2", variable: "--font-sans", weight: "100 900", display: "swap" })
@@ -24,9 +22,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" className={cn(mono.variable, serif.variable, sans.variable, "font-sans")}>
       <body>
-        <StoreProvider>
-          <AppShell>{children}</AppShell>
-        </StoreProvider>
+        {children}
       </body>
     </html>
   )
