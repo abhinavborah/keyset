@@ -11,14 +11,14 @@
 
 #text(size: 16pt, weight: "bold")[Requesting API keys at Kestrel] \
 Abhinav Borah, Product Intern assignment, Oleria, 23 December 2026 \
-Prototype: [link]
+Prototype (Keyset): [link]
 
 = Users
 
 - *Requesters* (engineers, analysts) need a key fast, and a clear answer on what happens next. If it takes days, they go around the process.
 - *Tool admins* (1 or 2 per tool; with one, the security person on duty is the backup) need to see in plain words what a key can do, so they can decide Tier 2 and the first step of Tier 3.
 - *Security* (3 people) need to know which keys exist, who owns them and what they reach. They cannot review every request.
-- *Managers* get an FYI and are the default fallback owner. *IT* runs the tooling and the leaver feed from HR. Neither decides.
+- *Managers* get an FYI on each request and are the default fallback owner. *IT* runs the tooling and the leaver feed from HR. Neither decides.
 
 = Problem
 
@@ -26,16 +26,16 @@ The real problem is not a missing approval step. Nobody can say, for a given key
 
 = Solution
 
-*Request.* In Slack, the requester types /newkey. The form asks for the tool, plain actions (not scopes), what it reaches (channel, repo or object), a one-sentence purpose, a duration, an owner (prefilled: the requester) and a fallback owner (prefilled: the manager). A "production is down" toggle asks for an incident link. A duplicate check shows any matching key with its owner and last use. Reuse means the owner extends the existing integration. If the owner says no or does not act within the Tier 2 target, the request goes to the tool admin as a new-key request with the duplicate flag. The secret is never shared. "I need a new key" needs a reason.
+*Request.* In Slack (the Chat page in the prototype), the requester types /newkey. The form asks for the tool, plain actions (not scopes), what it reaches (channel, repo or object), a one-sentence purpose, a duration, an owner (prefilled: the requester) and a fallback owner (prefilled: the manager). A "production is down" toggle asks for an incident link. A duplicate check shows any matching key with its owner and last use. Reuse means the owner extends the existing integration. If the owner says no or does not act within the Tier 2 time limit, the request goes to the tool admin as a new-key request with the duplicate flag. The secret is never shared. "I need a new key" needs a reason.
 
-*Decide.* The requester never picks the tier. A per-tool catalog maps actions to scopes and targets to sensitivity, and the highest factor wins. Tool admins decide because they create keys today with no review. Making them the gate closes that path, and they know what a scope reaches. Managers cannot judge that. Nobody decides their own request. A slow decider is never a wait: after the target time the request goes to the second admin, and at twice the target to the security person on duty. Before submit, the form shows the tier, the decider by name and the target time. A Slack DM tracks status. A decline gives the reason and the next step. Approved keys are app or machine-account keys, never personal, so they outlive the requester.
+*Decide.* The requester never picks the tier. A per-tool catalog maps actions to scopes and targets to sensitivity, and the highest factor wins. Tool admins decide because they create keys today with no review. Making them the gate closes that path, and they know what a scope reaches. Managers cannot judge that. Nobody decides their own request. A slow decider is never a wait: after the time limit the request goes to the second admin, and after one more limit to the security person on duty. A limit is when a request moves on, not a promise for each one. Before submit, the form shows the tier, the decider by name and the limit. A Slack DM tracks status. A decline gives the reason and the next step. Approved keys are app or machine-account keys, never personal, so they outlive the requester.
 
 #table(
   columns: (1.3fr, 3fr, 2.2fr, 1.7fr, 1.6fr),
-  [*Tier*], [*Rule*], [*Decider*], [*Target time*], [*Default duration*],
+  [*Tier*], [*Rule*], [*Decider*], [*Time limit*], [*Default duration*],
   [1], [Read-only, no sensitive data, not org-wide], [Auto-approve, logged], [under 5 minutes], [90 days],
-  [2], [Other write, or read of sensitive data], [Tool admin], [median under 4 working hours], [90 days],
-  [3], [Admin or key-creating scope, org-wide, or write to sensitive data], [Tool admin, then one security person], [median under 1 working day], [30 days],
+  [2], [Other write, or read of sensitive data], [Tool admin], [4 working hours], [90 days],
+  [3], [Admin or key-creating scope, org-wide, or write to sensitive data], [Tool admin, then one security person], [1 working day], [30 days],
   [Emergency], [Open incident, link given; write at most, no admin. Admin scope needs the on-call tool admin's approval within 15 minutes], [Self-serve, security reviews next working day], [instant], [4 hours],
 )
 
@@ -43,13 +43,13 @@ At 40 requests a month (using the Table A tier mix as an assumption), 8 are auto
 
 *Working to turned off.* Every key has an expiry and a request id in its name. Reminders go to the owner and fallback owner 14 days and 1 day before. Renewal is one click and shows last use. A key unused for 90 days needs a reason to renew. A key used in the last 7 days is never stopped silently: with no answer it gets a 7-day grace and goes to the tool admin. When someone leaves, the HR list of leavers moves the key to the fallback owner, who keeps or turns it off within 7 days.
 
-*Existing keys.* Each goes to a likely owner (the creator if still here, else the tool admin), who picks keep (add purpose and expiry), turn off, or not mine (then the tool admin). Unclaimed after 30 days: paused for 14 days, then turned off. A key used in the last 7 days is never paused without a named owner. It goes to the tool admin and security.
+*Existing keys.* Each goes to a likely owner (the creator if still here, else the tool admin), who picks keep (add purpose and expiry), turn off, or not mine (then the tool admin). Unclaimed after 30 days: paused for 14 days, then turned off. A key used in the last 7 days, or with a known dependency, is never paused without a named owner. It goes to the tool admin and security.
 
 #table(
   columns: (2.3fr, 1.6fr, 1.7fr, 2.4fr, 4fr, 1.6fr),
   table.header([*Request*], [*Tier*], [*Path*], [*Decider*], [*Outcome*], [*Time*]),
   [R-001 read-only Salesforce dashboard], [1], [Auto-approve], [None], [Approved and logged. Shown own unused key K-007 to claim or turn off.], [under 5 minutes],
-  [R-002 GitHub `admin:org` to move 6 repos], [3], [Tool admin, then security], [Daniel Okafor, then Aisha Khan], [Approved narrower: admin on the 6 repos and repo creation in the main org, 14 days, no org admin.], [Tier 3: under 1 working day],
+  [R-002 GitHub `admin:org` to move 6 repos], [3], [Tool admin, then security], [Daniel Okafor, then Aisha Khan], [Approved narrower: admin on the 6 repos and repo creation in the main org, 14 days, no org admin.], [Tier 3 limit: 1 working day],
   [R-003 Slack deploy alerts to \#deploys], [2], [Duplicate match, reuse], [Key owner Arjun Mehta], [Owner adds the service to bot K-002. No new key. K-004, a duplicate of K-002, goes to the claim campaign to be turned off.], [No key to issue],
   [R-004 Stripe webhook down, INC-2291], [Emergency], [Self-serve], [None. Marcus Reid reviews next working day.], [Granted at once, write only as asked (`webhook_endpoints:write`), 4 hours, no renewal. Duplicate check shows K-027, the ownerless payments webhook key; it is not reused. Next-day review assigns K-027 an owner.], [instant],
 )
@@ -77,7 +77,7 @@ Guardrails: expired unused keys stopped on time, 98% or more; rubber-stamp signa
 
 - The 32-key sample is mock. Scaling to about 600 is an estimate, not a measurement.
 - Personal tokens may not show in org audit logs, so the bypass rate may undercount. A quarterly manual scan checks it.
-- Tool admins own a per-tool catalog, and every tool has a second admin.
+- Tool admins own a per-tool catalog, and every tool gets a second admin at rollout.
 - An incident tool exists and its links can be checked.
 - Open: will engineers accept tool admins as deciders? Do the targets hold after 30 days of data?
 
