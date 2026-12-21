@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation"
 import { Bot, CalendarClock, ChevronLeft, Clock, Link2, Pause, PenLine, Power, Server, Target, TriangleAlert, UserMinus, UserPlus, UserRound, UserX, Users, ShieldCheck } from "lucide-react"
 import { allowed, tierWhy } from "./model"
 import { problemsOf, problemTitle, type Problem } from "./problems"
+import { RenewBlock } from "./renew-block"
 import { SetOwnerDialog } from "./set-owner-dialog"
 import { TurnOffDialog } from "./turn-off-dialog"
 import { StatusBadge, TierBadge, RiskMark } from "@/components/domain/badges"
@@ -119,6 +120,7 @@ export function RecordView() {
               <span>{k.tool}, {k.id}</span>
               <StatusBadge status={k.status} />
               <TierBadge tier={k.tier} />
+              {k.expiresAt && <span className="flex items-center gap-1 text-foreground"><CalendarClock aria-hidden size={14} strokeWidth={1.75} />{ended ? "Ended" : "Ends"} <When iso={k.expiresAt} exact /></span>}
             </p>
             <p className={`type-read mt-2 max-w-[62ch] ${k.purpose ? "text-muted-foreground" : "text-noowner"}`}>{k.purpose || "No purpose on record"}</p>
           </div>
@@ -149,6 +151,8 @@ export function RecordView() {
       {problems.length > 0 && (
         <Warning k={k} problems={problems} canOwn={canOwn} fixer={whoCanSetOwner(state, k)} onOwner={() => setOwnerOpen(true)} onViewAs={(person) => dispatch({ type: "view_as", person })} />
       )}
+
+      <RenewBlock k={k} />
 
       <div className="mb-5 grid items-start gap-5 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
         <section aria-label="What it can do" className={`${card} p-5`}>

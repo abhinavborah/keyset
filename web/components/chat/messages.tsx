@@ -21,7 +21,9 @@ import { Textarea } from "@/components/ui/textarea"
 import { actionsForScopes } from "@/lib/core/catalog.ts"
 import { adminsOf } from "@/lib/core/data.ts"
 import { narrowerReason } from "@/lib/core/rules.ts"
-import { ago, canDo, useStore } from "@/lib/store"
+import { RenewActions } from "@/components/keys/renew-actions"
+import { handoverLine } from "@/components/keys/renew-block"
+import { ago, canDo, scopeText, useStore } from "@/lib/store"
 import type { Action, Grant, KeyRecord, Message } from "@/lib/types"
 
 /** Keybot's avatar tile, shared by every bot message. */
@@ -318,7 +320,7 @@ const KEEP_DAYS = ["90", "30"] as const
 function KeepPopover({ k, disabled }: { k: KeyRecord; disabled: boolean }) {
   const { dispatch } = useStore()
   const [open, setOpen] = useState(false)
-  const [purpose, setPurpose] = useState("")
+  const [purpose, setPurpose] = useState(k.purpose)
   const [days, setDays] = useState<(typeof KEEP_DAYS)[number]>("90")
   const [touched, setTouched] = useState(false)
   const missing = touched && !purpose.trim()
@@ -369,6 +371,7 @@ function ClaimRow({ k }: { k: KeyRecord }) {
         <div className="min-w-0 flex-1 basis-48">
           <KeyIdentity keyRecord={k} />
           <p className="type-meta mt-1 text-muted-foreground">Last used {ago(state, k.lastUsedAt)}</p>
+          {pending && handoverLine(k) && <p className="type-meta mt-1">{handoverLine(k)}</p>}
         </div>
         {pending ? (
           <div className="flex flex-wrap items-center gap-2">
@@ -399,6 +402,38 @@ function ClaimMessage({ m }: { m: Message }) {
   )
 }
 
+/** Reminder card for the owner, renewal card for the tool admin. It renders live from the key. */
+function RenewalMessage({ m }: { m: Message }) {
+  const { state } = useStore()
+  const k = state.keys.find((x) => x.id === m.keyIds?.[0])
+  if (!k) return <Fallback m={m} />
+  const open = isOpen(state, m)
+  const items = scopeText(k.scopes).map((s) => s.text)
+  const can = items.length > 2 ? `${items.slice(0, 2).join(", ")} and ${items.length - 2} more` : items.join(", ")
+  const last = k.history[k.history.length - 1]
+  const asking = k.renewal === "with_admin" && k.renewalBy
+  return (
+    <Msg m={m} text={m.text}>
+      <Panel>
+        <Body>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+            <KeyIdentity keyRecord={k} />
+            <span className="ml-auto"><StatusBadge status={k.status} /></span>
+          </div>
+          <ul className="type-meta space-y-0.5 text-muted-foreground">
+            {can && <li>Can: {can}</li>}
+            <li>Last used {k.lastUsedAt ? ago(state, k.lastUsedAt) : "never"}</li>
+            {k.expiresAt && <li>{k.status === "active" ? (k.graceUntil ? "Ended on" : "Ends on") : "Ended on"} {k.expiresAt.slice(0, 10)}{k.graceUntil && k.status === "active" ? `. It still works until ${k.graceUntil.slice(0, 10)}.` : ""}</li>}
+            {asking && <li><PersonName name={k.renewalBy} /> asks to renew it.</li>}
+          </ul>
+          {handoverLine(k) && <p>{handoverLine(k)}</p>}
+          {open ? <RenewActions k={k} /> : <p className="flex items-start gap-2 text-muted-foreground"><Check aria-hidden size={16} strokeWidth={1.75} className="mt-0.5 shrink-0 text-ok" />{last?.text ?? "This is answered."}</p>}
+        </Body>
+      </Panel>
+    </Msg>
+  )
+}
+
 const InfoMessage = ({ m }: { m: Message }) => <Msg m={m} text={m.text} />
 
 /** One component per MessageKind. Each renders live from the request or key it points to. */
@@ -411,7 +446,7 @@ const views: Record<Message["kind"], (p: { m: Message }) => React.ReactNode> = {
   emergency_notice: EmergencyNotice,
   review_card: ReviewCard,
   claim: ClaimMessage,
-  renewal: InfoMessage,
+  renewal: RenewalMessage,
   info: InfoMessage,
 }
 
