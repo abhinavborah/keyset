@@ -2,47 +2,49 @@
 import { useRef, useState } from "react"
 import Link from "next/link"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
-import { ArrowDown, ArrowUp, ChevronDown, MoreHorizontal, Power, UserPlus, X } from "lucide-react"
+import { ChevronDown, MoreHorizontal, Power, UserPlus, X } from "lucide-react"
 import { GapSummary } from "./gap-summary"
-import { allowed, QUICK, tierRank, unusedDays, type QuickId } from "./model"
+import { allowed, QUICK, tierRank, type QuickId } from "./model"
 import { SetOwnerDialog } from "./set-owner-dialog"
 import { TurnOffDialog } from "./turn-off-dialog"
 import { StatusBadge, TierBadge } from "@/components/domain/badges"
 import { KeyIdentity } from "@/components/domain/key-identity"
 import { CountTabs, EmptyState, PageBody, PageHeader, SearchInput } from "@/components/domain/page"
 import { PersonName } from "@/components/domain/people"
+import { SortHead, SortMenu, SortStatus, useSortParams, type SortCol } from "@/components/domain/sort-head"
 import { Pager, PHONE_SIZE, isWide, rowsFit, useFit, usePager } from "@/components/domain/pager"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { score } from "@/lib/search"
+import { sortRows, type Cell } from "@/lib/sort"
+import { parseIso } from "@/lib/core/time.ts"
 import { ago, people, tools, useStore } from "@/lib/store"
-import type { AppState, KeyRecord } from "@/lib/types"
+import type { KeyRecord } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
-const COLS = [
-  { id: "name", label: "Key" },
-  { id: "owner", label: "Owner" },
-  { id: "tier", label: "Risk" },
-  { id: "used", label: "Last used" },
-  { id: "expires", label: "Expires" },
-] as const
-type Col = (typeof COLS)[number]["id"]
-type Sort = Col | "id"
+/** Ascending for dates: oldest first for "Last used", soonest first for "Expires". Empty values go last. */
+const COLS: SortCol[] = [
+  { id: "name", label: "Key", asc: "A to Z", desc: "Z to A" },
+  { id: "owner", label: "Owner", asc: "A to Z, no owner last", desc: "Z to A, no owner first" },
+  { id: "tier", label: "Risk", asc: "lowest first", desc: "highest first" },
+  { id: "used", label: "Last used", asc: "oldest first", desc: "newest first" },
+  { id: "expires", label: "Expires", asc: "soonest first", desc: "latest first" },
+]
+const time = (iso: string): Cell => (iso ? parseIso(iso).getTime() : null)
 
 /** Fixed heights, so the page size can come from the free height: the header row and one table row. */
 const HEAD_H = 44
 const ROW_H = 56
 
-const sortValue = (s: AppState, k: KeyRecord, c: Sort): string | number => {
+const sortValue = (k: KeyRecord, c: string): Cell => {
   switch (c) {
-    case "id": return k.id
-    case "name": return k.name.toLowerCase()
-    case "owner": return k.owner ? k.owner.toLowerCase() : "\uffff"
+    case "name": return k.name
+    case "owner": return k.owner
     case "tier": return tierRank(k)
-    case "used": return Number.isFinite(unusedDays(s, k)) ? unusedDays(s, k) : 1e9
-    case "expires": return k.expiresAt || "\uffff"
+    case "used": return time(k.lastUsedAt)
+    case "expires": return time(k.expiresAt)
   }
 }
 
@@ -110,8 +112,7 @@ export function KeysView() {
   const tool = sp.get("tool") ?? ""
   const tier = sp.get("tier") ?? ""
   const quick = (sp.get("f") ?? "").split(",").find((f): f is QuickId => QUICK.some((x) => x.id === f)) ?? ""
-  const sort = (COLS.find((c) => c.id === sp.get("sort"))?.id ?? "id") as Sort
-  const desc = sp.get("dir") === "desc"
+  const [sort, sortBy] = useSortParams(COLS, ["page"])
 
   const set = (patch: Record<string, string>) => {
     const next = new URLSearchParams(sp.toString())
@@ -137,12 +138,8 @@ export function KeysView() {
         (!tier || (tier === "E" ? tierRank(k) === 4 : k.tier === tier)) &&
         (!test || test(state, k)),
     )
-    const dir = desc ? -1 : 1
-    return [...list].sort((a, b) => {
-      const x = sortValue(state, a, sort)
-      const y = sortValue(state, b, sort)
-      return (x < y ? -1 : x > y ? 1 : a.id.localeCompare(b.id)) * dir
-    })
+    // Not set is the order by id.
+    return sortRows([...list].sort((a, b) => a.id.localeCompare(b.id)), sort, sortValue, ["owner"])
   })()
 
   const listRef = useRef<HTMLDivElement>(null)
@@ -152,7 +149,6 @@ export function KeysView() {
 
   const filtered = !!(q || tool || tier || quick)
   const clear = () => router.replace(path, { scroll: false })
-  const sortBy = (id: Col) => set(sort === id ? { dir: desc ? "" : "desc" } : { sort: id, dir: "" })
   const ownerKey = state.keys.find((k) => k.id === ownerFor)
   const offKey = state.keys.find((k) => k.id === offFor)
 
@@ -174,6 +170,7 @@ export function KeysView() {
         <SearchInput className="max-w-sm min-w-48 flex-1" value={q} onChange={(v) => set({ q: v })} placeholder="Search name, id, owner or purpose" />
         <FilterMenu label="Tool" all="All tools" value={tool} onChange={(v) => set({ tool: v })} options={tools.map((t) => ({ value: t, label: t }))} />
         <FilterMenu label="Risk" all="All risk levels" value={tier} onChange={(v) => set({ tier: v })} options={RISKS} />
+        <div className="md:hidden"><SortMenu cols={COLS} sort={sort} onSort={sortBy} /></div>
         {filtered && <Button variant="ghost" onClick={clear}><X aria-hidden />Clear</Button>}
       </div>
       <div className="mb-4 max-w-full overflow-x-auto overflow-y-hidden [scrollbar-width:none]">
@@ -185,6 +182,7 @@ export function KeysView() {
         />
       </div>
       <p className="type-id sr-only" role="status">{rows.length} of {state.keys.length} keys shown</p>
+      <SortStatus cols={COLS} sort={sort} />
 
       {rows.length === 0 ? (
         <EmptyState
@@ -199,18 +197,14 @@ export function KeysView() {
             <table className="w-full border-separate border-spacing-0 text-left">
               <thead>
                 <tr>
-                  {COLS.map((c, i) => (
-                    <th
+                  {COLS.map((c) => (
+                    <SortHead
                       key={c.id}
-                      scope="col"
-                      aria-sort={sort === c.id ? (desc ? "descending" : "ascending") : "none"}
-                      className={cn("type-meta sticky top-0 z-10 h-11 border-b bg-paper px-3 xl:px-4 font-normal text-muted-foreground", i === 0 && "rounded-tl-xl", c.id === "expires" && "hidden xl:table-cell")}
-                    >
-                      <button type="button" className={cn("motion-state inline-flex items-center gap-1 rounded-chip hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring", sort === c.id && "text-foreground")} onClick={() => sortBy(c.id)}>
-                        {c.label}
-                        {sort === c.id && (desc ? <ArrowDown aria-hidden size={13} /> : <ArrowUp aria-hidden size={13} />)}
-                      </button>
-                    </th>
+                      col={c}
+                      sort={sort}
+                      onSort={sortBy}
+                      className={cn("sticky top-0 z-10 border-b px-3 xl:px-4", c.id === "expires" && "hidden xl:table-cell")}
+                    />
                   ))}
                   <th scope="col" className="sticky top-0 z-10 h-11 w-12 rounded-tr-xl border-b bg-paper"><span className="sr-only">Actions</span></th>
                 </tr>
