@@ -1,18 +1,9 @@
 import { driver, type DriveStep } from "driver.js"
 import "driver.js/dist/driver.css"
+import { MAX_STEPS, tourSteps } from "./tour-steps"
 
 const SEEN = "keyset-tour"
 
-// The first match that is on screen wins, so one list serves the desktop sidebar and the phone top bar.
-const steps: { at: string; title: string; text: string }[] = [
-  { at: "sample", title: "Start with a sample", text: "Each card fills in a request for you. You check it before it goes." },
-  { at: "menu", title: "Everything else is here", text: "Chat, Approvals, Keys and Claims are in this menu." },
-  { at: "chat", title: "Ask in Chat", text: "Say what you need. Keybot sends the request to the right person." },
-  { at: "approvals", title: "Decide in Approvals", text: "See what the key could do, then approve or decline." },
-  { at: "keys", title: "Find any key", text: "Each key shows its owner, its last use and its end date." },
-  { at: "account", title: "Change who you are", text: "Ask as one person, then switch here and approve as the next one." },
-  { at: "demo", title: "Skip time, or start again", text: "Jump to the next key reminder, or let Yuki Tanaka leave. The clock and the data are made up. You can open this tour again here." },
-]
 const find = (at: string) => [...document.querySelectorAll(`[data-tour="${at}"]`)].find((el) => el.getClientRects().length > 0)
 
 /** A pointer that glides from step to step. driver.js has no such part. */
@@ -41,14 +32,20 @@ function pointer(still: boolean) {
   }
 }
 
-/** Starts the tour on Home. Returns a function that stops it without marking it as seen. */
-export function startTour() {
+/** Starts the tour of a page. `page` is the path key, for example "/keys". Returns a function that stops it. Only the Home tour is marked as seen. */
+export function startTour(page = "/home") {
+  const list = tourSteps[page]
+  if (!list) return () => {}
+  const home = page === "/home"
+  // The first match that is on screen wins, so one list serves the desktop sidebar and the phone top bar.
+  const from = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : undefined
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches
   const hand = pointer(still)
-  const here = steps.flatMap((s): DriveStep[] => {
+  const here = list.flatMap((s): DriveStep[] => {
     const element = find(s.at)
-    return element ? [{ element, popover: { title: s.title, description: s.at === "menu" && !find("demo") ? `${s.text} The clock, to skip time or let Yuki Tanaka leave, and Reset the demo are in it too.` : s.text, side: "right", align: "start" } }] : []
-  })
+    return element ? [{ element, popover: { title: s.title, description: home && s.at === "menu" && !find("demo") ? `${s.text} The clock, to skip time or let Yuki Tanaka leave, and Reset the demo are in it too.` : s.text, side: s.side ?? "right", align: "start" } }] : []
+  }).slice(0, home ? undefined : MAX_STEPS)
+  if (here.length === 0) return () => {}
   const tour = driver({
     steps: here,
     animate: !still,
@@ -62,12 +59,12 @@ export function startTour() {
     popoverOffset: 14,
     popoverClass: "tour",
     disableActiveInteraction: true,
-    showButtons: ["previous", "next"],
+    showButtons: ["previous", "next", "close"],
     showProgress: true,
     progressText: "{{current}} of {{total}}",
     nextBtnText: "Next",
     prevBtnText: "Back",
-    doneBtnText: "Try it",
+    doneBtnText: home ? "Try it" : "Done",
     onPopoverRender: (popover) => {
       if (tour.isLastStep()) return
       const skip = document.createElement("button")
@@ -83,16 +80,18 @@ export function startTour() {
     onDestroyStarted: () => finish(),
   })
   function finish() {
-    localStorage.setItem(SEEN, "1")
+    if (home) localStorage.setItem(SEEN, "1")
     stop()
   }
   function stop() {
     hand.el.remove()
     tour.destroy()
+    // The button that opened the tour may be gone (the phone menu closes), so the focus then goes to the page menu.
+    const back = from?.isConnected ? from : find("menu")
+    if (back instanceof HTMLElement) back.focus()
   }
   tour.drive()
   return stop
 }
 
 export const tourSeen = () => localStorage.getItem(SEEN) !== null
-export const forgetTour = () => localStorage.removeItem(SEEN)

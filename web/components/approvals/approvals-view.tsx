@@ -95,15 +95,15 @@ export function ApprovalsView() {
   const pg = usePager({ total: items.length, size, fallback: at >= 0 ? Math.floor(at / Math.max(1, size ?? 6)) + 1 : 1 })
 
   const empties: Record<Tab, { art: "stamp" | "hourglass" | "mailbox"; title: string; description: string; action?: React.ReactNode }> = {
-    mine: { art: "stamp", title: "Nothing waits on you", description: "Requests and emergency reviews that need you show up here.", action: <Button asChild variant="outline"><Link href="/home">Try a request from Home</Link></Button> },
-    waiting: { art: "hourglass", title: "Nothing waits on others", description: "Requests that wait on someone else show up here, with the time left.", action: <Button asChild variant="outline"><Link href="/home">Try a request from Home</Link></Button> },
+    mine: { art: "stamp", title: "Nothing waits on you", description: "Requests and emergency reviews that need you show up here.", action: <Button asChild variant="outline"><Link href="/home" data-tour="appr-try">Try a request from Home</Link></Button> },
+    waiting: { art: "hourglass", title: "Nothing waits on others", description: "Requests that wait on someone else show up here, with the time left.", action: <Button asChild variant="outline"><Link href="/home" data-tour="appr-try">Try a request from Home</Link></Button> },
     decided: { art: "mailbox", title: "Nothing decided yet", description: "Approved, declined and reviewed requests stay here for the record.", action: tab === "decided" && lists.mine.length ? <Button variant="outline" onClick={() => setChosen("mine")}>Go to requests for you</Button> : undefined },
   }
   const e = empties[tab]
 
   const list = (
     <>
-      <div className="px-5 pt-6 md:pt-[26px]">
+      <div data-tour="appr-tabs" className="px-5 pt-6 md:pt-[26px]">
         <h1 className="type-title mb-4">Approvals</h1>
         <CountTabs
           value={tab}
@@ -116,9 +116,9 @@ export function ApprovalsView() {
         />
       </div>
       <div ref={boxRef} className="flex min-h-0 flex-1 flex-col">
-        <nav aria-label="Requests" className="mt-3 min-h-0 flex-1 overflow-y-auto px-3 pb-3">
+        <nav aria-label="Requests" data-tour={items.length ? undefined : "appr-empty"} className="mt-3 min-h-0 flex-1 overflow-y-auto px-3 pb-3">
           {items.length ? (
-            <div className="grid gap-1">
+            <div data-tour="appr-rows" className="grid gap-1">
               {items.slice(pg.start, pg.end).map((r) => <Row key={r.id} r={r} selected={r.id === shown?.id} waiting={tab !== "decided"} />)}
             </div>
           ) : (

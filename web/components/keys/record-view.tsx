@@ -48,7 +48,7 @@ function Detail({ icon, label, children }: { icon: React.ReactNode; label: strin
 function Warning({ k, problems, canOwn, fixer, onOwner, onViewAs }: { k: KeyRecord; problems: Problem[]; canOwn: boolean; fixer: string | null; onOwner: () => void; onViewAs: (n: string) => void }) {
   const needsOwner = !k.owner
   return (
-    <section aria-label="Needs attention" className={`${card} mb-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 p-5`}>
+    <section aria-label="Needs attention" data-tour="rec-warning" className={`${card} mb-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 p-5`}>
       <div className="min-w-0 flex-1 basis-80">
         <h2 className="type-label flex items-center gap-2"><TriangleAlert aria-hidden size={16} strokeWidth={1.75} className="shrink-0 text-bad" />{problemTitle(k)}</h2>
         <ul className="mt-2.5 space-y-1.5">
@@ -111,7 +111,7 @@ export function RecordView() {
       <Link href="/keys" className="motion-state type-meta -ml-2 mb-1 inline-flex min-h-11 items-center gap-0.5 rounded-control px-2 text-muted-foreground hover:text-primary md:min-h-8">
         <ChevronLeft aria-hidden size={15} strokeWidth={1.75} />All keys
       </Link>
-      <header className="mb-5 flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
+      <header data-tour="rec-head" className="mb-5 flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
         <div className="flex min-w-0 items-start gap-4">
           <ToolLogo tool={k.tool} size={48} />
           <div className="min-w-0">
@@ -127,7 +127,7 @@ export function RecordView() {
         </div>
         {!ended && (
           <div className="flex max-w-xs flex-col items-end gap-1.5 max-md:max-w-none max-md:items-start">
-            <div className="flex flex-wrap items-center gap-2 md:justify-end" role="group" aria-label="Actions">
+            <div className="flex flex-wrap items-center gap-2 md:justify-end" role="group" aria-label="Actions" data-tour="rec-actions">
               {canOwn && !!k.owner && <Button variant="outline" onClick={() => setOwnerOpen(true)}><UserPlus aria-hidden />Change owner</Button>}
               {on.ok && <Button variant="outline" onClick={() => dispatch({ type: "turn_on_key", keyId: k.id })}>Turn key back on</Button>}
               {off.ok ? (
@@ -155,7 +155,7 @@ export function RecordView() {
       <RenewBlock k={k} />
 
       <div className="mb-5 grid items-start gap-5 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
-        <section aria-label="What it can do" className={`${card} p-5`}>
+        <section aria-label="What it can do" data-tour="rec-can" className={`${card} p-5`}>
           <h2 className="type-label mb-3">What it can do</h2>
           <CheckList can={can} />
           {chips.length > 0 && <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Permissions">
@@ -167,7 +167,7 @@ export function RecordView() {
           </div>
         </section>
 
-        <section aria-label="Details" className={`${card} p-5`}>
+        <section aria-label="Details" data-tour="rec-details" className={`${card} p-5`}>
           <h2 className="type-label mb-1">Details</h2>
           <ul>
             <Detail icon={<UserRound />} label="Owner"><PersonName name={k.owner} avatar size={20} empty="No owner" emptyAlert /></Detail>
@@ -192,7 +192,7 @@ export function RecordView() {
         </section>
       </div>
 
-      <section aria-label="History" className={`${card} p-5`}>
+      <section aria-label="History" data-tour="rec-history" className={`${card} p-5`}>
         <h2 className="type-label mb-4">History <span className="type-id text-muted-foreground">{history.length}</span></h2>
         {history.length === 0 ? (
           <p className="text-muted-foreground">No history yet.</p>

@@ -51,7 +51,7 @@ export function ClaimCard({ k, done, onAnswered }: { k: KeyRecord; done: boolean
   const notMine = canDo(state, { type: "claim_not_mine", keyId: k.id })
 
   return (
-    <article className="flex flex-col gap-4 rounded-xl border bg-card p-5 shadow-card" aria-label={k.name}>
+    <article data-tour={done ? undefined : "claims-card"} className="flex flex-col gap-4 rounded-xl border bg-card p-5 shadow-card" aria-label={k.name}>
       <header className="flex items-start justify-between gap-3">
         <KeyIdentity keyRecord={k} />
         <TierBadge tier={k.tier} />
@@ -69,8 +69,8 @@ export function ClaimCard({ k, done, onAnswered }: { k: KeyRecord; done: boolean
             <FactRow icon={<PenLine aria-hidden size={15} strokeWidth={1.75} />}>{(k.creatorStatus === "left" || state.left.includes(k.createdBy)) ? `Made by ${k.createdBy}, who has left Kestrel` : `Made by ${k.createdBy}`}</FactRow>
             <FactRow icon={<Link2 aria-hidden size={15} strokeWidth={1.75} />}>{k.dependsOn ? ifOffText(k.dependsOn) : "Nothing depends on it"}</FactRow>
           </div>
-          <p className="type-meta text-muted-foreground">{suggest(state, k)}</p>
-          <div className="flex flex-wrap items-center gap-2">
+          <p data-tour="claims-advice" className="type-meta text-muted-foreground">{suggest(state, k)}</p>
+          <div data-tour="claims-answer" className="flex flex-wrap items-center gap-2">
             <Button variant="destructive" aria-pressed={mode === "off"} onClick={chooseOff}><Power aria-hidden />Turn off</Button>
             <Button variant="outline" aria-pressed={mode === "keep"} onClick={() => { setRefused(""); setMode("keep") }}>Keep it</Button>
             <Button variant="ghost" className="ml-auto" disabled={!notMine.ok} onClick={() => answer({ type: "claim_not_mine", keyId: k.id })}>Not mine</Button>
