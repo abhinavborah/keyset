@@ -1,6 +1,6 @@
 "use client"
 import { useState } from "react"
-import { allowed, unusedDays, UNUSED_DAYS } from "./model"
+import { allowed, unusedDays, UNUSED_DAYS, when } from "./model"
 import { When } from "./when"
 import { TierBadge } from "@/components/domain/badges"
 import { LedgerList, LedgerRow } from "@/components/domain/ledger"
@@ -62,7 +62,7 @@ function ClaimRow({ k, done, onAnswered }: { k: KeyRecord; done: boolean; onAnsw
             {canOff && <Button variant="outline" aria-pressed={mode === "off"} onClick={() => setMode("off")}>Turn off</Button>}
             <Button variant="outline" onClick={() => answer({ type: "claim_not_mine", keyId: k.id })} disabled={!allowed(state, { type: "claim_not_mine", keyId: k.id })}>Not mine</Button>
           </div>
-          {!canOff && <p className="type-meta max-w-[62ch] text-muted-foreground">Turn off is not offered: the key is in use or something depends on it. Keep it, or say it is not yours and it goes to the {k.tool} admin and security.</p>}
+          {!canOff && <p className="type-meta max-w-[62ch] text-muted-foreground">Turn off is not offered yet: {k.dependsOn ? `something depends on it (${k.dependsOn})` : `the key is still in use, last used ${when(state, k.lastUsedAt)}`}. Keep it, or say it is not yours and it goes to the {k.tool} admin and security.</p>}
           {mode === "keep" && (
             <div className="max-w-[62ch] space-y-3">
               <div className="space-y-1.5">

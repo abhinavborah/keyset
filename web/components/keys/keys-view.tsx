@@ -140,9 +140,9 @@ export function KeysView() {
               <thead>
                 <tr className="border-b border-foreground">
                   {COLS.map((c) => (
-                    <th key={c.id} scope="col" aria-sort={sort === c.id ? (desc ? "descending" : "ascending") : "none"} className={cn("type-group h-9 pr-3 font-normal", c.id === "id" && "w-[var(--gutter)]")}>
-                      <button type="button" className="motion-state rounded-chip hover:text-foreground" onClick={() => set(sort === c.id ? { dir: desc ? "" : "desc" } : { sort: c.id === "id" ? "" : c.id, dir: "" })}>
-                        {c.label}{sort === c.id ? (desc ? " (z to a)" : " (a to z)") : ""}
+                    <th key={c.id} scope="col" aria-sort={sort === c.id ? (desc ? "descending" : "ascending") : "none"} className={cn("type-group h-9 pr-3 font-normal", c.id === "id" && "w-[var(--gutter)] whitespace-nowrap")}>
+                      <button type="button" className={cn("motion-state rounded-chip hover:text-foreground", sort === c.id && "text-foreground underline underline-offset-4")} onClick={() => set(sort === c.id ? { dir: desc ? "" : "desc" } : { sort: c.id === "id" ? "" : c.id, dir: "" })}>
+                        {c.label}
                       </button>
                     </th>
                   ))}
