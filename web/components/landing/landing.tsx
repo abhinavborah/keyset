@@ -16,7 +16,7 @@ import { SiteHeader } from "./site-header"
 import { SmoothScroll } from "./smooth-scroll"
 
 // The landing page builds its examples from the same seed and rules as the app, once, when the site is built.
-// The painting runs edge to edge and ends in a clean curve with large rounded bottom corners, like a sheet. The product picture overlaps its lower edge.
+// The painting runs edge to edge and ends in a straight line. The product picture overlaps its lower edge.
 const HEADLINE = "Every new API key gets an owner and an end date."
 const start = seedState()
 const KEYS_TOTAL = start.keys.length
@@ -38,7 +38,7 @@ function OpenApp({ className }: { className?: string }) {
 export function Landing() {
   return (
     <div id="top" className="relative isolate min-h-svh bg-background">
-      <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-[820px] overflow-hidden rounded-b-[32px] sm:h-[1080px] sm:rounded-b-[56px]">
+      <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-[820px] overflow-hidden sm:h-[1080px]">
         <Painting name="seaport" living eager y={1} className="sink absolute inset-x-0 -top-[110px] bottom-0" />
         <div className="absolute inset-0 bg-[#0f1a30]/56 sm:hidden" />
         <div className="absolute inset-0 bg-[linear-gradient(100deg,#0f1a30cc_0%,#0f1a30ad_34%,#0f1a3026_64%,#0f1a3000_80%),linear-gradient(180deg,#0f1a3059_0%,#0f1a3000_30%)]" />

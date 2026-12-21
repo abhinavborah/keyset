@@ -31,3 +31,4 @@ Product rules stay as in [v1 scope](v1_scope.md), [decision roles](decision_role
 ## Addendum 2026-12-21: hero and footer, chosen by the user
 - Hero painting: full width, clean end with large round bottom corners. A 280 px fade to white was built and rejected.
 - Footer name: transparent letters with a hairline outline and a fine grid inside, upper part only. This replaces the painting inside the name.
+- Changed on 2026-12-22 by the user: the hero painting ends in a straight line. The round corners were rejected after a look at the live page.
