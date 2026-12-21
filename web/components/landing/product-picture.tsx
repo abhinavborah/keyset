@@ -1,6 +1,6 @@
 "use client"
 
-import { Check, Clock, FileText, Home, Inbox, Key, KeyRound, MessageSquare, Sparkles, TriangleAlert, UserCheck, X } from "lucide-react"
+import { Check, Clock, FileText, Home, Inbox, Key, KeyRound, MessageSquare, Pause, Play, Sparkles, TriangleAlert, UserCheck, X } from "lucide-react"
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react"
 
 import { cn } from "@/lib/utils"
@@ -10,7 +10,7 @@ import { BRAND } from "@/lib/brand"
 /*
  * The product picture: the Approvals screen for request R-002, drawn in code.
  * Names and words come from lib/seed.json (R-002 and the people table). The page does not load the store or the seed.
- * Story (about 6 s): pick the narrower grant, approve, security agrees, key ready. Then it rests.
+ * Story (about 6 s): pick the narrower grant, approve, security agrees, key ready. It rests on the result, then starts again until someone pauses it.
  */
 
 type Phase = 0 | 1 | 2 | 3
@@ -29,6 +29,8 @@ const STORY: { at: number; phase?: Phase; target?: Target }[] = [
   { at: 5200, phase: 3 },
 ]
 const END = 5400
+const FADE = 8600
+const LOOP = 8900
 const START = { x: 300, y: 40 }
 const REDUCED = "(prefers-reduced-motion: reduce)"
 const subscribeMotion = (cb: () => void) => {
@@ -228,6 +230,8 @@ export function ProductPicture() {
   const still = useSyncExternalStore(subscribeMotion, () => window.matchMedia(REDUCED).matches, () => false)
   const [visible, setVisible] = useState(false)
   const [run, setRun] = useState(0)
+  const [playing, setPlaying] = useState(true)
+  const [fading, setFading] = useState(false)
   const clock = useRef({ elapsed: 0, startedAt: 0, timers: [] as number[] })
   const size = wide ? WIDE : COMPACT
   const shown: Phase = still ? 3 : phase
@@ -267,42 +271,38 @@ export function ProductPicture() {
     return { x: (r.left - s.left) / k + (t === "card" ? 70 : r.width * 0.5), y: (r.top - s.top) / k + (t === "card" ? 70 : r.height * 0.5) }
   }, [size.w, size.h])
 
-  // Play the story while the picture is on screen. Leaving the screen pauses it; coming back continues.
+  // Play the story in a loop while the picture is on screen. Pausing or leaving the screen keeps the place.
   useEffect(() => {
-    if (still || !visible) return
+    if (still || !visible || !playing) return
     const c = clock.current
-    if (c.elapsed >= END) return
     const from = Math.max(c.elapsed, 0)
     c.elapsed = from
     c.startedAt = performance.now()
+    const at = (ms: number, act: () => void) => { if (ms >= from) c.timers.push(window.setTimeout(act, ms - from)) }
     for (const ev of STORY) {
-      if (ev.at < from) continue
-      c.timers.push(window.setTimeout(() => {
+      at(ev.at, () => {
         if (ev.phase !== undefined) {
           setPhase(ev.phase)
           if (ev.phase === 1 || ev.phase === 2) { setPressed(true); window.setTimeout(() => setPressed(false), 160) }
         }
         if (ev.target) { const p = point(ev.target); if (p) setCursor(p) }
-      }, ev.at - from))
+      })
     }
-    c.timers.push(window.setTimeout(() => { c.elapsed = END; setCursorOn(false) }, END - from))
+    at(END, () => setCursorOn(false))
+    at(FADE, () => { setFading(true); setCursor(START) })
+    at(LOOP, () => {
+      c.elapsed = -1
+      setPhase(0)
+      setCursorOn(true)
+      setFading(false)
+      setRun((n) => n + 1)
+    })
     return () => {
       c.timers.forEach(window.clearTimeout)
       c.timers = []
-      if (c.elapsed !== -1 && c.elapsed < END) c.elapsed = from + performance.now() - c.startedAt
+      if (c.elapsed !== -1) c.elapsed = from + performance.now() - c.startedAt
     }
-  }, [visible, still, run, point])  // run restarts the story from the top
-
-  const replay = () => {
-    const c = clock.current
-    c.timers.forEach(window.clearTimeout)
-    c.timers = []
-    c.elapsed = -1
-    setPhase(0)
-    setCursor(START)
-    setCursorOn(true)
-    setRun((n) => n + 1)
-  }
+  }, [visible, still, playing, run, point])  // run starts the next round
 
   return (
     <figure className="m-0">
@@ -315,8 +315,8 @@ export function ProductPicture() {
         <div
           ref={stage}
           aria-hidden
-          className="absolute left-0 top-0 flex origin-top-left select-none"
-          style={{ width: size.w, height: size.h, transform: `scale(${scale || 1})`, opacity: scale ? 1 : 0 }}
+          className="absolute left-0 top-0 flex origin-top-left select-none transition-opacity duration-300"
+          style={{ width: size.w, height: size.h, transform: `scale(${scale || 1})`, opacity: !scale || (fading && playing) ? 0 : 1 }}
         >
           {wide && <Sidebar />}
           {wide && <ListPane phase={shown} />}
@@ -326,7 +326,11 @@ export function ProductPicture() {
       </div>
       <figcaption className="mt-3 flex items-center justify-between gap-4 text-[13px] text-muted-foreground">
         <span>Lucas asks for admin on the whole org. The approver gives a narrower grant.</span>
-        {!still && <button type="button" onClick={replay} className="motion-state rounded-[7px] px-2 py-1 hover:bg-muted hover:text-foreground">Replay</button>}
+        {!still && (
+          <button type="button" onClick={() => setPlaying((p) => !p)} aria-label={playing ? "Pause the demo" : "Play the demo"} className="motion-state grid size-9 shrink-0 place-items-center rounded-full border bg-card text-foreground shadow-card hover:bg-muted max-sm:size-11">
+            {playing ? <Pause aria-hidden className="size-3.5" fill="currentColor" strokeWidth={0} /> : <Play aria-hidden className="size-3.5 translate-x-px" fill="currentColor" strokeWidth={0} />}
+          </button>
+        )}
       </figcaption>
     </figure>
   )
