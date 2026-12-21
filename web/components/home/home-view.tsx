@@ -1,6 +1,7 @@
 "use client"
 import { Plus } from "lucide-react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 
 import { TryCards } from "./try-cards"
 import { StatusBadge, TierBadge } from "@/components/domain/badges"
@@ -12,7 +13,8 @@ import { ToolLogo } from "@/components/domain/tool-logo"
 import { useHandoffOpen } from "@/components/shell/handoff-bar"
 import { Button } from "@/components/ui/button"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { ago, useStore, waitingOn } from "@/lib/store"
+import { lastUsedText } from "@/components/keys/model"
+import { ago, emptyDraft, useStore, waitingOn } from "@/lib/store"
 
 function Section({ title, count, children }: { title: string; count?: number; children: React.ReactNode }) {
   return (
@@ -40,7 +42,8 @@ function headline(requests: number, claims: number): { lead?: string; title: str
 }
 
 export function HomeView() {
-  const { state } = useStore()
+  const { state, dispatch } = useStore()
+  const router = useRouter()
   const handoffOpen = useHandoffOpen()
   const me = state.viewer
   const w = waitingOn(state, me)
@@ -67,7 +70,7 @@ export function HomeView() {
         {w.claims.map((k) => (
           <li key={k.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
             <KeyIdentity keyRecord={k} />
-            <p className="type-meta min-w-[12rem] flex-1 text-muted-foreground">Is this key still yours? {k.lastUsedAt ? `Last used ${ago(state, k.lastUsedAt)}.` : "Never used."}</p>
+            <p className="type-meta min-w-[12rem] flex-1 text-muted-foreground">Is this key still yours? {k.lastUsedAt ? `Last used ${ago(state, k.lastUsedAt)}.` : "Not used yet."}</p>
             <Button asChild variant="outline"><Link href="/claims">Answer</Link></Button>
           </li>
         ))}
@@ -81,7 +84,8 @@ export function HomeView() {
           <li key={r.id} className="px-4 py-3.5">
             <p className="flex flex-wrap items-center gap-x-2.5">
               <ToolLogo tool={r.tool} size={28} />
-              <span className="type-label">{r.tool}</span><TierBadge tier={r.tier} />
+              <Link href={`/approvals?id=${encodeURIComponent(r.id)}`} className="type-label hover:text-primary hover:underline">{(r.granted ?? r.asked).title ?? r.tool}</Link>
+              <span className="type-meta text-muted-foreground">{r.tool}</span><TierBadge tier={r.tier} />
               <StatusBadge status={r.status} who={r.waitingOn || undefined} />
             </p>
             <div className="mt-3"><Stepper request={r} /></div>
@@ -106,7 +110,7 @@ export function HomeView() {
                 <TableCell><KeyIdentity keyRecord={k} href={`/keys/record?id=${encodeURIComponent(k.id)}`} /></TableCell>
                 <TableCell><TierBadge tier={k.tier} /></TableCell>
                 <TableCell><StatusBadge status={k.status} /></TableCell>
-                <TableCell className="max-md:hidden">{k.lastUsedAt ? ago(state, k.lastUsedAt) : "Never used"}</TableCell>
+                <TableCell className="max-md:hidden">{lastUsedText(state, k)}</TableCell>
                 <TableCell className="max-md:hidden">{k.expiresAt ? ago(state, k.expiresAt) : "No end date"}</TableCell>
               </TableRow>
             ))}
@@ -119,10 +123,18 @@ export function HomeView() {
   return (
     <PageBody>
       <PageHeader
-        title={first ? "Ask for an API key. See who decides, and by when." : head.title}
+        title={first ? "Ask for an API key" : head.title}
         lead={first ? undefined : head.lead}
-        description={first ? "Try one of these four requests, or write your own." : "Requests that wait on you, what you asked for, and the keys you own."}
-        actions={<Button asChild variant={handoffOpen ? "secondary" : "default"}><Link href="/chat"><Plus aria-hidden />Request a key</Link></Button>}
+        description={first ? "See who decides, and by when. Try one of these four requests, or write your own." : "Requests that wait on you, what you asked for, and the keys you own."}
+        actions={
+          <Button
+            variant={handoffOpen ? "secondary" : "default"}
+            onClick={() => {
+              dispatch({ type: "set_draft", draft: emptyDraft(me) })
+              router.push("/chat")
+            }}
+          ><Plus aria-hidden />Request a key</Button>
+        }
       />
       {first ? (
         <>
