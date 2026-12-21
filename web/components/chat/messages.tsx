@@ -21,7 +21,9 @@ import { Textarea } from "@/components/ui/textarea"
 import { actionsForScopes } from "@/lib/core/catalog.ts"
 import { adminsOf } from "@/lib/core/data.ts"
 import { narrowerReason } from "@/lib/core/rules.ts"
-import { RenewActions } from "@/components/keys/renew-actions"
+import { RenewActions, useFocusResult } from "@/components/keys/renew-actions"
+import { cardAnswer } from "@/lib/core/cards.ts"
+import { dayText } from "@/lib/core/time.ts"
 import { handoverLine } from "@/components/keys/renew-block"
 import { ago, canDo, scopeText, useStore } from "@/lib/store"
 import type { Action, Grant, KeyRecord, Message } from "@/lib/types"
@@ -61,7 +63,7 @@ const Body = ({ children, className = "" }: { children: React.ReactNode; classNa
 function Msg({ m, text, children }: { m: Message; text?: React.ReactNode; children?: React.ReactNode }) {
   const { state } = useStore()
   const day = ago(state, m.at.slice(0, 10))
-  return <Bubble time={<>{clockOf(m.at)}{day !== "today" && <span title={m.at.slice(0, 10)}>, {day}</span>}</>} text={text}>{children}</Bubble>
+  return <Bubble time={<>{clockOf(m.at)}{day !== "today" && <span title={dayText(state.now, m.at)}>, {day}</span>}</>} text={text}>{children}</Bubble>
 }
 
 const useRequest = (m: Message) => {
@@ -149,7 +151,7 @@ function EmergencyGranted({ m }: { m: Message }) {
             <span className="type-meta text-muted-foreground">{r.id}</span>
             <span className="ml-auto flex gap-1.5"><TierBadge tier={r.tier} /><StatusBadge status={r.status} /></span>
           </div>
-          <p>Key <KeyRef id={r.issuedKeyId} /> ends {ago(state, r.expiresAt)}, <span title={r.expiresAt.slice(0, 10)}>at {clockOf(r.expiresAt)}</span>.</p>
+          <p>Key <KeyRef id={r.issuedKeyId} /> ends {ago(state, r.expiresAt)}, <span title={dayText(state.now, r.expiresAt)}>at {clockOf(r.expiresAt)}</span>.</p>
           {grantList(r.granted)}
           <p className="text-muted-foreground">Told: {told.join(", ")}.</p>
           <p className="text-muted-foreground">Reviewed by <PersonName name={r.security} className="text-foreground" /> on the next working day.</p>
@@ -357,21 +359,22 @@ function KeepPopover({ k, disabled }: { k: KeyRecord; disabled: boolean }) {
   )
 }
 
-function ClaimRow({ k }: { k: KeyRecord }) {
+function ClaimRow({ k, m }: { k: KeyRecord; m: Message }) {
   const { state, dispatch } = useStore()
   const pending = (k.claim === "waiting" || k.claim === "escalated") && k.claimWith === state.viewer
   const off = canDo(state, { type: "turn_off_key", keyId: k.id })
   const notMine = canDo(state, { type: "claim_not_mine", keyId: k.id })
   const keep = canDo(state, { type: "claim_keep", keyId: k.id, purpose: "check", expiresInDays: 90 } as Action)
   const refusal = [off, notMine, keep].find((x) => !x.ok)
-  const last = k.history[k.history.length - 1]
+  const last = cardAnswer(state, m, k.id)
+  const result = useFocusResult<HTMLParagraphElement>(pending)
   return (
     <li className="p-4">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <div className="min-w-0 flex-1 basis-48">
           <KeyIdentity keyRecord={k} />
           <p className="type-meta mt-1 text-muted-foreground">Last used {ago(state, k.lastUsedAt)}</p>
-          {pending && handoverLine(k) && <p className="type-meta mt-1">{handoverLine(k)}</p>}
+          {pending && handoverLine(k, state) && <p className="type-meta mt-1">{handoverLine(k, state)}</p>}
         </div>
         {pending ? (
           <div className="flex flex-wrap items-center gap-2">
@@ -380,7 +383,7 @@ function ClaimRow({ k }: { k: KeyRecord }) {
             <Button variant="ghost" disabled={!notMine.ok} onClick={() => dispatch({ type: "claim_not_mine", keyId: k.id })}>Not mine</Button>
           </div>
         ) : (
-          <p className="flex items-center gap-2 text-muted-foreground"><StatusBadge status={k.status} />{last?.text}</p>
+          <p ref={result} tabIndex={-1} className="flex items-center gap-2 text-muted-foreground outline-none"><StatusBadge status={k.status} />{last}</p>
         )}
       </div>
       {pending && refusal && !refusal.ok && <p className="type-meta mt-2 text-muted-foreground">{refusal.reason}</p>}
@@ -395,7 +398,7 @@ function ClaimMessage({ m }: { m: Message }) {
     <Msg m={m} text={m.text}>
       {keys.length > 0 && (
         <Panel>
-          <ul className="divide-y">{keys.map((k) => <ClaimRow key={k.id} k={k} />)}</ul>
+          <ul className="divide-y">{keys.map((k) => <ClaimRow key={k.id} k={k} m={m} />)}</ul>
         </Panel>
       )}
     </Msg>
@@ -406,11 +409,12 @@ function ClaimMessage({ m }: { m: Message }) {
 function RenewalMessage({ m }: { m: Message }) {
   const { state } = useStore()
   const k = state.keys.find((x) => x.id === m.keyIds?.[0])
-  if (!k) return <Fallback m={m} />
   const open = isOpen(state, m)
+  const result = useFocusResult<HTMLParagraphElement>(open)
+  if (!k) return <Fallback m={m} />
   const items = scopeText(k.scopes).map((s) => s.text)
   const can = items.length > 2 ? `${items.slice(0, 2).join(", ")} and ${items.length - 2} more` : items.join(", ")
-  const last = k.history[k.history.length - 1]
+  const last = cardAnswer(state, m, k.id)
   const asking = k.renewal === "with_admin" && k.renewalBy
   return (
     <Msg m={m} text={m.text}>
@@ -423,11 +427,11 @@ function RenewalMessage({ m }: { m: Message }) {
           <ul className="type-meta space-y-0.5 text-muted-foreground">
             {can && <li>Can: {can}</li>}
             <li>Last used {k.lastUsedAt ? ago(state, k.lastUsedAt) : "never"}</li>
-            {k.expiresAt && <li>{k.status === "active" ? (k.graceUntil ? "Ended on" : "Ends on") : "Ended on"} {k.expiresAt.slice(0, 10)}{k.graceUntil && k.status === "active" ? `. It still works until ${k.graceUntil.slice(0, 10)}.` : ""}</li>}
+            {k.expiresAt && <li>{k.status === "active" ? (k.graceUntil ? "Ended on" : "Ends on") : "Ended on"} {dayText(state.now, k.expiresAt)}{k.graceUntil && k.status === "active" ? `. It still works until ${dayText(state.now, k.graceUntil)}.` : ""}</li>}
             {asking && <li><PersonName name={k.renewalBy} /> asks to renew it.</li>}
           </ul>
-          {handoverLine(k) && <p>{handoverLine(k)}</p>}
-          {open ? <RenewActions k={k} /> : <p className="flex items-start gap-2 text-muted-foreground"><Check aria-hidden size={16} strokeWidth={1.75} className="mt-0.5 shrink-0 text-ok" />{last?.text ?? "This is answered."}</p>}
+          {handoverLine(k, state) && <p>{handoverLine(k, state)}</p>}
+          {open ? <RenewActions k={k} /> : <p ref={result} tabIndex={-1} className="flex items-start gap-2 text-muted-foreground outline-none"><Check aria-hidden size={16} strokeWidth={1.75} className="mt-0.5 shrink-0 text-ok" />{last || "This is answered."}</p>}
         </Body>
       </Panel>
     </Msg>

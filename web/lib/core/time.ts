@@ -25,3 +25,13 @@ export function lengthOf(text: string): { days?: number; hours?: number } | null
   const h = text.match(/(\d+)\s*hours?/i)
   return h ? { hours: Number(h[1]) } : null
 }
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+
+/** A date a person reads: "21 Mar" in the year of the clock, "21 Mar 2027" in another year. Non-breaking spaces keep it on one line. Data stays ISO. */
+export function dayText(now: string, iso: string): string {
+  const d = parseIso(iso)
+  if (!iso || Number.isNaN(d.getTime())) return iso
+  const base = `${d.getUTCDate()}\u00a0${MONTHS[d.getUTCMonth()]}`
+  return d.getUTCFullYear() === parseIso(now).getUTCFullYear() ? base : `${base}\u00a0${d.getUTCFullYear()}`
+}

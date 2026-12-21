@@ -56,6 +56,7 @@ function seedKeys(): KeyRecord[] {
       expiresAt: "",
       claim: r.owner ? "not_needed" : "waiting",
       claimWith,
+      claimSince: claimWith ? START : "",
       claimDue: "",
       handoverFrom: "",
       pausedAt: "",
@@ -142,7 +143,7 @@ export function ago(state: AppState, iso: string): string {
 }
 
 /** Version of the saved state. Raise it when the shape of AppState changes, so an old save is dropped. */
-export const STATE_VERSION = 4
+export const STATE_VERSION = 5
 export const saveState = (state: AppState): string => JSON.stringify({ version: STATE_VERSION, state })
 /** The saved state, or null when it is missing, broken or from another version. */
 export function loadState(raw: string | null): AppState | null {

@@ -103,7 +103,7 @@ export interface AccessRequest extends Omit<RequestDraft, "actionIds" | "newKeyR
 }
 
 export type KeyStatus = "active" | "paused" | "off" | "expired"
-export type ClaimStatus = "not_needed" | "waiting" | "kept" | "turned_off" | "escalated"
+export type ClaimStatus = "not_needed" | "waiting" | "kept" | "turned_off" | "escalated" | "no_answer"
 
 export interface KeyRecord {
   id: string
@@ -130,6 +130,7 @@ export interface KeyRecord {
   expiresAt: string // "" when no expiry is set
   claim: ClaimStatus
   claimWith: string // person asked to claim it, "" when not needed
+  claimSince: string // day the claim went to the person asked, "" when there is no open claim on a key with no owner. Rule 17: 30 days from here.
   claimDue: string // end of the 7 days after a handover, "" when there is no handover to answer
   handoverFrom: string // person who left and gave up this key, "" when none
   pausedAt: string // when an ownerless key was paused, "" otherwise
