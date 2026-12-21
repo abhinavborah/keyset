@@ -79,7 +79,7 @@ function finish(s: AppState, r: AccessRequest, grant: Grant, actor: string, text
   const live = isEmergency(r.tier)
   const next: AccessRequest = logReq(state, { ...r, status: live ? "emergency_live" : "ready", waitingOn: "", stageSince: state.now, granted: grant, issuedKeyId: key.id, expiresAt: key.expiresAt }, actor, `${text} Key ${key.id} issued.`)
   const notes: Note[] = live
-    ? [{ to: r.requester, kind: "emergency_granted", text: `Your emergency ${r.tool} key ${key.id} is ready. It ends in 4 hours and cannot be renewed.`, requestId: r.id, keyIds: [key.id] }, ...emergencyNotices(next, key.id)]
+    ? [{ to: r.requester, kind: "emergency_granted", text: `Your emergency ${r.tool} key ${key.id} is ready.`, requestId: r.id, keyIds: [key.id] }, ...emergencyNotices(next, key.id)]
     : [{ to: r.requester, kind: "outcome", text: `Your ${r.tool} request ${r.id} is approved. ${grant === r.asked ? "You got what you asked for." : `You got less than you asked for: ${grant.sentence}`} Key ${key.id} is ready and you own it.`, requestId: r.id, keyIds: [key.id] }]
   return post(setReq(state, next), notes)
 }

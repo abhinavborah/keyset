@@ -9,7 +9,9 @@ export function dependsSentence(text: string): string {
   const t = text.trim().replace(/\.$/, "")
   if (IF_OFF.test(t)) {
     const rest = t.replace(/\s+if turned off$/i, "")
-    return `If you turn it off: ${rest}.`
+    // The seed text starts a sentence, so its first letter goes down, unless the word is a name such as "CI".
+    const low = /^[A-Z][a-z]/.test(rest) ? rest.charAt(0).toLowerCase() + rest.slice(1) : rest
+    return `If you turn it off, ${low.replace(/^revenue dashboard/, "the revenue dashboard")}.`
   }
   return `In use: ${t}.`
 }

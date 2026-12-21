@@ -19,6 +19,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { ago, catalog, people, previewRequest, tools, useStore } from "@/lib/store"
 import type { AccessRequest, CatalogAction, KeyRecord, RequestDraft } from "@/lib/types"
+import { cn } from "@/lib/utils"
 
 type Touched = Partial<Record<keyof RequestDraft, boolean>>
 
@@ -78,6 +79,7 @@ function FormBody({ initial, onClose, onDone }: { initial: RequestDraft; onClose
   const emergency = draft.productionDown
   const hasDups = p.duplicates.length > 0
   const needsChoice = hasDups && !emergency
+  const choosing = needsChoice && mode !== "new"
   const err = (f: keyof RequestDraft) => ((submitted || touched[f]) && (f !== "newKeyReason" || mode === "new") ? p.errors[f] : undefined)
   const inv = (f: keyof RequestDraft) => ({ id: id(f), "aria-invalid": !!err(f), "aria-describedby": err(f) ? `${id(f)}-err` : undefined })
   const actions = catalog.filter((c) => c.tool === draft.tool)
@@ -95,7 +97,7 @@ function FormBody({ initial, onClose, onDone }: { initial: RequestDraft; onClose
     e?.preventDefault()
     setSubmitted(true)
     setFormError("")
-    if (needsChoice && mode !== "new") return
+    if (choosing) return
     if (Object.keys(p.errors).length > 0) return focusFirstError()
     finish({ type: "submit", draft })
   }
@@ -199,36 +201,28 @@ function FormBody({ initial, onClose, onDone }: { initial: RequestDraft; onClose
               </Row>
             )}
           </div>
+        </div>
 
-          {p.ownUnused.length > 0 && (
-            <section aria-label="Your own unused key" className="space-y-2">
-              <h3 className="type-label">You already own a key for this tool that nobody uses</h3>
-              <KeyRows keys={p.ownUnused}>{(k) => <>Last used {ago(state, k.lastUsedAt)}. Check it before you ask for a new one.</>}</KeyRows>
-            </section>
-          )}
-
+        <aside aria-label="What happens next" aria-live="polite" className={cn("space-y-4 border-t bg-muted/50 p-5 md:min-h-0 md:overflow-y-auto md:border-t-0 md:border-l", choosing && "max-md:order-first max-md:border-t-0 max-md:border-b")}>
           {hasDups && (
-            <section aria-label="A key already does this" className="space-y-2">
-              <h3 className="type-label">{emergency ? "A key already does this. Your emergency request still goes ahead." : "A key already does this"}</h3>
-              <KeyRows keys={p.duplicates}>{(k) => <>Owner <PersonName name={k.owner} empty="No owner" emptyAlert />, last used {ago(state, k.lastUsedAt)}</>}</KeyRows>
-              {!emergency && (
-                <>
-                  <div className="flex flex-wrap gap-2">
-                    {canAsk && <Button type="button" variant={mode === "new" ? "outline" : "default"} onClick={ask}>Ask the owner to add your service</Button>}
-                    <Button type="button" variant="outline" aria-expanded={mode === "new"} onClick={() => setMode("new")}>I need a new key</Button>
-                  </div>
-                  {mode === "new" && (
-                    <Row id={id("newKeyReason")} label="Why do you need a new key?" error={err("newKeyReason")}>
-                      <Textarea {...inv("newKeyReason")} rows={2} value={draft.newKeyReason} onChange={(e) => set({ newKeyReason: e.target.value })} onBlur={touch("newKeyReason")} />
-                    </Row>
-                  )}
-                </>
+            <section aria-label="A key already does this" className="space-y-3 border-b pb-5 last:border-b-0">
+              <h3 className="type-section">A key already does this</h3>
+              <p>{emergency ? "Your emergency request still goes ahead." : canAsk ? "Ask its owner to add your service. You get no new key to look after." : "It has no owner to ask, so say why you need a new one."}</p>
+              <KeyRows keys={p.duplicates}>{(k) => <>{k.owner && "Owner "}<PersonName name={k.owner} empty="No owner" emptyAlert />, last used {ago(state, k.lastUsedAt)}</>}</KeyRows>
+              {!emergency && mode === "new" && (
+                <Row id={id("newKeyReason")} label="Why do you need a new key?" error={err("newKeyReason")}>
+                  <Textarea {...inv("newKeyReason")} autoFocus rows={2} value={draft.newKeyReason} onChange={(e) => set({ newKeyReason: e.target.value })} onBlur={touch("newKeyReason")} />
+                </Row>
               )}
             </section>
           )}
-        </div>
-
-        <aside aria-label="What happens next" aria-live="polite" className="space-y-4 border-t bg-muted/50 p-5 md:min-h-0 md:overflow-y-auto md:border-t-0 md:border-l">
+          {p.ownUnused.length > 0 && (
+            <section aria-label="Your own unused key" className="space-y-3 border-b pb-5">
+              <h3 className="type-section">You own an unused key</h3>
+              <KeyRows keys={p.ownUnused}>{(k) => <>Last used {ago(state, k.lastUsedAt)}. Check it before you ask for a new one.</>}</KeyRows>
+            </section>
+          )}
+          {!choosing && <>
           <h3 className="type-section">What happens next</h3>
           {p.tier ? (
             <>
@@ -248,12 +242,15 @@ function FormBody({ initial, onClose, onDone }: { initial: RequestDraft; onClose
           ) : (
             <p className="text-muted-foreground">Choose a tool and what the key should do. The tier, who decides and the target time show here.</p>
           )}
+          </>}
         </aside>
       </div>
       <div className="flex flex-wrap items-center justify-end gap-2 border-t p-4">
         {formError && <p role="alert" className="type-meta mr-auto text-bad">{formError}</p>}
         <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
-        {(!needsChoice || mode === "new") && <Button type="submit"><Check aria-hidden />{emergency ? "Get the emergency key" : "Send request"}</Button>}
+        {choosing && <Button type="button" variant={canAsk ? "outline" : "default"} onClick={() => setMode("new")}>I need a new key</Button>}
+        {choosing && canAsk && <Button type="button" onClick={ask}>Ask the owner to add your service</Button>}
+        {!choosing && <Button type="submit"><Check aria-hidden />{emergency ? "Get the emergency key" : "Send request"}</Button>}
       </div>
     </form>
   )

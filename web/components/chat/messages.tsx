@@ -138,7 +138,7 @@ function EmergencyGranted({ m }: { m: Message }) {
             <span className="type-meta text-muted-foreground">{r.id}</span>
             <span className="ml-auto flex gap-1.5"><TierBadge tier={r.tier} /><StatusBadge status={r.status} /></span>
           </div>
-          <p>Key <KeyRef id={r.issuedKeyId} /> ends <span title={r.expiresAt.slice(0, 10)}>{ago(state, r.expiresAt)} {clockOf(r.expiresAt)}</span>. It cannot be renewed.</p>
+          <p>Key <KeyRef id={r.issuedKeyId} /> ends {ago(state, r.expiresAt)}, <span title={r.expiresAt.slice(0, 10)}>at {clockOf(r.expiresAt)}</span>.</p>
           {grantList(r.granted)}
           <p className="text-muted-foreground">Told: {told.join(", ")}.</p>
           <p className="text-muted-foreground">Reviewed by <PersonName name={r.security} className="text-foreground" /> on the next working day.</p>
