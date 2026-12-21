@@ -28,7 +28,7 @@ The real problem is not a missing approval step. Nobody can say, for a given key
 
 *Request.* In Slack (the Chat page in the prototype), the requester types /newkey. The form asks for the tool, plain actions (not scopes), what it reaches (channel, repo or object), a one-sentence purpose, a duration, an owner (prefilled: the requester) and a fallback owner (prefilled: the manager). A "production is down" toggle asks for an incident link. A duplicate check shows any matching key with its owner and last use. Reuse means the owner extends the existing integration. If the owner says no or does not act within the Tier 2 time limit, the request goes to the tool admin as a new-key request with the duplicate flag. The secret is never shared. "I need a new key" needs a reason.
 
-*Decide.* The requester never picks the tier. A per-tool catalog maps actions to scopes and targets to sensitivity, and the highest factor wins. Tool admins decide because they create keys today with no review. Making them the gate closes that path, and they know what a scope reaches. Managers cannot judge that. Nobody decides their own request. A slow decider is never a wait: after the time limit the request goes to the second admin, and after one more limit to the security person on duty. A limit is when a request moves on, not a promise for each one. Before submit, the form shows the tier, the decider by name and the limit. A Slack DM tracks status. A decline gives the reason and the next step. Approved keys are app or machine-account keys, never personal, so they outlive the requester.
+*Decide.* The requester never picks the tier. A per-tool catalog maps actions to scopes and targets to sensitivity, and the highest factor wins. Tool admins decide because they create keys today with no review. Making them the gate closes that path, and they know what a scope reaches. Managers cannot judge that. Nobody decides their own request. A slow decider does not block a request: after the time limit it goes to the second admin, and after one more limit to the security person on duty. The limit is per person, so in Tier 3 the security step starts a new one. Before submit, the form shows the tier, the decider by name and the limit. A Slack DM tracks status. A decline gives the reason and the next step. Approved keys are app or machine-account keys, never personal, so they outlive the requester.
 
 #table(
   columns: (1.3fr, 3fr, 2.2fr, 1.7fr, 1.6fr),
@@ -49,7 +49,7 @@ At 40 requests a month (using the Table A tier mix as an assumption), 8 are auto
   columns: (2.3fr, 1.6fr, 1.7fr, 2.4fr, 4fr, 1.6fr),
   table.header([*Request*], [*Tier*], [*Path*], [*Decider*], [*Outcome*], [*Time*]),
   [R-001 read-only Salesforce dashboard], [1], [Auto-approve], [None], [Approved and logged. Shown own unused key K-007 to claim or turn off.], [under 5 minutes],
-  [R-002 GitHub `admin:org` to move 6 repos], [3], [Tool admin, then security], [Daniel Okafor, then Aisha Khan], [Approved narrower: admin on the 6 repos and repo creation in the main org, 14 days, no org admin.], [Tier 3 limit: 1 working day],
+  [R-002 GitHub `admin:org` to move 6 repos], [3], [Tool admin, then security], [Daniel Okafor, then Aisha Khan], [Approved narrower: admin on the 6 repos and repo creation in the main org, 14 days, no org admin.], [Limit: 1 working day per decider],
   [R-003 Slack deploy alerts to \#deploys], [2], [Duplicate match, reuse], [Key owner Arjun Mehta], [Owner adds the service to bot K-002. No new key. K-004, a duplicate of K-002, goes to the claim campaign to be turned off.], [No key to issue],
   [R-004 Stripe webhook down, INC-2291], [Emergency], [Self-serve], [None. Marcus Reid reviews next working day.], [Granted at once, write only as asked (`webhook_endpoints:write`), 4 hours, no renewal. Duplicate check shows K-027, the ownerless payments webhook key; it is not reused. Next-day review assigns K-027 an owner.], [instant],
 )
@@ -68,7 +68,7 @@ Left out for now: automatic scanning of every tool (a monthly audit-log check is
 = Success
 
 + *Owner drill time.* Each month security picks 5 live keys at random and times how long it takes to name the owner, purpose and reach. Target under 15 minutes per key. Today: 3 days (one case, n = 1). The drill samples existing keys too, so it also tracks the claim campaign.
-+ *Time to grant*, median and p90 (9 in 10) by tier. Tier 1 under 5 minutes. Tier 2 median under 4 working hours, p90 under 1 working day. Tier 3 median under 1 working day, p90 under 2 working days.
++ *Time to decision*, by tier. Tier 1 under 5 minutes. Tier 2: 8 in 10 decided before the 4-hour limit, so before they move on, and 9 in 10 within 1 working day. Tier 3 (two deciders): half within 1 working day, 9 in 10 within 2. A request still open past its time is a miss.
 + *Bypass rate*, the failure warning: monthly share of integration and bot tokens created with no approved request. Target under 5% by the end of the first quarter. Failure threshold: above 10% in any month, or rising two months in a row. A rising bypass rate means the process is too slow or too hard, even if every other number looks good.
 
 Guardrails: expired unused keys stopped on time, 98% or more; rubber-stamp signal, 100% approvals over 20 or more decisions or a median under 10 seconds triggers a re-check of a sample; emergency share under 5% of grants and no one using it more than twice a month, each reviewed the next working day.
@@ -79,7 +79,7 @@ Guardrails: expired unused keys stopped on time, 98% or more; rubber-stamp signa
 - Personal tokens may not show in org audit logs, so the bypass rate may undercount. A quarterly manual scan checks it.
 - Tool admins own a per-tool catalog, and every tool gets a second admin at rollout.
 - An incident tool exists and its links can be checked.
-- Open: will engineers accept tool admins as deciders? Do the targets hold after 30 days of data?
+- Open: will engineers accept tool admins as deciders? Do my starting targets hold after a quarter of data?
 
 #v(0.6em)
 AI use: I used Claude for research, mock data, drafting and the prototype code; the decisions are mine.
