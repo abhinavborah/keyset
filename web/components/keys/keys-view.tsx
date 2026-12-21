@@ -32,6 +32,14 @@ const COLS: SortCol[] = [
   { id: "used", label: "Last used", asc: "oldest first", desc: "newest first" },
   { id: "expires", label: "Expires", asc: "soonest first", desc: "latest first" },
 ]
+/** Fixed column shares, so a sort or a page never moves a header. Each is the longest content of any page, as a share of the table minimum. They add up to less than 100, because the Actions column is a fixed 3rem. */
+const SHARE: Record<string, string> = {
+  name: "w-[37.5%] xl:w-[32%]",
+  owner: "w-[26.9%] xl:w-[23.2%]",
+  tier: "w-[12.2%] xl:w-[11.1%]",
+  used: "w-[16.3%] xl:w-[14.4%]",
+  expires: "xl:w-[13.3%]",
+}
 const time = (iso: string): Cell => (iso ? parseIso(iso).getTime() : null)
 
 /** Fixed heights, so the page size can come from the free height: the header row and one table row. */
@@ -194,7 +202,7 @@ export function KeysView() {
       ) : (
         <div ref={listRef} className="scroll-mt-4">
           <div className="hidden rounded-xl border bg-card shadow-card md:block" style={pg.pages > 1 ? { minHeight: HEAD_H + 2 + pg.size * ROW_H } : undefined}>
-            <table className="w-full border-separate border-spacing-0 text-left">
+            <table className="w-full min-w-[670px] table-fixed border-separate xl:min-w-[810px] border-spacing-0 text-left">
               <thead>
                 <tr>
                   {COLS.map((c) => (
@@ -203,7 +211,7 @@ export function KeysView() {
                       col={c}
                       sort={sort}
                       onSort={sortBy}
-                      className={cn("sticky top-0 z-10 border-b px-3 xl:px-4", c.id === "expires" && "hidden xl:table-cell")}
+                      className={cn("sticky top-0 z-10 border-b px-3 xl:px-4", SHARE[c.id], c.id === "expires" && "hidden xl:table-cell")}
                     />
                   ))}
                   <th scope="col" className="sticky top-0 z-10 h-11 w-12 rounded-tr-xl border-b bg-paper"><span className="sr-only">Actions</span></th>

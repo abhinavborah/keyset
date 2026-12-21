@@ -31,7 +31,7 @@ const STORY: { at: number; phase?: Phase; target?: Target }[] = [
   { at: 5200, phase: 3 },
 ]
 const END = 5400
-const FADE = 8600
+const FADE = 8600 // cursor goes home; the loop restart cross-fades the frames back to frame 0, so the picture is never empty
 const LOOP = 8900
 const START = { x: 300, y: 40 }
 const REDUCED = "(prefers-reduced-motion: reduce)"
@@ -60,7 +60,6 @@ export function ProductPicture({ wideFrames, compactFrames }: { wideFrames: Reac
   const wrap = useRef<HTMLDivElement>(null)
   const stage = useRef<HTMLDivElement>(null)
   const [wide, setWide] = useState(true)
-  const [scale, setScale] = useState(0)
   const [phase, setPhase] = useState<Phase>(0)
   const [cursor, setCursor] = useState(START)
   const [cursorOn, setCursorOn] = useState(true)
@@ -69,27 +68,18 @@ export function ProductPicture({ wideFrames, compactFrames }: { wideFrames: Reac
   const [visible, setVisible] = useState(false)
   const [run, setRun] = useState(0)
   const [playing, setPlaying] = useState(true)
-  const [fading, setFading] = useState(false)
   const clock = useRef({ elapsed: 0, startedAt: 0, timers: [] as number[] })
   const size = wide ? WIDE : COMPACT
-  const frames = wide ? wideFrames : compactFrames
   // The phase says what happened: 1 is the click on the card, 2 the approval, 3 the end. The frame follows the state of the request.
   const frame = still ? 2 : Math.max(0, phase - 1)
 
-  // Fit the fixed-size drawing to the width of its box. The box keeps its aspect ratio, so nothing shifts.
+  // The scale comes from CSS (container width), so the first paint is right with no script. Here we only learn which of the two drawings is shown.
   useLayoutEffect(() => {
-    const el = wrap.current
-    if (!el) return
     const mq = window.matchMedia("(min-width: 768px)")
-    const fit = () => {
-      setWide(mq.matches)
-      setScale(el.clientWidth / (mq.matches ? WIDE.w : COMPACT.w))
-    }
+    const fit = () => setWide(mq.matches)
     fit()
-    const ro = new ResizeObserver(fit)
-    ro.observe(el)
     mq.addEventListener("change", fit)
-    return () => { ro.disconnect(); mq.removeEventListener("change", fit) }
+    return () => mq.removeEventListener("change", fit)
   }, [])
 
   useEffect(() => {
@@ -129,12 +119,11 @@ export function ProductPicture({ wideFrames, compactFrames }: { wideFrames: Reac
       })
     }
     at(END, () => setCursorOn(false))
-    at(FADE, () => { setFading(true); setCursor(START) })
+    at(FADE, () => setCursor(START))
     at(LOOP, () => {
       c.elapsed = -1
       setPhase(0)
       setCursorOn(true)
-      setFading(false)
       setRun((n) => n + 1)
     })
     return () => {
@@ -150,20 +139,24 @@ export function ProductPicture({ wideFrames, compactFrames }: { wideFrames: Reac
         ref={wrap}
         role="img"
         aria-label="The Approvals screen. Lucas asked for admin on the whole GitHub org. The approver picks admin on 6 repos for 14 days, approves, security agrees and the key is ready."
-        className={cn("relative w-full overflow-hidden rounded-[12px] border bg-card shadow-[0_1px_3px_rgba(28,27,24,0.06),0_18px_50px_-18px_rgba(28,27,24,0.22)]", "aspect-[390/740] md:aspect-[1360/924]")}
+        className={cn("@container relative w-full overflow-hidden rounded-[12px] border bg-card shadow-[0_1px_3px_rgba(28,27,24,0.06),0_18px_50px_-18px_rgba(28,27,24,0.22)]", "aspect-[390/740] md:aspect-[1360/924]")}
       >
-        <div
-          ref={stage}
-          aria-hidden
-          inert
-          className="absolute left-0 top-0 origin-top-left select-none transition-opacity duration-300"
-          style={{ width: size.w, height: size.h, transform: `scale(${scale || 1})`, opacity: !scale || (fading && playing) ? 0 : 1 }}
-        >
-          {frames.map((f, i) => (
-            <div key={i} className="absolute inset-0 transition-opacity duration-[450ms]" style={{ zIndex: i, opacity: i <= frame ? 1 : 0 }}>{f}</div>
-          ))}
-          {!still && <div className={cn("transition-opacity duration-500", cursorOn ? "opacity-100" : "opacity-0")}><Cursor x={cursor.x} y={cursor.y} pressed={pressed} /></div>}
-        </div>
+        {([[true, WIDE, wideFrames, "hidden md:block"], [false, COMPACT, compactFrames, "md:hidden"]] as const).map(([isWide, sz, fr, show]) => (
+          <div
+            key={String(isWide)}
+            ref={isWide === wide ? stage : undefined}
+            aria-hidden
+            inert
+            className={cn("absolute left-0 top-0 origin-top-left select-none", show)}
+            // tan(atan2(a, b)) is the unitless a/b, which scale() needs; 100cqw is the width of the box.
+            style={{ width: sz.w, height: sz.h, transform: `scale(tan(atan2(100cqw, ${sz.w}px)))` }}
+          >
+            {fr.map((f, i) => (
+              <div key={i} className="absolute inset-0 transition-opacity duration-[450ms]" style={{ zIndex: i, opacity: i <= frame ? 1 : 0 }}>{f}</div>
+            ))}
+            {!still && isWide === wide && <div className={cn("transition-opacity duration-500", cursorOn ? "opacity-100" : "opacity-0")}><Cursor x={cursor.x} y={cursor.y} pressed={pressed} /></div>}
+          </div>
+        ))}
       </div>
       <figcaption className="mt-3 flex items-center justify-between gap-4 text-[13px] text-muted-foreground">
         <span>Lucas asks for admin on the whole org. The approver gives a narrower grant.</span>

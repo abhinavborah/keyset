@@ -53,6 +53,14 @@ const COLS: SortCol[] = [
   { id: "used", label: "Last used", asc: "oldest first", desc: "newest first" },
   { id: "off", label: "If turned off", asc: "A to Z, none last", desc: "Z to A, none last" },
 ]
+/** Fixed column shares, so a sort or a page never moves a header. Each is the longest content of any page, as a share of the table minimum. Each set adds up to 100. */
+const SHARE: Record<string, string> = {
+  name: "w-[45.9%] min-[768px]:w-[38%] min-[1360px]:w-[20.6%]",
+  tier: "w-[16%] min-[768px]:w-[13.2%] min-[1360px]:w-[7.2%]",
+  asked: "w-[27.3%] min-[768px]:w-[22.6%] min-[1360px]:w-[12.3%]",
+  used: "min-[768px]:w-[17.2%] min-[1360px]:w-[9.3%]",
+  off: "min-[1360px]:w-[45.7%]",
+}
 const sortValue = (k: KeyRecord, c: string): Cell => {
   switch (c) {
     case "name": return k.name
@@ -87,6 +95,7 @@ function Claims() {
     ...round.filter(answered).map(() => "done" as const),
     ...open.map(() => "mine" as const),
     ...round.filter((k) => pending(k) && !open.includes(k)).map(() => "other" as const),
+    ...round.filter((k) => k.claim === "no_answer").map(() => "other" as const),
   ]
   const rows = sortRows(others.filter((k) => score(`${k.name} ${k.tool} ${k.id} ${k.claimWith}`, q) > 0), sort, sortValue)
   // One stable order: an answered card keeps its place, so an answer never moves the list to another page.
@@ -147,13 +156,13 @@ function Claims() {
         ) : (
           <div ref={othersRef} className="scroll-mt-4">
           <div className="overflow-hidden rounded-xl border bg-card shadow-card" style={pgO.pages > 1 ? { minHeight: HEAD_H + 2 + pgO.size * ROW_H } : undefined}>
-            <Table>
+            <Table className="min-w-[564px] table-fixed min-[768px]:min-w-[681px] min-[1360px]:min-w-[1260px]">
               <TableHeader>
                 <TableRow>
                   {COLS.map((c) => (
-                    <SortHead key={c.id} col={c} sort={sort} onSort={sortBy} className={cn("px-4", c.id === "used" && "max-md:hidden", c.id === "off" && "max-[1359px]:hidden")} />
+                    <SortHead key={c.id} col={c} sort={sort} onSort={sortBy} className={cn("px-4", SHARE[c.id], c.id === "used" && "max-md:hidden", c.id === "off" && "max-[1359px]:hidden")} />
                   ))}
-                  <th scope="col" className="type-meta h-11 bg-paper px-4 last:rounded-tr-xl"><span className="sr-only">Action</span></th>
+                  <th scope="col" className="type-meta h-11 w-[10.8%] bg-paper px-4 last:rounded-tr-xl min-[768px]:w-[9%] min-[1360px]:w-[4.9%]"><span className="sr-only">Action</span></th>
                 </TableRow>
               </TableHeader>
               <TableBody>

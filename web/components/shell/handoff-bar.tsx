@@ -179,11 +179,11 @@ export function HandoffBar() {
   return (
     <div role="status" aria-live="polite" className="shrink-0">
       {handoff && (
-        <div className="flex items-center gap-3 border-t wash bg-ok-bg px-4 py-2.5 animate-in fade-in-0 slide-in-from-bottom-3 duration-300 ease-(--ease) md:px-[34px]">
-          <PersonAvatar name={handoff.person} size={28} />
-          <p className="type-label min-w-0 flex-1 break-words">{handoff.text}</p>
-          <Button ref={go} size="sm" className="h-auto min-h-[29px] whitespace-normal py-1 text-left max-md:min-h-11" onClick={viewAs}>{handoff.button ?? `View as ${handoff.person}`}</Button>
-          <Button variant="ghost" size="icon-sm" className="max-md:size-11" aria-label="Dismiss" onClick={(e) => { if (!slip(e)) setHandoff(null) }}><X /></Button>
+        <div className="flex items-center gap-3 border-t wash bg-ok-bg px-4 py-2.5 max-md:flex-wrap max-md:gap-x-3 max-md:gap-y-2 animate-in fade-in-0 slide-in-from-bottom-3 duration-300 ease-(--ease) md:px-[34px]">
+          <PersonAvatar name={handoff.person} size={28} className="max-md:order-2" />
+          <p className="type-label min-w-0 flex-1 break-words max-md:order-1 max-md:basis-full">{handoff.text}</p>
+          <Button ref={go} size="sm" className="h-auto min-h-[29px] whitespace-normal py-1 text-left max-md:order-3 max-md:min-h-11 max-md:flex-1" onClick={viewAs}>{handoff.button ?? `View as ${handoff.person}`}</Button>
+          <Button variant="ghost" size="icon-sm" className="max-md:order-4 max-md:size-11" aria-label="Dismiss" onClick={(e) => { if (!slip(e)) setHandoff(null) }}><X /></Button>
         </div>
       )}
     </div>

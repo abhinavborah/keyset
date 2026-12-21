@@ -1,6 +1,6 @@
 "use client"
 import { Check } from "lucide-react"
-import { useId, useState } from "react"
+import { useEffect, useId, useRef, useState } from "react"
 
 import { Button } from "@/components/chat/touch"
 import { Label } from "@/components/ui/label"
@@ -77,4 +77,18 @@ export function RenewActions({ k }: { k: KeyRecord }) {
       <TurnOffDialog keyRecord={k} open={offOpen} onOpenChange={setOffOpen} />
     </div>
   )
+}
+
+/**
+ * A button that answers a card goes away with the answer, and the focus would fall to the page start.
+ * When the card stops asking and the focus is lost, move it to the result. Put the ref on a text with tabIndex -1.
+ */
+export function useFocusResult<T extends HTMLElement>(open: boolean) {
+  const ref = useRef<T>(null)
+  const was = useRef(open)
+  useEffect(() => {
+    if (was.current && !open && (!document.activeElement || document.activeElement === document.body)) ref.current?.focus()
+    was.current = open
+  })
+  return ref
 }

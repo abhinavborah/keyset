@@ -33,11 +33,13 @@ const COLS: SortCol[] = [
   { id: "expires", label: "Expires", asc: "soonest first", desc: "latest first" },
 ]
 const time = (iso: string): Cell => (iso ? parseIso(iso).getTime() : null)
+/** The words the Status badge shows, so the sort follows what the eye reads. Same labels as StatusBadge. */
+const STATUS_LABEL: Record<KeyRecord["status"], string> = { active: "Active", paused: "Paused", off: "Turned off", expired: "Expired" }
 const sortValue = (k: KeyRecord, c: string): Cell => {
   switch (c) {
     case "name": return k.name
     case "tier": return tierRank(k)
-    case "status": return k.status
+    case "status": return STATUS_LABEL[k.status]
     case "used": return time(k.lastUsedAt)
     case "expires": return time(k.expiresAt)
   }
