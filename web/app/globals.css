@@ -181,8 +181,11 @@
   html:has(#top) {
     scrollbar-width: thin;
     scrollbar-color: #8a93a8aa transparent;
-    background: linear-gradient(#0f1a30 0 1080px, #ffffff 1080px) no-repeat;
+    background: #ffffff;
+    /* Chromium paints only a plain colour in the track, so the colour fades from the painting to white as the page scrolls. */
+    @supports (animation-timeline: scroll()) { animation: track-fade linear both; animation-timeline: scroll(root); animation-range: 0 1080px; }
   }
+  @keyframes track-fade { 0%, 55% { background-color: #0f1a30; } 100% { background-color: #ffffff; } }
   body {
     @apply bg-background text-foreground antialiased;
     font-size: var(--size-body);
