@@ -30,15 +30,22 @@ export function WideWordmark() {
   }, [])
   const pad = m.w * SIDE
   const x0 = m.x - pad, w = m.w + 2 * pad, h = m.h * SHOW
+  const step = m.cap / 18 // about a third of the stem of the K
+  const cols = Array.from({ length: Math.ceil(w / step) + 1 }, (_, i) => m.x + Math.floor((x0 - m.x) / step) * step + i * step)
+  const rows = Array.from({ length: Math.ceil(h / step) + 1 }, (_, i) => m.y + i * step)
   return (
     <svg aria-hidden viewBox={`${x0} ${m.y} ${w} ${h}`} className="block w-full">
       <defs>
+        <clipPath id="name"><text ref={text} x="0" y="0" className="type-wordmark" style={{ fontSize: 100, letterSpacing: 0 }}>{BRAND}</text></clipPath>
         <linearGradient id="edge" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1={m.y} y2={m.y + h}>
           <stop offset="0" stopColor="#fff" stopOpacity="0.8" /><stop offset="1" stopColor="#fff" stopOpacity="0.3" />
         </linearGradient>
       </defs>
-      {[m.cap, m.xh].map((y) => <line key={y} x1={x0} x2={x0 + w} y1={-y} y2={-y} stroke="#fff" strokeOpacity="0.18" {...HAIR} />)}
-      <text ref={text} x="0" y="0" className="type-wordmark" style={{ fontSize: 100, letterSpacing: 0 }} fill="none" stroke="url(#edge)" {...HAIR}>{BRAND}</text>
+      <g clipPath="url(#name)">
+        {cols.map((x) => <line key={`c${x}`} x1={x} x2={x} y1={m.y} y2={m.y + h} stroke="#fff" strokeOpacity="0.13" {...HAIR} />)}
+        {rows.map((y) => <line key={`r${y}`} x1={x0} x2={x0 + w} y1={y} y2={y} stroke="#fff" strokeOpacity="0.13" {...HAIR} />)}
+      </g>
+      <text x="0" y="0" className="type-wordmark" style={{ fontSize: 100, letterSpacing: 0 }} fill="none" stroke="url(#edge)" {...HAIR}>{BRAND}</text>
     </svg>
   )
 }
