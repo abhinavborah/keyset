@@ -57,11 +57,14 @@ const Fallback = ({ m }: { m: Message }) => (
 
 function StatusMessage({ m }: { m: Message }) {
   const r = useRequest(m)
+  const { state } = useStore()
   if (!r) return <Fallback m={m} />
+  // Only the newest status message of a request carries the live tracker.
+  const latest = state.messages.findLast((x) => x.kind === "status" && x.requestId === r.id)?.id === m.id
   return (
     <Msg m={m} title={<>Request <span className="type-id">{r.id}</span>, {r.tool}</>} aside={<><TierBadge tier={r.tier} /><StatusBadge status={r.status} who={r.waitingOn || undefined} /></>}>
       <p>{m.text}</p>
-      <StatusTracker request={r} />
+      {latest && <StatusTracker request={r} />}
     </Msg>
   )
 }
@@ -111,7 +114,7 @@ function EmergencyGranted({ m }: { m: Message }) {
     <Msg m={m} title={<>Emergency key, <span className="type-id">{r.id}</span></>} aside={<><TierBadge tier={r.tier} /><StatusBadge status={r.status} /></>}>
       <p>Key <KeyRef id={r.issuedKeyId} /> ends <span className="type-id" title={r.expiresAt.slice(0, 10)}>{ago(state, r.expiresAt)} {clockOf(r.expiresAt)}</span>. It cannot be renewed.</p>
       <CanList grant={r.granted} />
-      {r.granted.cannot && <p className="text-muted-foreground">It cannot: {r.granted.cannot}</p>}
+      {r.granted.cannot && <p className="text-muted-foreground">Limits: {r.granted.cannot}</p>}
       <p className="text-muted-foreground">Told: {told.join(", ")}.</p>
       <p className="text-muted-foreground">Reviewed by <PersonName name={r.security} className="text-foreground" /> on the next working day.</p>
     </Msg>
@@ -145,7 +148,7 @@ function OwnerAsk({ m }: { m: Message }) {
       {open ? (
         <>
           <p className="text-muted-foreground">
-            Answer within {r.targetTime}. If you do not, it goes to <PersonName name={r.toolAdmin} className="text-foreground" /> as a new-key request.
+            Please answer in time: the target is {r.targetTime}. If you do not, it goes to <PersonName name={r.toolAdmin} className="text-foreground" /> as a new-key request.
           </p>
           <div className="flex flex-wrap gap-2">
             <Button onClick={() => dispatch({ type: "owner_reply", requestId: r.id, accept: true })}>Add the service</Button>

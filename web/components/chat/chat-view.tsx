@@ -32,7 +32,8 @@ export function ChatView() {
   const messages = room === "Keybot" ? dmMessages : channelMessages
   const dmOpen = dmMessages.filter((m) => isOpen(state, m)).length
   const channelOpen = seesChannel ? channelMessages.filter((m) => isOpen(state, m)).length : 0
-  const total = dmOpen + channelOpen
+  // The same review can sit in the DM and the channel: count it once.
+  const total = new Set([...dmMessages, ...(seesChannel ? channelMessages : [])].filter((m) => isOpen(state, m)).map((m) => m.requestId ?? m.id)).size
 
   // A draft from the try panel opens the form filled in.
   const open = formOpen || !!state.draft
@@ -83,7 +84,7 @@ export function ChatView() {
               type="button"
               aria-current={room === r.id}
               onClick={() => setPicked(r.id)}
-              className="motion-state flex min-h-[38px] items-baseline justify-between gap-2 rounded-control px-3 py-2 text-left hover:bg-muted aria-[current=true]:bg-selected aria-[current=true]:type-label"
+              className="motion-state flex min-h-[38px] items-baseline justify-between gap-2 rounded-control px-3 py-2 text-left hover:bg-muted aria-[current=true]:bg-sidebar-accent aria-[current=true]:font-[530]"
             >
               <span className="truncate">{r.label}</span>
               {r.count > 0 && <span className="type-id text-foreground">{r.count}<span className="sr-only"> unanswered</span></span>}

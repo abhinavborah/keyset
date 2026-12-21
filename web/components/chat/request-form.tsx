@@ -186,7 +186,7 @@ function FormBody({ initial, onClose, onDone }: { initial: RequestDraft; onClose
           )}
         </div>
 
-        <aside aria-label="What happens next" aria-live="polite" className="border-t bg-sidebar p-4 md:border-t-0 md:border-l">
+        <aside aria-label="What happens next" aria-live="polite" className="self-start border-t bg-sidebar p-4 md:sticky md:top-0 md:h-full md:self-stretch md:border-t-0 md:border-l">
           <h3 className="type-section mb-2">What happens next</h3>
           {p.tier ? (
             <LedgerList>
