@@ -1,42 +1,81 @@
 "use client"
-import { useState } from "react"
+import { createContext, useContext, useEffect, useState } from "react"
 
 import { Button } from "@/components/ui/button"
 import { useStore } from "@/lib/store"
-import type { AccessRequest } from "@/lib/types"
+import type { AccessRequest, KeyRecord } from "@/lib/types"
 
 type Handoff = { person: string; text: string } | null
 
-/** The request whose owner of the next step changed to someone else because of the last action. */
-function findHandoff(before: AccessRequest[], after: AccessRequest[], viewer: string): Handoff {
-  const old = new Map(before.map((r) => [r.id, r]))
-  const changed = after.filter((r) => old.get(r.id) !== r)
+/** The request or claim whose next step moved to someone else because of the last action. */
+function findHandoff(before: { requests: AccessRequest[]; keys: KeyRecord[] }, after: { requests: AccessRequest[]; keys: KeyRecord[] }, viewer: string): Handoff {
+  const oldReq = new Map(before.requests.map((r) => [r.id, r]))
+  const changed = after.requests.filter((r) => oldReq.get(r.id) !== r)
   // A reset or clock jump changes many requests at once: that is not one handoff.
-  if (changed.length === 0 || changed.length > 2) return null
-  const r = changed.find((c) => c.waitingOn && c.waitingOn !== viewer)
-  return r ? { person: r.waitingOn, text: `${r.id} now waits on ${r.waitingOn}.` } : null
+  if (changed.length > 0 && changed.length <= 2) {
+    const r = changed.find((c) => c.waitingOn && c.waitingOn !== viewer)
+    if (r) return { person: r.waitingOn, text: `${r.id} now waits on ${r.waitingOn}.` }
+  }
+  const oldKey = new Map(before.keys.map((k) => [k.id, k]))
+  const moved = after.keys.filter((k) => k.claimWith && k.claimWith !== viewer && oldKey.get(k.id)?.claimWith !== k.claimWith)
+  if (moved.length === 1) return { person: moved[0].claimWith, text: `${moved[0].id} now waits on ${moved[0].claimWith}.` }
+  return null
+}
+
+const Open = createContext(false)
+const SetCtx = createContext<(h: Handoff) => void>(() => {})
+const Current = createContext<Handoff>(null)
+
+/** True while the handoff bar shows, so a screen can keep one primary button. */
+export const useHandoffOpen = () => useContext(Open)
+
+/**
+ * Holds the handoff for the whole shell. The bar shows only what the last action caused:
+ * a reset, a viewer change, another action or the first load clears it.
+ */
+export function HandoffProvider({ children }: { children: React.ReactNode }) {
+  const { state } = useStore()
+  const [seen, setSeen] = useState({ requests: state.requests, keys: state.keys })
+  const [viewer, setViewer] = useState(state.viewer)
+  const [handoff, setHandoff] = useState<Handoff>(null)
+  // The saved state loads right after the first mount. That change is not an action. Every action starts
+  // with a click or a key, so the bar stays off until the first one.
+  const [armed, setArmed] = useState(false)
+  useEffect(() => {
+    const on = () => setArmed(true)
+    window.addEventListener("pointerdown", on, { capture: true, once: true })
+    window.addEventListener("keydown", on, { capture: true, once: true })
+    return () => { window.removeEventListener("pointerdown", on, true); window.removeEventListener("keydown", on, true) }
+  }, [])
+  // Derived during render, not in an effect, so the bar shows in the same frame as the change.
+  if (state.viewer !== viewer) { setViewer(state.viewer); setHandoff(null) }
+  if (state.requests !== seen.requests || state.keys !== seen.keys) {
+    const now = { requests: state.requests, keys: state.keys }
+    setSeen(now)
+    setHandoff(armed ? findHandoff(seen, now, state.viewer) : null)
+  }
+  return (
+    <Current.Provider value={handoff}>
+      <SetCtx.Provider value={setHandoff}>
+        <Open.Provider value={handoff !== null}>{children}</Open.Provider>
+      </SetCtx.Provider>
+    </Current.Provider>
+  )
 }
 
 /** Main way to follow a request: after an action, offer to become the next person. */
 export function HandoffBar() {
-  const { state, dispatch } = useStore()
-  const [seen, setSeen] = useState(state.requests)
-  const [viewer, setViewer] = useState(state.viewer)
-  const [handoff, setHandoff] = useState<Handoff>(null)
-  // Derived during render, not in an effect, so the bar shows in the same frame as the change.
-  if (state.viewer !== viewer) { setViewer(state.viewer); setHandoff(null) }
-  if (state.requests !== seen && (state.requests.length || seen.length)) {
-    setSeen(state.requests)
-    setHandoff(findHandoff(seen, state.requests, state.viewer) ?? handoff)
-  }
+  const { dispatch } = useStore()
+  const handoff = useContext(Current)
+  const setHandoff = useContext(SetCtx)
   if (!handoff) return null
   return (
     <div role="status" className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b bg-selected px-4 py-2 md:px-11">
       <p className="type-label min-w-0 basis-full sm:flex-1 sm:basis-0">{handoff.text}</p>
-      <Button onClick={() => { dispatch({ type: "view_as", person: handoff.person }) }}>
+      <Button className="max-sm:h-11" onClick={() => { dispatch({ type: "view_as", person: handoff.person }) }}>
         View as {handoff.person}
       </Button>
-      <Button variant="ghost" className="sm:-mr-2.5" onClick={() => setHandoff(null)}>Dismiss</Button>
+      <Button variant="ghost" className="max-sm:h-11 sm:-mr-2.5" onClick={() => setHandoff(null)}>Dismiss</Button>
     </div>
   )
 }

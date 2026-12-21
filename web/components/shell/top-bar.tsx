@@ -8,6 +8,8 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
 import { SidebarTrigger } from "@/components/ui/sidebar"
 import { useStore } from "@/lib/store"
 
+const clock = (iso: string) => `${new Date(iso).toLocaleDateString("en-GB", { weekday: "short", timeZone: "UTC" })} ${iso.slice(11, 16)}`
+
 const fmt = (iso: string) => {
   const d = new Date(iso)
   const day = d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })
@@ -19,8 +21,8 @@ function ClockMenu() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" className="text-muted-foreground" aria-label={`Mock clock, ${fmt(state.now)}`}>
-          <span className="sm:hidden">Clock</span>
+        <Button variant="ghost" className="text-muted-foreground max-sm:h-11" aria-label={`Mock clock, ${fmt(state.now)}`}>
+          <span className="sm:hidden">{clock(state.now)}</span>
           <span className="hidden sm:inline">{fmt(state.now)}</span>
         </Button>
       </DropdownMenuTrigger>
@@ -42,7 +44,7 @@ function ResetButton() {
   const [open, setOpen] = useState(false)
   return (
     <>
-      <Button variant="ghost" className="text-muted-foreground" onClick={() => setOpen(true)}>
+      <Button variant="ghost" className="text-muted-foreground max-sm:h-11" onClick={() => setOpen(true)}>
         Reset
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
@@ -64,7 +66,7 @@ function ResetButton() {
 export function TopBar() {
   return (
     <header className="sticky top-0 z-20 flex h-12 shrink-0 items-center gap-1 bg-background px-3 md:px-11">
-      <SidebarTrigger className="-ml-1 md:hidden" />
+      <SidebarTrigger className="-ml-3 size-11 md:hidden" />
       <div className="ml-auto flex min-w-0 items-center gap-1 md:-mr-2.5">
         <ViewerSwitcher />
         <ClockMenu />

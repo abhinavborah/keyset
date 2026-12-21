@@ -1,7 +1,7 @@
 "use client"
 import { useState } from "react"
 
-import { HandoffBar } from "./handoff-bar"
+import { HandoffBar, HandoffProvider } from "./handoff-bar"
 import { AppSidebar } from "./app-sidebar"
 import { TopBar } from "./top-bar"
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
@@ -16,6 +16,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <a href="#content" className="sr-only z-50 rounded-control bg-background px-3 py-2 focus:not-sr-only focus:fixed focus:top-2 focus:left-2">
           Skip to content
         </a>
+        <HandoffProvider>
         <AppSidebar />
         <SidebarInset className="min-w-0">
           <TopBar />
@@ -24,6 +25,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             {children}
           </div>
         </SidebarInset>
+        </HandoffProvider>
       </SidebarProvider>
       <Toaster />
     </TooltipProvider>

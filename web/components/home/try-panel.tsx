@@ -16,7 +16,7 @@ export function TryPanel({ title }: { title: string }) {
   if (!open || !presets.length) return null
   const sent = new Set(state.requests.map((r) => r.presetId))
   return (
-    <section aria-labelledby="try-h" className="mb-8">
+    <section aria-labelledby="try-h" className="mt-10 mb-8 [header+&]:mt-0">
       <div className="mb-2 flex items-baseline justify-between gap-3">
         <h2 id="try-h" className="type-section">{title}</h2>
         <Button variant="ghost" className="-mr-2.5" onClick={() => setOpen(false)}>Close</Button>
