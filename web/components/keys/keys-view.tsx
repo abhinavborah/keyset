@@ -164,7 +164,18 @@ export function KeysView() {
           figure={gaps}
           figureTone="risk"
           title={`of ${state.keys.length} keys have no owner or no purpose on record`}
-          description={`${noOwner} have no owner and ${noPurpose} have no purpose${both ? `, ${both} lack both` : ""}. A key nobody owns cannot be reviewed, renewed or switched off safely.`}
+          below={
+            <div className="mt-2.5 max-w-[34rem]">
+              <div role="img" aria-label={`${gaps} of ${state.keys.length} keys`} className="h-1.5 overflow-hidden rounded-full bg-border">
+                <i className="block h-full rounded-full bg-bad" style={{ width: `${(gaps / state.keys.length) * 100}%` }} />
+              </div>
+              <ul className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-1 sm:gap-x-6">
+                {([[noOwner, "no owner"], [noPurpose, "no purpose"], [both, "lack both"]] as const).map(([n, label]) => (
+                  <li key={label} className="flex items-baseline gap-1.5"><span className="type-section">{n}</span><span className="type-meta text-muted-foreground">{label}</span></li>
+                ))}
+              </ul>
+            </div>
+          }
           className="mb-5 xl:[&_h1]:max-w-none"
         />
       )}
