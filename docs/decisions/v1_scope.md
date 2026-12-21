@@ -27,3 +27,8 @@ At request time, match tool plus scopes plus target (channel, repo or object) ag
 - Bulk approve: risk of rubber-stamping. Owners may act on several of their own keys at once in the claim campaign.
 - Expiry reminder screens in the prototype: described in the brief only.
 - AI risk scoring: tier rules are enough at 40 requests a month.
+
+## Addendum 2026-12-21: the end of a key's life is now in the prototype
+The user asked for it after a feasibility check. Reminders, renewal, the 7 day grace and the handover when someone leaves are built in the app, not only described in the brief. This replaces the line "Expiry reminder screens in the prototype: described in the brief only". If the work does not pass its review by 22 December 21:00 IST, it is left out and the brief says "designed, not built".
+
+Still not built: real HR and Slack connections, the pre-approved list, the bypass count, and people with approval duties who leave.

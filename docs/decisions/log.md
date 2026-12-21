@@ -7,6 +7,7 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-20T21:34:07Z }
 ---
 
 ## 2026-12-21
+* **Update**: Added an addendum to [v1 scope](v1_scope.md): reminders, renewal and handover are built in the prototype.
 * **Update**: Added addenda to [success metrics](success_metrics.md) and [decision roles](decision_roles.md): share decided before the limit, limits per person.
 * **Creation**: Added [brand and look](brand_and_look.md) and [tour and search](tour_and_search.md). Some choices await user confirmation.
 * **Creation**: Added [app architecture](app_architecture.md): Next.js app with real state, visual direction A (user choice). Addendum in [prototype screens](prototype_flows.md).
