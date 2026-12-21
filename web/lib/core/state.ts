@@ -56,6 +56,7 @@ function seedKeys(): KeyRecord[] {
       expiresAt: "",
       claim: r.owner ? "not_needed" : "waiting",
       claimWith,
+      claimSince: claimWith ? START : "",
       claimDue: "",
       handoverFrom: "",
       pausedAt: "",
