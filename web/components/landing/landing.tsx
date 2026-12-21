@@ -15,10 +15,10 @@ const UNUSED_180 = 6 // stats.unused_over_180d.count
 const DEPENDED_NO_OWNER = 3 // stats.depends_no_owner.count
 
 const LEVELS = [
-  { name: "Tier 1", tone: "bg-t1-bg text-t1", title: "Approved at once", body: "Low risk. The key is ready in minutes and the log keeps a record.", who: 0, example: "Read sales numbers in Salesforce" },
-  { name: "Tier 2", tone: "bg-t2-bg text-t2", title: "One person decides", body: "The tool admin decides, or the owner of a key that already does the job.", who: 1, example: "Post to #deploys in Slack" },
-  { name: "Tier 3", tone: "bg-t3-bg text-t3", title: "Two people decide", body: "The tool admin, then a security person. The first can give a narrower grant.", who: 2, example: "Admin on the whole GitHub org" },
-  { name: "Emergency", tone: "bg-em-bg text-em", title: "Live for 4 hours", body: "Production is down. The key works now. Security reviews it the next working day.", who: 0, example: "Production is down, in Stripe" },
+  { name: "Tier 1", tone: "bg-t1-bg text-t1", title: "Approved at once", body: "Low risk. The key is ready at once and the log keeps a record.", example: "Read sales numbers in Salesforce" },
+  { name: "Tier 2", tone: "bg-t2-bg text-t2", title: "One person decides", body: "The tool admin decides, or the owner of a key that already does the job.", example: "Post to #deploys in Slack" },
+  { name: "Tier 3", tone: "bg-t3-bg text-t3", title: "Two people decide", body: "The tool admin, then a security person. The first can give a narrower grant.", example: "Admin on the whole GitHub org" },
+  { name: "Emergency", tone: "bg-em-bg text-em", title: "Live for 4 hours", body: "Production is down. The key works now. Security reviews it the next working day.", example: "Production is down, in Stripe" },
 ]
 
 function OpenApp({ className }: { className?: string }) {
@@ -41,11 +41,11 @@ export function Landing() {
 
       <main>
         <section className="mx-auto max-w-[1200px] px-5 pb-14 pt-8 sm:px-8 sm:pt-12">
-          <h1 className="text-balance font-display text-[clamp(34px,5.6vw,64px)] font-normal leading-[1.06] tracking-[-0.025em]">
-            A named person decides.<br />Every key ends or has an owner.
+          <h1 className="max-w-[15em] text-balance font-display text-[clamp(34px,5.6vw,64px)] font-normal leading-[1.06] tracking-[-0.025em]">
+            Every new API key gets an owner and an end date.
           </h1>
           <p className="type-read mt-5 max-w-[34em] text-[17px] text-muted-foreground">
-            Ask for an API key, see what it could do, and know who decides and by when.
+            Say what you need. You see what the key could do, who decides and by when.
           </p>
           <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
             <OpenApp />
@@ -61,19 +61,14 @@ export function Landing() {
         <section id="walkthrough" className="mx-auto grid max-w-[1200px] scroll-mt-6 gap-10 px-5 py-16 sm:px-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
           <div className="lg:sticky lg:top-10 lg:self-start">
             <h2 className="max-w-[12em] text-balance font-display text-[clamp(28px,3.6vw,40px)] leading-[1.1] tracking-[-0.02em]">The risk sets who decides</h2>
-            <p className="type-read mt-4 max-w-[28em] text-muted-foreground">The requester never picks a risk level. The app reads what the key could do and sets it. Four levels exist.</p>
+            <p className="type-read mt-4 max-w-[28em] text-muted-foreground">The requester never picks a risk level. The app reads what the key could do and sets it.</p>
           </div>
           <ol className="m-0 list-none border-t p-0">
             {LEVELS.map((l) => (
               <li key={l.name} className="grid gap-x-6 gap-y-2 border-b py-6 sm:grid-cols-[112px_minmax(0,1fr)]">
                 <div><span className={cn("type-tag inline-block rounded-full px-2.5 py-1.5", l.tone)}>{l.name}</span></div>
                 <div>
-                  <div className="flex items-center justify-between gap-4">
-                    <h3 className="font-display text-[23px] leading-tight tracking-[-0.012em]">{l.title}</h3>
-                    <span className="flex flex-none items-center gap-1" aria-hidden>
-                      {Array.from({ length: Math.max(l.who, 1) }, (_, i) => <span key={i} className={cn("size-2.5 rounded-full", l.who ? "bg-foreground" : "border border-foreground")} />)}
-                    </span>
-                  </div>
+                  <h3 className="font-display text-[23px] leading-tight tracking-[-0.012em]">{l.title}</h3>
                   <p className="type-read mt-1.5 max-w-[34em] text-muted-foreground">{l.body}</p>
                   <p className="type-meta mt-2 text-muted-foreground">In the app: {l.example}</p>
                 </div>
