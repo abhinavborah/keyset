@@ -2,6 +2,7 @@
 import { Plus } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
+import { useEffect } from "react"
 
 import { TryCards } from "./try-cards"
 import { StatusBadge, TierBadge } from "@/components/domain/badges"
@@ -14,6 +15,7 @@ import { ToolLogo } from "@/components/domain/tool-logo"
 import { Button } from "@/components/ui/button"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { lastUsedText } from "@/components/keys/model"
+import { startTour, tourSeen } from "@/components/shell/tour"
 import { ago, emptyDraft, useStore, waitingOn } from "@/lib/store"
 
 function Section({ title, count, children }: { title: string; count?: number; children: React.ReactNode }) {
@@ -44,6 +46,12 @@ function headline(requests: number, claims: number): { lead?: string; title: str
 export function HomeView() {
   const { state, dispatch } = useStore()
   const router = useRouter()
+  useEffect(() => {
+    if (tourSeen()) return
+    let stop = () => {}
+    const wait = setTimeout(() => { stop = startTour() }, 700)
+    return () => { clearTimeout(wait); stop() }
+  }, [])
   const me = state.viewer
   const w = waitingOn(state, me)
   const mine = state.requests.filter((r) => r.requester === me)

@@ -4,8 +4,7 @@ import { useLayoutEffect, useRef, useState } from "react"
 import { BRAND } from "@/lib/brand"
 
 /**
- * The name from edge to edge, cut out of the harbour painting. As the page ends, the painting moves behind
- * the letters from blue sky to sunset. The box is measured from the drawn letters, so any name fits.
+ * The name from edge to edge, cut out of the harbour painting. The painting does not move. The box is measured from the drawn letters, so any name fits.
  */
 export function WideWordmark() {
   const text = useRef<SVGTextElement>(null)
@@ -26,11 +25,11 @@ export function WideWordmark() {
   }, [])
   const tall = box.w * (540 / 650)
   return (
-    <div aria-hidden className="setting">
+    <div aria-hidden>
       <svg viewBox={`${box.x} ${box.y} ${box.w} ${box.h}`} className="block w-full">
         <clipPath id="name"><text ref={text} x="0" y="0" className="type-wordmark" style={{ fontSize: 100, letterSpacing: 0 }}>{BRAND}</text></clipPath>
         <g clipPath="url(#name)">
-          <image href="/paintings/lorrain_sky.webp" x={box.x} y={box.y} width={box.w} height={tall} preserveAspectRatio="none" className="sets" style={{ "--rest": `${box.h - tall}px` } as React.CSSProperties} />
+          <image href="/paintings/lorrain_sky.webp" x={box.x} y={box.y + box.h - tall} width={box.w} height={tall} preserveAspectRatio="none" />
         </g>
       </svg>
     </div>

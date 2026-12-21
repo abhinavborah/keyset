@@ -1,10 +1,11 @@
 "use client"
-import { ChevronDown, ChevronsUpDown, Clock, Home, Inbox, KeyRound, MessageSquare, RotateCcw, UserCheck } from "lucide-react"
+import { ChevronDown, ChevronsUpDown, Clock, Home, Inbox, KeyRound, MessageSquare, RotateCcw, Route, UserCheck } from "lucide-react"
 import Link from "next/link"
-import { usePathname } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import { useState } from "react"
 
 import { PersonAvatar } from "@/components/domain/person"
+import { forgetTour, startTour } from "./tour"
 import { ViewerSwitcher } from "./viewer-switcher"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
@@ -48,9 +49,18 @@ const fmt = (iso: string) => {
 function DemoBox() {
   const { state, dispatch } = useStore()
   const [confirm, setConfirm] = useState(false)
+  const { setOpenMobile } = useSidebar()
+  const router = useRouter()
+  const atHome = pathKey(usePathname()) === "/home"
+  const showTour = () => {
+    setOpenMobile(false)
+    if (atHome) return void setTimeout(startTour, 350)
+    forgetTour()
+    router.push("/home")
+  }
   const row = "motion-state type-meta flex h-8 w-full items-center gap-2 rounded-control px-1.5 text-left text-muted-foreground hover:bg-white/55 hover:text-foreground max-md:h-11"
   return (
-    <div className="mb-2.5 rounded-[10px] border border-dashed border-foreground/20 p-1.5">
+    <div data-tour="demo" className="mb-2.5 rounded-[10px] border border-dashed border-foreground/20 p-1.5">
       <DropdownMenu>
         <DropdownMenuTrigger className={cn(row, "justify-between")} aria-label={`Mock clock, ${fmt(state.now)}`}>
           <span className="flex items-center gap-2"><Clock aria-hidden size={14} strokeWidth={1.75} />{fmt(state.now)}</span>
@@ -66,6 +76,9 @@ function DemoBox() {
           <DropdownMenuItem onSelect={() => dispatch({ type: "advance", to: "target_passed" })}>Let the target time pass</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
+      <button type="button" className={row} onClick={showTour}>
+        <Route aria-hidden size={14} strokeWidth={1.75} />Show the tour
+      </button>
       <button type="button" className={row} onClick={() => setConfirm(true)}>
         <RotateCcw aria-hidden size={14} strokeWidth={1.75} />Reset the demo
       </button>
@@ -91,7 +104,7 @@ function AccountCard() {
   const me = people.find((p) => p.name === state.viewer)
   return (
     <ViewerSwitcher>
-      <button type="button" aria-label={`Viewing as ${state.viewer}. Change person`} className="motion-state flex w-full items-center gap-2.5 rounded-[10px] border bg-card p-2.5 text-left shadow-card hover:bg-white/55 aria-expanded:bg-muted max-md:min-h-11">
+      <button type="button" data-tour="account" aria-label={`Viewing as ${state.viewer}. Change person`} className="motion-state flex w-full items-center gap-2.5 rounded-[10px] border bg-card p-2.5 text-left shadow-card hover:bg-white/55 aria-expanded:bg-muted max-md:min-h-11">
         <PersonAvatar name={state.viewer} size={32} />
         <span className="min-w-0 flex-1">
           <span className="type-label block truncate">{state.viewer}</span>
@@ -138,6 +151,7 @@ export function AppSidebar() {
                   "[&[aria-current=page]_svg]:text-primary",
                 )}
                 data-nav={i}
+                data-tour={it.label.toLowerCase()}
               >
                 <it.Icon aria-hidden className="transition-transform duration-200 ease-(--ease) group-hover/nav:scale-110" size={17} strokeWidth={1.75} />
                 {it.label}

@@ -108,7 +108,7 @@ export function TryCards({ title, compact }: { title: string; compact?: boolean 
         </span>
       </div>
       <div className={compact ? "stagger grid grid-cols-[minmax(0,1fr)] gap-2.5 sm:grid-cols-2 xl:grid-cols-4" : "stagger grid grid-cols-[minmax(0,1fr)] gap-[18px] md:grid-cols-2"}>
-        {presets.map((p) => (compact ? <CompactItem key={p.id} p={p} /> : <FullCard key={p.id} p={p} />))}
+        {presets.map((p, i) => <div key={p.id} data-tour={i === 0 ? "sample" : undefined} className="grid">{compact ? <CompactItem p={p} /> : <FullCard p={p} />}</div>)}
       </div>
     </section>
   )
