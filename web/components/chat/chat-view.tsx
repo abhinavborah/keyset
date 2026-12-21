@@ -46,6 +46,7 @@ export function ChatView() {
   const [seed, setSeed] = useState<RequestDraft | null>(null)
   const [local, setLocal] = useState<Local[]>([])
   const scroller = useRef<HTMLDivElement>(null)
+  const opener = useRef<HTMLElement | null>(null)
 
   const dmMessages = messagesFor(state, me)
   const channelMessages = messagesFor(state, CHANNEL)
@@ -56,6 +57,7 @@ export function ChatView() {
   const open = formOpen || !!state.draft
   const initial = state.draft ?? seed ?? emptyDraft(me)
   const openForm = (draft: RequestDraft | null = null) => {
+    opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
     setSeed(draft ?? (kept?.requester === me ? kept : null))
     setFormOpen(true)
   }
@@ -90,12 +92,13 @@ export function ChatView() {
     <>
       <div className="flex items-center justify-between gap-2 px-5 pt-[22px] pb-3">
         <h1 className="type-title">Chat</h1>
-        <Button variant="outline" size="icon" aria-label="Request a key" onClick={() => openForm()}><Plus aria-hidden /></Button>
+        <Button variant="outline" size="icon" aria-label="Request a key" data-tour="chat-new" data-request-opener onClick={() => openForm()}><Plus aria-hidden /></Button>
       </div>
       <div className="px-4 pb-3"><SearchInput value={query} onChange={setQuery} placeholder="Search chats" /></div>
-      <nav aria-label="Conversations" className="min-h-0 flex-1 space-y-1 overflow-y-auto px-3 pb-4">
+      <nav aria-label="Conversations" data-tour="chat-rooms" className="min-h-0 flex-1 space-y-1 overflow-y-auto px-3 pb-4">
         {rooms.map((r) => {
-          const lastMsg = r.list[r.list.length - 1]
+          const lastLocal = r.id === "Keybot" ? local[local.length - 1] : undefined
+          const lastMsg = lastLocal ?? r.list[r.list.length - 1]
           const count = openCount(r.list)
           return (
             <button
@@ -144,11 +147,11 @@ export function ChatView() {
           <p className="truncate text-muted-foreground">{room === "Keybot" ? "Asks, answers and reminders about API keys" : "Emergency keys and their reviews"}</p>
           {room === "Keybot" && <p className="type-meta truncate text-muted-foreground">In real use this is a Slack bot</p>}
         </div>
-        <Button variant="outline" className="shrink-0" onClick={() => openForm()}><Plus aria-hidden />Request a key</Button>
+        <Button variant="outline" className="shrink-0" data-tour="chat-new" data-request-opener onClick={() => openForm()}><Plus aria-hidden />Request a key</Button>
       </header>
-      <div ref={scroller} aria-label={room === "Keybot" ? "Chat with Keybot" : `Channel ${CHANNEL}`} role="log" className="flex min-h-0 flex-1 flex-col overflow-y-auto px-5 py-4 md:px-[34px]">
+      <div ref={scroller} aria-label={room === "Keybot" ? "Chat with Keybot" : `Channel ${CHANNEL}`} role="log" data-tour={messages.length || shown.length ? "chat-log" : undefined} className="flex min-h-0 flex-1 flex-col overflow-y-auto px-5 py-4 md:px-[34px]">
         {messages.length === 0 && shown.length === 0 ? (
-          <div className="my-auto">
+          <div data-tour="chat-start" className="my-auto">
             <EmptyState
               art="mailbox"
               title="No messages yet"
@@ -194,7 +197,14 @@ export function ChatView() {
   return (
     <>
       <SplitPage list={list} detail={detail} showDetail={showDetail} onBack={() => setShowDetail(false)} listWidth={348} />
-      {open && <RequestForm initial={initial} onClose={close} onDone={() => { kept = null; setFormOpen(false); setSeed(null); setPicked("Keybot"); setShowDetail(true) }} />}
+      {open && <RequestForm
+          returnFocus={() => {
+            // The opener may be gone (Home sent us here with a draft) or hidden: use the visible Request a key button.
+            const o = opener.current
+            if (o?.isConnected && o.offsetParent) return o
+            return [...document.querySelectorAll<HTMLElement>("[data-request-opener]")].find((b) => b.offsetParent) ?? null
+          }}
+          initial={initial} onClose={close} onDone={() => { kept = null; setFormOpen(false); setSeed(null); setPicked("Keybot"); setShowDetail(true) }} />}
     </>
   )
 }

@@ -30,3 +30,7 @@ The app says what a key could do in plain words, suggests a narrower grant, and 
 
 ## Terms
 Key, request, tier, tool admin, owner, fallback owner, reuse, narrower grant, claim, emergency key. One word per thing.
+
+## Addendum 2026-12-22: tool logos
+
+The user approved tool logos in the app (see docs/decisions/app_architecture.md). The line above, "No logos of real companies. Tool names appear as text", no longer holds for tool logos. The tool name is still written next to each logo.

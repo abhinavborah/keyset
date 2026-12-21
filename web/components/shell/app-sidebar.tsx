@@ -1,11 +1,11 @@
 "use client"
 import { ChevronDown, ChevronsUpDown, Clock, Home, Inbox, KeyRound, MessageSquare, RotateCcw, Route, UserCheck } from "lucide-react"
 import Link from "next/link"
-import { usePathname, useRouter } from "next/navigation"
+import { usePathname } from "next/navigation"
 import { useState } from "react"
 
 import { PersonAvatar } from "@/components/domain/person"
-import { forgetTour, startTour } from "./tour"
+import { startTour } from "./tour"
 import { ViewerSwitcher } from "./viewer-switcher"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
@@ -54,13 +54,11 @@ function DemoBox() {
   const { state, dispatch } = useStore()
   const [confirm, setConfirm] = useState(false)
   const { setOpenMobile } = useSidebar()
-  const router = useRouter()
-  const atHome = pathKey(usePathname()) === "/home"
+  const page = pathKey(usePathname())
   const showTour = () => {
     setOpenMobile(false)
-    if (atHome) return void setTimeout(startTour, 350)
-    forgetTour()
-    router.push("/home")
+    // The phone menu needs a moment to close, so the tour finds the page and not the menu.
+    setTimeout(() => startTour(page), 350)
   }
   const next = nextKeyDate(state)
   const nextCan = canDo(state, { type: "advance", to: "next_key_date" })

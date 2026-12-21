@@ -37,7 +37,7 @@ function Progress({ marks, done, total }: { marks: Mark[]; done: number; total: 
   const count = (m: Mark) => marks.filter((x) => x === m).length
   const ended = count("paused") + count("off")
   return (
-    <div className="flex flex-wrap items-center gap-x-5 gap-y-3 rounded-xl border bg-card px-[26px] py-5 shadow-card">
+    <div data-tour="claims-progress" className="flex flex-wrap items-center gap-x-5 gap-y-3 rounded-xl border bg-card px-[26px] py-5 shadow-card">
       <p role="status" className="type-label shrink-0">{done} of {total} answered{ended > 0 && <span className="type-regular text-muted-foreground">, {ended} with no answer</span>}</p>
       <div className="flex min-w-[200px] flex-1 gap-1" role="img" aria-label={`${done} of ${total} keys answered, ${ended} ended with no answer`}>
         {marks.map((m, i) => (
@@ -149,7 +149,7 @@ function Claims() {
         description="Keep a key and you become its owner. A key nobody claims in 30 days is paused."
       />
       {round.length > 0 && <Progress marks={marks} done={round.filter(answered).length} total={round.length} />}
-      {ended === 0 && <p className="type-meta mt-3 text-muted-foreground">To see what happens to keys nobody claims, open the clock menu and choose Go to the claim limit.</p>}
+      {ended === 0 && <p data-tour="claims-clock" className="type-meta mt-3 text-muted-foreground">To see what happens to keys nobody claims, open the clock menu and choose Go to the claim limit.</p>}
       {total > 0 ? (
         <div ref={gridRef} className="mt-7 scroll-mt-4">
           <div className="grid items-start gap-[18px] lg:grid-cols-2">
@@ -160,7 +160,7 @@ function Claims() {
       ) : (
         <EmptyState art="hourglass" title="Nothing waits on you" description="Keys that ask you to keep, turn off or hand back show up here." />
       )}
-      <section className="mt-9" aria-labelledby="others-h">
+      <section data-tour="claims-others" className="mt-9" aria-labelledby="others-h">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <h2 id="others-h" className="type-label text-[15px]">Waiting on others <span className="type-id type-regular text-muted-foreground">{others.length}</span></h2>
           <div className="flex w-full items-center gap-2 sm:w-auto">
@@ -191,7 +191,7 @@ function Claims() {
                     <TableCell><PersonName name={k.claimWith} avatar /></TableCell>
                     <TableCell className="max-md:hidden">{lastUsedText(state, k)}</TableCell>
                     <TableCell className="whitespace-normal max-[1359px]:hidden"><span className="line-clamp-2">{k.dependsOn ? ifOffText(k.dependsOn) : "Nothing on record"}</span></TableCell>
-                    <TableCell className="text-right"><Button variant="ghost" size="icon-sm" aria-label={`View as ${k.claimWith}`} title={`View as ${k.claimWith}`} onClick={() => dispatch({ type: "view_as", person: k.claimWith })}><Eye aria-hidden /></Button></TableCell>
+                    <TableCell className="text-right"><Button variant="ghost" size="icon-sm" className="max-md:min-h-11 max-md:min-w-11" aria-label={`View as ${k.claimWith}`} title={`View as ${k.claimWith}`} onClick={() => dispatch({ type: "view_as", person: k.claimWith })}><Eye aria-hidden /></Button></TableCell>
                   </TableRow>
                 ))}
               </TableBody>

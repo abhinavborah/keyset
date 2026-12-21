@@ -106,9 +106,9 @@ export function StepperView({ request, draft, className, viewer, now }: { reques
               )}
               <span aria-hidden className={cn("mr-2.5 h-[1.5px] flex-1", done ? "draw bg-primary" : "bg-border", i === steps.length - 1 && "invisible")} style={done ? { animationDelay: `${120 + i * 140}ms` } : undefined} />
             </div>
-            <p className={cn("type-label mt-1.5 pr-1", !current && !done && "text-muted-foreground", failed && current && "text-bad")}>{deciding && request.waitingOn === viewer ? "You decide" : label}</p>
+            <p className={cn("type-label mt-1.5 pr-1", !current && !done && "text-muted-foreground", failed && current && "text-bad")}>{deciding && request.waitingOn === viewer ? "You decide" : label}<span className="sr-only">{done ? ", done" : current ? ", current step" : ", waiting"}</span></p>
             {text.map((t, n) => (
-              <p key={n} className={cn("type-meta pr-3 text-pretty break-words text-muted-foreground", !current && "max-sm:hidden", current && n > 0 && t.startsWith("Moved") && "text-wait")}>{t}</p>
+              <p key={n} className={cn("type-meta pr-3 text-pretty break-words text-muted-foreground", !current && !done && "max-sm:hidden", current && n > 0 && t.startsWith("Moved") && "text-wait")}>{t}</p>
             ))}
           </li>
         )

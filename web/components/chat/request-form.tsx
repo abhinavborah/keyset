@@ -26,10 +26,10 @@ import { cn } from "@/lib/utils"
 
 type Touched = Partial<Record<keyof RequestDraft, boolean>>
 
-function Row({ id, label, error, hint, children }: { id: string; label: string; error?: string; hint?: string; children: React.ReactNode }) {
+function Row({ id, label, error, hint, required, children }: { id: string; label: string; error?: string; hint?: string; required?: boolean; children: React.ReactNode }) {
   return (
     <div className="space-y-1.5">
-      <Label htmlFor={id} className="type-label">{label}</Label>
+      <Label htmlFor={id} className="type-label">{label}{required && <span className="type-meta ml-1.5 font-normal text-muted-foreground">(required)</span>}</Label>
       {children}
       {hint && !error && <p className="type-meta text-muted-foreground">{hint}</p>}
       {error && <p id={`${id}-err`} role="alert" className="type-meta text-bad">{error}</p>}
@@ -138,7 +138,7 @@ function FormBody({ raw, setDraft, onClose, onDone }: { raw: RequestDraft; setDr
     <form noValidate onSubmit={send} className="flex min-h-0 flex-1 flex-col">
       <div className="grid min-h-0 flex-1 overflow-y-auto md:grid-cols-[minmax(0,1fr)_21rem] md:overflow-hidden">
         <div className="min-w-0 space-y-5 p-5 md:min-h-0 md:overflow-y-auto">
-          <Row id={id("tool")} label="Tool" error={err("tool")}>
+          <Row id={id("tool")} required label="Tool" error={err("tool")}>
             <Picker {...inv("tool")} value={draft.tool} onChange={(v) => set({ tool: v, actionIds: [] })} onClose={touch("tool")} options={toolOptions} placeholder="Choose a tool" search="Search, for example billing" />
           </Row>
 
@@ -166,10 +166,10 @@ function FormBody({ raw, setDraft, onClose, onDone }: { raw: RequestDraft; setDr
             {err("actionIds") && <p id={id("actionIds-err")} role="alert" className="type-meta text-bad">{err("actionIds")}</p>}
           </fieldset>
 
-          <Row id={id("target")} label="Target" error={err("target")} hint="The channel, repo or object the key works on.">
+          <Row id={id("target")} required label="Target" error={err("target")} hint="The channel, repo or object the key works on.">
             <Input {...inv("target")} className="max-md:min-h-11" value={draft.target} onChange={(e) => set({ target: e.target.value })} onBlur={touch("target")} />
           </Row>
-          <Row id={id("purpose")} label="Purpose" error={err("purpose")} hint="One sentence.">
+          <Row id={id("purpose")} required label="Purpose" error={err("purpose")} hint="One sentence.">
             <Textarea {...inv("purpose")} rows={2} value={draft.purpose} onChange={(e) => set({ purpose: e.target.value })} onBlur={touch("purpose")} />
           </Row>
 
@@ -195,7 +195,7 @@ function FormBody({ raw, setDraft, onClose, onDone }: { raw: RequestDraft; setDr
               <Label htmlFor={id("productionDown")} className="type-label self-stretch">Production is down</Label>
             </div>
             {emergency && (
-              <Row id={id("incidentLink")} label="Incident link" error={err("incidentLink")} hint="The key is granted at once. Security reviews it the next working day.">
+              <Row id={id("incidentLink")} required label="Incident link" error={err("incidentLink")} hint="The key is granted at once. Security reviews it the next working day.">
                 <Input {...inv("incidentLink")} className="max-md:min-h-11" value={draft.incidentLink} onChange={(e) => set({ incidentLink: e.target.value })} onBlur={touch("incidentLink")} />
               </Row>
             )}
@@ -216,7 +216,7 @@ function FormBody({ raw, setDraft, onClose, onDone }: { raw: RequestDraft; setDr
               {ownDup && !emergency && <Button asChild variant="outline"><Link href={`/keys/record?id=${encodeURIComponent(ownDup.id)}`}>Open your key {ownDup.id}</Link></Button>}
               <KeyRows keys={p.duplicates}>{(k) => <>{k.owner && "Owner "}<PersonName name={k.owner} empty="No owner" emptyAlert />, last used {ago(state, k.lastUsedAt)}</>}</KeyRows>
               {!emergency && mode === "new" && (
-                <Row id={id("newKeyReason")} label="Why do you need a new key?" error={err("newKeyReason")}>
+                <Row id={id("newKeyReason")} required label="Why do you need a new key?" error={err("newKeyReason")}>
                   <Textarea {...inv("newKeyReason")} autoFocus rows={2} value={draft.newKeyReason} onChange={(e) => set({ newKeyReason: e.target.value })} onBlur={touch("newKeyReason")} />
                 </Row>
               )}
@@ -265,18 +265,23 @@ function FormBody({ raw, setDraft, onClose, onDone }: { raw: RequestDraft; setDr
 const toolOptions = tools.map((t) => ({ value: t, icon: <ToolLogo tool={t} size={20} /> }))
 
 /** The request form: a dialog, and a full-height sheet on phones. Closing clears the draft. */
-export function RequestForm({ initial, onClose, onDone }: { initial: RequestDraft; onClose: (edited?: RequestDraft) => void; onDone: () => void }) {
+export function RequestForm({ initial, onClose, onDone, returnFocus }: { initial: RequestDraft; onClose: (edited?: RequestDraft) => void; onDone: () => void; returnFocus?: () => HTMLElement | null }) {
   const mobile = useIsMobile()
   const [raw, setDraft] = useState(initial)
   // A closed form with changed fields hands its draft back, so it can open with it next time.
   const close = () => onClose(JSON.stringify(raw) === JSON.stringify(initial) ? undefined : raw)
   const title = "Request a key"
   const text = "Pick plain actions. Keybot works out the risk and who decides."
+  // The form has no trigger of its own, so hand focus back to the button that opened it.
+  const back = (e: Event) => {
+    const el = returnFocus?.()
+    if (el) { e.preventDefault(); el.focus() }
+  }
   const body = <FormBody raw={raw} setDraft={setDraft} onClose={close} onDone={onDone} />
   if (mobile)
     return (
       <Sheet open onOpenChange={(o) => !o && close()}>
-        <SheetContent side="right" className="w-full gap-0 data-[side=right]:w-full data-[side=right]:sm:max-w-none">
+        <SheetContent side="right" onCloseAutoFocus={back} className="w-full gap-0 data-[side=right]:w-full data-[side=right]:sm:max-w-none">
           <SheetHeader className="border-b"><SheetTitle className="type-section">{title}</SheetTitle><SheetDescription>{text}</SheetDescription></SheetHeader>
           {body}
         </SheetContent>
@@ -284,7 +289,7 @@ export function RequestForm({ initial, onClose, onDone }: { initial: RequestDraf
     )
   return (
     <Dialog open onOpenChange={(o) => !o && close()}>
-      <DialogContent className="flex max-h-[90dvh] w-[calc(100vw-2rem)] flex-col gap-0 p-0 sm:max-w-5xl">
+      <DialogContent onCloseAutoFocus={back} className="flex max-h-[90dvh] w-[calc(100vw-2rem)] flex-col gap-0 p-0 sm:max-w-5xl">
         <DialogHeader className="border-b p-4"><DialogTitle className="type-section">{title}</DialogTitle><DialogDescription>{text}</DialogDescription></DialogHeader>
         {body}
       </DialogContent>

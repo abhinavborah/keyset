@@ -142,12 +142,12 @@ export function DecisionDetail({ r }: { r: AccessRequest }) {
           {!decide && <Result r={r} />}
           {decide && r.status !== "with_oncall_admin" && <DecideNote r={r} />}
           <PurposeBox r={r} />
-          <Stepper request={r} />
+          <div data-tour="appr-steps"><Stepper request={r} /></div>
           {r.toolAdminApproved && r.status === "with_security" && (
             <p className="type-read flex flex-wrap items-center gap-2"><PersonAvatar name={r.toolAdmin} size={20} />{r.toolAdmin} approved {r.toolAdminApproved === "narrower" ? "the narrower grant" : "as asked"}.{r.toolAdminApproved === "narrower" && <span className="text-muted-foreground">{narrowerReason(r.target)}</span>}</p>
           )}
           <DuplicateFlag r={r} />
-          <div className="grid gap-2.5">
+          <div data-tour="appr-grant" className="grid gap-2.5">
             <Heading>{decide ? "Choose what the key can do" : r.granted ? "What the key can do" : "What the key could do"}</Heading>
             {cards}
             {r.narrower && decide && !r.toolAdminApproved && (

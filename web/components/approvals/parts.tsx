@@ -19,7 +19,7 @@ export function Body({ children }: { children: React.ReactNode }) {
 /** Row at the bottom of the detail pane: a note on the left, buttons on the right. */
 export function ActionBar({ note, children }: { note?: React.ReactNode; children?: React.ReactNode }) {
   return (
-    <div role="group" aria-label="Decision" className="flex shrink-0 flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t bg-card px-5 py-3 pb-3 md:px-[44px]">
+    <div role="group" aria-label="Decision" data-tour="appr-decision" className="flex shrink-0 flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t bg-card px-5 py-3 pb-3 md:px-[44px]">
       <p className="type-meta min-w-0 flex-1 basis-60 text-muted-foreground">{note}</p>
       <div className="flex items-center gap-2 max-md:w-full max-md:[&>*]:flex-1">{children}</div>
     </div>

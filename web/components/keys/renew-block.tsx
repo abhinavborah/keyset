@@ -49,7 +49,7 @@ export function RenewBlock({ k }: { k: KeyRecord }) {
   useEffect(() => { if (done) doneRef.current?.focus() }, [done])
   if (empty) return done ? <section aria-label="End of the key" className="mb-5 rounded-xl border bg-card p-5 shadow-card"><p ref={doneRef} tabIndex={-1} className="outline-none">{done}</p></section> : null
   return (
-    <section aria-label="End of the key" className="mb-5 rounded-xl border bg-card p-5 shadow-card">
+    <section aria-label="End of the key" data-tour="rec-renew" className="mb-5 rounded-xl border bg-card p-5 shadow-card">
       {line && (
         <div className="space-y-3">
           <h2 ref={result} tabIndex={-1} className="type-label flex items-center gap-2 outline-none">
