@@ -5,12 +5,11 @@ import { useState } from "react"
 
 import { ActionBar, Body, DetailHeader, first, Heading, PurposeBox } from "./parts"
 import { Context } from "./context"
-import { minutesTo, spanMin } from "./helpers"
+import { atText, minutesTo, spanMin } from "./helpers"
 import { StatusBadge } from "@/components/domain/badges"
 import { GrantCard } from "@/components/domain/grant-card"
 import { KeyIdentity } from "@/components/domain/key-identity"
 import { PersonName } from "@/components/domain/people"
-import { When } from "@/components/domain/when"
 import { Stepper } from "@/components/domain/stepper"
 import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -64,7 +63,7 @@ export function EmergencyDetail({ r }: { r: AccessRequest }) {
             <div role="timer" aria-live="off" className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl bg-wait-bg px-5 py-4">
               <Siren aria-hidden size={20} strokeWidth={1.75} className="text-wait" />
               <p className="type-title text-wait">{left > 0 ? `Ends in ${spanMin(left)}` : "Ending now"}</p>
-              <p className="type-read text-muted-foreground">The key stops working at <When iso={r.expiresAt} exact />.</p>
+              <p className="type-read text-muted-foreground">The key stops working {atText(state.now, r.expiresAt)}.</p>
             </div>
           )}
           {!live && <div className="flex flex-wrap items-center gap-x-3 gap-y-1"><StatusBadge status={r.status} /><span className="type-read text-muted-foreground">{review ? "The key no longer works. Security reviews what happened." : "The review is closed."}</span></div>}

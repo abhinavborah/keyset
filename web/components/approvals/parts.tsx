@@ -2,10 +2,10 @@
 import { FileText } from "lucide-react"
 
 import { TierBadge } from "@/components/domain/badges"
+import { requestTitle } from "./title"
 import { PersonAvatar } from "@/components/domain/person"
 import { ToolLogo } from "@/components/domain/tool-logo"
 import { When } from "@/components/domain/when"
-import { verbPhrase } from "@/lib/store"
 import type { AccessRequest } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
@@ -27,12 +27,11 @@ export function ActionBar({ note, children }: { note?: React.ReactNode; children
 }
 
 export function DetailHeader({ r }: { r: AccessRequest }) {
-  const what = verbPhrase(r.asked.title ?? r.asked.sentence)
   return (
-    <header className="flex flex-wrap items-start gap-x-4 gap-y-2">
-      <ToolLogo tool={r.tool} size={52} className="rounded-xl" />
-      <div className="min-w-0 flex-1 basis-60">
-        <h2 className="type-title max-w-none leading-[1]">{first(r.requester)} wants {what}</h2>
+    <header className="flex items-start gap-x-4">
+      <ToolLogo tool={r.tool} size={52} className="shrink-0 rounded-xl" />
+      <div className="min-w-0 flex-1">
+        <h2 className="type-title max-w-none leading-[1.05]">{requestTitle(r)}</h2>
         <p className="type-read mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-muted-foreground">
           <span className="inline-flex items-center gap-1.5"><PersonAvatar name={r.requester} size={20} />{r.requester}, {r.team}</span>
           <span aria-hidden>·</span>
@@ -41,7 +40,7 @@ export function DetailHeader({ r }: { r: AccessRequest }) {
           <span>asked <When iso={r.submittedAt} /></span>
         </p>
       </div>
-      <TierBadge tier={r.tier} />
+      <span className="shrink-0"><TierBadge tier={r.tier} /></span>
     </header>
   )
 }

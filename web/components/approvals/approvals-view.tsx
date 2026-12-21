@@ -6,6 +6,7 @@ import { useState } from "react"
 
 import { DONE, leftLabel } from "./helpers"
 import { RequestDetail } from "./request-detail"
+import { rowTitle } from "./title"
 import { StatusBadge, TierBadge } from "@/components/domain/badges"
 import { CountTabs, EmptyState, SplitPage } from "@/components/domain/page"
 import { PersonAvatar } from "@/components/domain/person"
@@ -27,7 +28,7 @@ function Row({ r, selected, waiting }: { r: AccessRequest; selected: boolean; wa
       <ToolLogo tool={r.tool} size={36} />
       <span className="min-w-0 flex-1">
         <span className="flex items-center justify-between gap-2">
-          <span className="type-label min-w-0 flex-1 truncate">{r.asked.title ?? r.asked.sentence}</span>
+          <span className="type-label min-w-0 flex-1 truncate">{rowTitle(r)}</span>
           <TierBadge tier={r.tier} />
         </span>
         <span className="type-meta mt-1.5 flex items-center justify-between gap-2 text-muted-foreground">
