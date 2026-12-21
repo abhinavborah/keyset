@@ -1,6 +1,6 @@
 import { declineReasons } from "@/lib/core/state"
 import { deadline } from "@/lib/core/reducer"
-import { parseIso } from "@/lib/core/time"
+import { dayText, parseIso } from "@/lib/core/time"
 import type { AccessRequest, AppState, RequestStatus } from "@/lib/types"
 
 /** Whole hours from one mock-clock time to a later one. */
@@ -39,7 +39,7 @@ export function leftLabel(now: string, r: AccessRequest): string {
 export function atText(now: string, iso: string): string {
   const time = iso.slice(11, 16)
   const days = Math.round((Date.parse(`${iso.slice(0, 10)}T00:00:00Z`) - Date.parse(`${now.slice(0, 10)}T00:00:00Z`)) / 864e5)
-  const day = days === 0 ? "today" : days === 1 ? "tomorrow" : days > 1 && days < 7 ? parseIso(iso).toLocaleDateString("en-GB", { weekday: "short", timeZone: "UTC" }) : iso.slice(0, 10)
+  const day = days === 0 ? "today" : days === 1 ? "tomorrow" : days > 1 && days < 7 ? parseIso(iso).toLocaleDateString("en-GB", { weekday: "short", timeZone: "UTC" }) : dayText(now, iso)
   return time ? `${day} at ${time}` : day
 }
 

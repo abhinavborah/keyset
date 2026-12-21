@@ -1,5 +1,6 @@
 "use client"
 import { createContext, useContext, useEffect, useRef, useState } from "react"
+import { dayText } from "@/lib/core/time.ts"
 
 import { X } from "lucide-react"
 import { useRouter } from "next/navigation"
@@ -24,13 +25,13 @@ const ENDED = new Set(["ready", "reused", "declined", "emergency_live", "reviewe
  * The request or claim whose next step moved to someone else because of the last action.
  * A request that ended shows what its requester sees. After an emergency grant the requester can skip to the review.
  */
-const day = (iso: string) => iso.slice(0, 10)
+const day = dayText
 
 /** After a key is issued to its requester: skip to the first reminder. Not for an emergency key, and not for a key with no end date. */
-function skipTo(r: AccessRequest, keys: KeyRecord[]): Handoff {
+function skipTo(r: AccessRequest, keys: KeyRecord[], now: string): Handoff {
   const k = keys.find((x) => x.id === r.issuedKeyId)
   if (r.status !== "ready" || !k || !k.expiresAt || !k.owner) return null
-  return { person: r.requester, text: `${k.id} is ready. It ends on ${day(k.expiresAt)}.`, button: "Skip to its first reminder", skip: k.id, to: "/chat" }
+  return { person: r.requester, text: `${k.id} is ready. It ends on ${day(now, k.expiresAt)}.`, button: "Skip to its first reminder", skip: k.id, to: "/chat" }
 }
 
 /** A clock jump, a person who left, or a renewal sent on: the card that now asks someone else. */
@@ -51,11 +52,11 @@ function cardHandoff(before: Seen, after: Seen, viewer: string): Handoff | undef
     return { person: m.to, text, to: "/claims" }
   }
   const text = k.graceUntil && !k.renewalBy && k.renewalWith === m.to
-    ? `${k.id} passed its end date and is in use. It works until ${day(k.graceUntil)}. ${m.to} renews it or turns it off.`
+    ? `${k.id} passed its end date and is in use. It works until ${day(after.now, k.graceUntil)}. ${m.to} renews it or turns it off.`
     : k.renewal === "with_admin" && k.renewalBy
       ? `${k.renewalBy} asked to renew ${k.id}. It waits on ${m.to}.`
       : k.renewal === "reminded"
-        ? `A reminder for ${k.id} went to ${m.to}. It ends on ${day(k.expiresAt)}.`
+        ? `A reminder for ${k.id} went to ${m.to}. It ends on ${day(after.now, k.expiresAt)}.`
         : `The renewal of ${k.id} waits on ${m.to}.`
   return { person: m.to, text, to: "/chat" }
 }
@@ -71,12 +72,12 @@ function findHandoff(before: Seen, after: Seen, viewer: string): Handoff {
     if (ended) {
       if (ended.requester !== viewer) {
         const what = ended.status === "declined" ? "was declined" : ended.status === "emergency_live" ? "key is live" : "is done"
-        return { person: ended.requester, text: `${ended.id} ${what}. See what ${ended.requester} sees.`, then: skipTo(ended, after.keys) }
+        return { person: ended.requester, text: `${ended.id} ${what}. See what ${ended.requester} sees.`, then: skipTo(ended, after.keys, after.now) }
       }
       if (ended.status === "emergency_live" && ended.security) {
         return { person: ended.security, text: `${ended.id} key is live. Security reviews it the next working day.`, button: `Skip to the review as ${ended.security}`, clock: true }
       }
-      return skipTo(ended, after.keys)
+      return skipTo(ended, after.keys, after.now)
     }
     const r = changed.find((c) => c.waitingOn && c.waitingOn !== viewer)
     if (r) return { person: r.waitingOn, text: `${r.id} now waits on ${r.waitingOn}.` }

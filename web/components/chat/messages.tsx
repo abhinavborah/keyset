@@ -22,6 +22,7 @@ import { actionsForScopes } from "@/lib/core/catalog.ts"
 import { adminsOf } from "@/lib/core/data.ts"
 import { narrowerReason } from "@/lib/core/rules.ts"
 import { RenewActions } from "@/components/keys/renew-actions"
+import { dayText } from "@/lib/core/time.ts"
 import { handoverLine } from "@/components/keys/renew-block"
 import { ago, canDo, scopeText, useStore } from "@/lib/store"
 import type { Action, Grant, KeyRecord, Message } from "@/lib/types"
@@ -61,7 +62,7 @@ const Body = ({ children, className = "" }: { children: React.ReactNode; classNa
 function Msg({ m, text, children }: { m: Message; text?: React.ReactNode; children?: React.ReactNode }) {
   const { state } = useStore()
   const day = ago(state, m.at.slice(0, 10))
-  return <Bubble time={<>{clockOf(m.at)}{day !== "today" && <span title={m.at.slice(0, 10)}>, {day}</span>}</>} text={text}>{children}</Bubble>
+  return <Bubble time={<>{clockOf(m.at)}{day !== "today" && <span title={dayText(state.now, m.at)}>, {day}</span>}</>} text={text}>{children}</Bubble>
 }
 
 const useRequest = (m: Message) => {
@@ -149,7 +150,7 @@ function EmergencyGranted({ m }: { m: Message }) {
             <span className="type-meta text-muted-foreground">{r.id}</span>
             <span className="ml-auto flex gap-1.5"><TierBadge tier={r.tier} /><StatusBadge status={r.status} /></span>
           </div>
-          <p>Key <KeyRef id={r.issuedKeyId} /> ends {ago(state, r.expiresAt)}, <span title={r.expiresAt.slice(0, 10)}>at {clockOf(r.expiresAt)}</span>.</p>
+          <p>Key <KeyRef id={r.issuedKeyId} /> ends {ago(state, r.expiresAt)}, <span title={dayText(state.now, r.expiresAt)}>at {clockOf(r.expiresAt)}</span>.</p>
           {grantList(r.granted)}
           <p className="text-muted-foreground">Told: {told.join(", ")}.</p>
           <p className="text-muted-foreground">Reviewed by <PersonName name={r.security} className="text-foreground" /> on the next working day.</p>
@@ -371,7 +372,7 @@ function ClaimRow({ k }: { k: KeyRecord }) {
         <div className="min-w-0 flex-1 basis-48">
           <KeyIdentity keyRecord={k} />
           <p className="type-meta mt-1 text-muted-foreground">Last used {ago(state, k.lastUsedAt)}</p>
-          {pending && handoverLine(k) && <p className="type-meta mt-1">{handoverLine(k)}</p>}
+          {pending && handoverLine(k, state) && <p className="type-meta mt-1">{handoverLine(k, state)}</p>}
         </div>
         {pending ? (
           <div className="flex flex-wrap items-center gap-2">
@@ -423,10 +424,10 @@ function RenewalMessage({ m }: { m: Message }) {
           <ul className="type-meta space-y-0.5 text-muted-foreground">
             {can && <li>Can: {can}</li>}
             <li>Last used {k.lastUsedAt ? ago(state, k.lastUsedAt) : "never"}</li>
-            {k.expiresAt && <li>{k.status === "active" ? (k.graceUntil ? "Ended on" : "Ends on") : "Ended on"} {k.expiresAt.slice(0, 10)}{k.graceUntil && k.status === "active" ? `. It still works until ${k.graceUntil.slice(0, 10)}.` : ""}</li>}
+            {k.expiresAt && <li>{k.status === "active" ? (k.graceUntil ? "Ended on" : "Ends on") : "Ended on"} {dayText(state.now, k.expiresAt)}{k.graceUntil && k.status === "active" ? `. It still works until ${dayText(state.now, k.graceUntil)}.` : ""}</li>}
             {asking && <li><PersonName name={k.renewalBy} /> asks to renew it.</li>}
           </ul>
-          {handoverLine(k) && <p>{handoverLine(k)}</p>}
+          {handoverLine(k, state) && <p>{handoverLine(k, state)}</p>}
           {open ? <RenewActions k={k} /> : <p className="flex items-start gap-2 text-muted-foreground"><Check aria-hidden size={16} strokeWidth={1.75} className="mt-0.5 shrink-0 text-ok" />{last?.text ?? "This is answered."}</p>}
         </Body>
       </Panel>
