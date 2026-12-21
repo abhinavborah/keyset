@@ -5,7 +5,6 @@ import { HandoffBar, HandoffProvider } from "./handoff-bar"
 import { AppSidebar } from "./app-sidebar"
 import { TopBar } from "./top-bar"
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
-import { Toaster } from "@/components/ui/sonner"
 import { TooltipProvider } from "@/components/ui/tooltip"
 
 /** The panel: one rounded white-ish sheet. Pages fill it. PageBody and SplitPage scroll inside it. */
@@ -34,7 +33,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <Panel>{children}</Panel>
         </HandoffProvider>
       </SidebarProvider>
-      <Toaster position="top-center" theme="light" duration={3000} />
     </TooltipProvider>
   )
 }
