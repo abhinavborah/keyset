@@ -66,7 +66,7 @@ export function ClaimCard({ k, done, onAnswered }: { k: KeyRecord; done: boolean
           {handoverLine(k, state) && <p className="type-label">{handoverLine(k, state)}</p>}
           <div className="flex flex-wrap gap-x-5 gap-y-1.5 text-muted-foreground">
             <FactRow icon={<History aria-hidden size={15} strokeWidth={1.75} />}>{usedSentence(state, k)}</FactRow>
-            <FactRow icon={<PenLine aria-hidden size={15} strokeWidth={1.75} />}>{k.creatorStatus === "left" ? `Made by ${k.createdBy}, who has left Kestrel` : `Made by ${k.createdBy}`}</FactRow>
+            <FactRow icon={<PenLine aria-hidden size={15} strokeWidth={1.75} />}>{(k.creatorStatus === "left" || state.left.includes(k.createdBy)) ? `Made by ${k.createdBy}, who has left Kestrel` : `Made by ${k.createdBy}`}</FactRow>
             <FactRow icon={<Link2 aria-hidden size={15} strokeWidth={1.75} />}>{k.dependsOn ? ifOffText(k.dependsOn) : "Nothing depends on it"}</FactRow>
           </div>
           <p className="type-meta text-muted-foreground">{suggest(state, k)}</p>
