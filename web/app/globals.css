@@ -177,15 +177,8 @@
     @apply font-sans;
     color-scheme: light;
   }
-  /* Option A: thin classic bar. The track is clear, so the page behind it shows. On the landing page that is dark for the height of the painting, then white. */
-  html:has(#top) {
-    scrollbar-width: thin;
-    scrollbar-color: #8a93a8aa transparent;
-    background: #ffffff;
-    /* Chromium paints only a plain colour in the track, so the colour fades from the painting to white as the page scrolls. */
-    @supports (animation-timeline: scroll()) { animation: track-fade linear both; animation-timeline: scroll(root); animation-range: 0 1080px; }
-  }
-  @keyframes track-fade { 0%, 55% { background-color: #0f1a30; } 100% { background-color: #ffffff; } }
+  /* Option B: the landing page draws its own overlay thumb (smooth-scroll.tsx), so the native bar takes no room. */
+  html.overlay-scroll { scrollbar-width: none; }
   body {
     @apply bg-background text-foreground antialiased;
     font-size: var(--size-body);
