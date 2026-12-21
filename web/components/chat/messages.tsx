@@ -1,34 +1,61 @@
 "use client"
+import { Check, KeyRound } from "lucide-react"
 import Link from "next/link"
 import { useState } from "react"
 
 import { allowed, clockOf, isOpen } from "./rules"
-import { RiskMark, StatusBadge, TierBadge } from "@/components/domain/badges"
-import { LedgerRow } from "@/components/domain/ledger"
+import { StatusBadge, TierBadge } from "@/components/domain/badges"
+import { CheckList } from "@/components/domain/check-list"
+import { KeyIdentity } from "@/components/domain/key-identity"
 import { KeyRef, PersonName } from "@/components/domain/people"
-import { StatusTracker } from "@/components/domain/record"
-import { GrantCompare } from "@/components/domain/scope"
+import { Stepper } from "@/components/domain/stepper"
+import { ToolLogo } from "@/components/domain/tool-logo"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import { Textarea } from "@/components/ui/textarea"
 import { adminsOf } from "@/lib/core/data.ts"
 import { narrowerReason } from "@/lib/core/rules.ts"
-import { ago, declineReasons, useStore } from "@/lib/store"
-import type { AccessRequest, Grant, Message } from "@/lib/types"
+import { ago, canDo, declineReasons, useStore } from "@/lib/store"
+import type { Action, Grant, KeyRecord, Message } from "@/lib/types"
 
-function Msg({ m, title, aside, children }: { m: Message; title: React.ReactNode; aside?: React.ReactNode; children?: React.ReactNode }) {
-  const { state } = useStore()
-  const day = ago(state, m.at)
+/** Keybot's avatar tile, shared by every bot message. */
+export function BotAvatar({ size = 26 }: { size?: number }) {
   return (
-    <LedgerRow gutter={<>{clockOf(m.at)}{day !== "today" && <span className="block" title={m.at.slice(0, 10)}>{day}</span>}</>}>
-      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-        <span className="type-label">Keybot</span>
-        <span className="type-label">{title}</span>
-        {aside}
-      </div>
-      <div className="mt-1.5 space-y-3">{children}</div>
-    </LedgerRow>
+    <span aria-hidden className="grid shrink-0 place-items-center rounded-control bg-primary text-primary-foreground" style={{ width: size, height: size }}>
+      <KeyRound size={size * 0.55} strokeWidth={1.75} />
+    </span>
   )
+}
+
+/** A message in the thread: avatar, name, APP tag, time, one line of text, then an optional card. */
+export function Bubble({ time, text, children }: { time: React.ReactNode; text?: React.ReactNode; children?: React.ReactNode }) {
+  return (
+    <div className="flex gap-3">
+      <BotAvatar size={36} />
+      <div className="min-w-0 flex-1">
+        <p className="flex items-baseline gap-2">
+          <span className="type-label">Keybot</span>
+          <span className="type-tag rounded-chip bg-muted px-1.5 text-muted-foreground">APP</span>
+          <span className="type-meta text-muted-foreground">{time}</span>
+        </p>
+        {text && <p className="mt-0.5">{text}</p>}
+        {children}
+      </div>
+    </div>
+  )
+}
+
+const Panel = ({ children, className = "" }: { children: React.ReactNode; className?: string }) => (
+  <div className={`mt-2 overflow-hidden rounded-xl border bg-card shadow-card ${className}`}>{children}</div>
+)
+const Body = ({ children, className = "" }: { children: React.ReactNode; className?: string }) => <div className={`space-y-3 p-4 ${className}`}>{children}</div>
+
+function Msg({ m, text, children }: { m: Message; text?: React.ReactNode; children?: React.ReactNode }) {
+  const { state } = useStore()
+  const day = ago(state, m.at.slice(0, 10))
+  return <Bubble time={<>{clockOf(m.at)}{day !== "today" && <span title={m.at.slice(0, 10)}>, {day}</span>}</>} text={text}>{children}</Bubble>
 }
 
 const useRequest = (m: Message) => {
@@ -36,71 +63,62 @@ const useRequest = (m: Message) => {
   return state.requests.find((r) => r.id === m.requestId)
 }
 
-function CanList({ grant }: { grant: Grant }) {
-  return (
-    <ul className="space-y-1">
-      {grant.can.map((c) => (
-        <li key={c.text} className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span>{c.text}</span>
-          {c.risk && <RiskMark risk={c.risk} />}
-        </li>
-      ))}
-    </ul>
-  )
-}
+const canOf = (g: Grant) => g.can.map((c) => (c.risk ? <span key={c.text}>{c.text} <span className="type-meta text-t3">({c.risk})</span></span> : c.text))
+const grantList = (g: Grant) => <CheckList can={canOf(g)} cannot={g.cannot ? [g.cannot] : []} />
 
-const Fallback = ({ m }: { m: Message }) => (
-  <Msg m={m} title="Notice">
-    <p>{m.text}</p>
-  </Msg>
-)
+const Fallback = ({ m }: { m: Message }) => <Msg m={m} text={m.text} />
 
 function StatusMessage({ m }: { m: Message }) {
   const r = useRequest(m)
   const { state } = useStore()
   if (!r) return <Fallback m={m} />
-  // Only the newest status message of a request carries the live tracker.
+  // Only the newest status message of a request carries the live stepper.
   const latest = state.messages.findLast((x) => x.kind === "status" && x.requestId === r.id)?.id === m.id
   return (
-    <Msg m={m} title={<>Request <span className="type-id">{r.id}</span>, {r.tool}</>} aside={<><TierBadge tier={r.tier} /><StatusBadge status={r.status} who={r.waitingOn || undefined} /></>}>
-      <p>{m.text}</p>
-      {latest && <StatusTracker request={r} />}
+    <Msg m={m} text={m.text}>
+      <Panel>
+        <Body>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+            <ToolLogo tool={r.tool} size={28} />
+            <span className="type-label">Request {r.id}, {r.tool}</span>
+            <span className="ml-auto flex flex-wrap gap-1.5"><TierBadge tier={r.tier} /><StatusBadge status={r.status} who={r.waitingOn || undefined} /></span>
+          </div>
+          {latest && <Stepper request={r} />}
+        </Body>
+      </Panel>
     </Msg>
-  )
-}
-
-function OutcomeBody({ r, m }: { r: AccessRequest; m: Message }) {
-  if (r.status === "declined")
-    return (
-      <>
-        <p>Reason: {r.declineReason}</p>
-        <p className="text-muted-foreground">Next step: {r.declineNextStep}</p>
-      </>
-    )
-  if (r.status === "reused") return <p>{m.text}</p>
-  const narrower = !!r.granted && !!r.narrower && r.granted.scopes === r.narrower.scopes
-  return (
-    <>
-      <p>{narrower ? "You got less than you asked for." : "You got what you asked for."} {r.issuedKeyId && <>Key <KeyRef id={r.issuedKeyId} /> is yours.</>}</p>
-      {narrower && r.narrower ? (
-        <>
-          <p className="text-muted-foreground">{narrowerReason(r.target)}</p>
-          <GrantCompare asked={r.asked} narrower={r.narrower} />
-        </>
-      ) : (
-        r.granted && <CanList grant={r.granted} />
-      )}
-    </>
   )
 }
 
 function OutcomeMessage({ m }: { m: Message }) {
   const r = useRequest(m)
   if (!r) return <Fallback m={m} />
-  const title = r.status === "declined" ? "Request declined" : r.status === "reused" ? "Existing key reused" : r.granted && r.narrower && r.granted.scopes === r.narrower.scopes ? "Approved, narrower" : "Approved"
+  const narrower = !!r.granted && !!r.narrower && r.granted.scopes === r.narrower.scopes
+  const title = r.status === "declined" ? "Request declined" : r.status === "reused" ? "Existing key reused" : narrower ? "Approved, narrower" : "Approved"
   return (
-    <Msg m={m} title={<>{title}, <span className="type-id">{r.id}</span></>} aside={<StatusBadge status={r.status} />}>
-      <OutcomeBody r={r} m={m} />
+    <Msg m={m} text={m.text}>
+      <Panel>
+        <Body>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+            <ToolLogo tool={r.tool} size={28} />
+            <span className="type-section">{title}</span>
+            <span className="type-meta text-muted-foreground">{r.id}</span>
+            <span className="ml-auto"><StatusBadge status={r.status} /></span>
+          </div>
+          {r.status === "declined" ? (
+            <>
+              <p>Reason: {r.declineReason}</p>
+              <p className="text-muted-foreground">Next step: {r.declineNextStep}</p>
+            </>
+          ) : r.status === "reused" ? null : (
+            <>
+              <p>{narrower ? "You got less than you asked for." : "You got what you asked for."} {r.issuedKeyId && <>Key <KeyRef id={r.issuedKeyId} /> is yours.</>}</p>
+              {narrower && <p className="text-muted-foreground">{narrowerReason(r.target)}</p>}
+              {r.granted && grantList(r.granted)}
+            </>
+          )}
+        </Body>
+      </Panel>
     </Msg>
   )
 }
@@ -111,12 +129,21 @@ function EmergencyGranted({ m }: { m: Message }) {
   if (!r || !r.granted) return <Fallback m={m} />
   const told = [...adminsOf(r.tool), "#security-review"]
   return (
-    <Msg m={m} title={<>Emergency key, <span className="type-id">{r.id}</span></>} aside={<><TierBadge tier={r.tier} /><StatusBadge status={r.status} /></>}>
-      <p>Key <KeyRef id={r.issuedKeyId} /> ends <span className="type-id" title={r.expiresAt.slice(0, 10)}>{ago(state, r.expiresAt)} {clockOf(r.expiresAt)}</span>. It cannot be renewed.</p>
-      <CanList grant={r.granted} />
-      {r.granted.cannot && <p className="text-muted-foreground">Cannot: {r.granted.cannot}</p>}
-      <p className="text-muted-foreground">Told: {told.join(", ")}.</p>
-      <p className="text-muted-foreground">Reviewed by <PersonName name={r.security} className="text-foreground" /> on the next working day.</p>
+    <Msg m={m} text={m.text}>
+      <Panel>
+        <Body>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+            <ToolLogo tool={r.tool} size={28} />
+            <span className="type-section">Emergency key</span>
+            <span className="type-meta text-muted-foreground">{r.id}</span>
+            <span className="ml-auto flex gap-1.5"><TierBadge tier={r.tier} /><StatusBadge status={r.status} /></span>
+          </div>
+          <p>Key <KeyRef id={r.issuedKeyId} /> ends <span title={r.expiresAt.slice(0, 10)}>{ago(state, r.expiresAt)} {clockOf(r.expiresAt)}</span>. It cannot be renewed.</p>
+          {grantList(r.granted)}
+          <p className="text-muted-foreground">Told: {told.join(", ")}.</p>
+          <p className="text-muted-foreground">Reviewed by <PersonName name={r.security} className="text-foreground" /> on the next working day.</p>
+        </Body>
+      </Panel>
     </Msg>
   )
 }
@@ -124,14 +151,17 @@ function EmergencyGranted({ m }: { m: Message }) {
 function EmergencyNotice({ m }: { m: Message }) {
   const { state, dispatch } = useStore()
   const k = state.keys.find((x) => x.id === m.keyIds?.[0])
-  const canOff = !!k && allowed(state, { type: "turn_off_key", keyId: k.id })
+  const off = k ? canDo(state, { type: "turn_off_key", keyId: k.id }) : null
   return (
-    <Msg m={m} title="Emergency key in use" aside={k && <StatusBadge status={k.status} />}>
-      <p>{m.text}</p>
-      {canOff && k && (
-        <Button variant="destructive" onClick={() => dispatch({ type: "turn_off_key", keyId: k.id })}>
-          Turn off now
-        </Button>
+    <Msg m={m} text={m.text}>
+      {k && (
+        <Panel>
+          <Body className="flex flex-wrap items-center gap-3">
+            <KeyIdentity keyRecord={k} />
+            <StatusBadge status={k.status} />
+            {off?.ok && <Button className="ml-auto" variant="destructive" onClick={() => dispatch({ type: "turn_off_key", keyId: k.id })}>Turn off now</Button>}
+          </Body>
+        </Panel>
       )}
     </Msg>
   )
@@ -143,21 +173,28 @@ function OwnerAsk({ m }: { m: Message }) {
   if (!r) return <Fallback m={m} />
   const open = isOpen(state, m)
   return (
-    <Msg m={m} title={<>Add a service to a key, <span className="type-id">{r.id}</span></>} aside={<StatusBadge status={r.status} who={open ? undefined : r.waitingOn || undefined} />}>
-      <p>{m.text}</p>
-      {open ? (
-        <>
-          <p className="text-muted-foreground">
-            Please answer in time: the target is {r.targetTime}. If you do not, it goes to <PersonName name={r.toolAdmin} className="text-foreground" /> as a new-key request.
-          </p>
-          <div className="flex flex-wrap gap-2">
-            <Button onClick={() => dispatch({ type: "owner_reply", requestId: r.id, accept: true })}>Add the service</Button>
-            <Button variant="outline" onClick={() => dispatch({ type: "owner_reply", requestId: r.id, accept: false })}>No, send a new-key request</Button>
+    <Msg m={m} text={m.text}>
+      <Panel>
+        <Body>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+            <ToolLogo tool={r.tool} size={28} />
+            <span className="type-section">Add a service to a key</span>
+            <span className="type-meta text-muted-foreground">{r.id}</span>
+            <span className="ml-auto"><StatusBadge status={r.status} who={open ? undefined : r.waitingOn || undefined} /></span>
           </div>
-        </>
-      ) : (
-        <p className="text-muted-foreground">{r.status === "reused" ? "You agreed. No new key was made." : "This is answered."}</p>
-      )}
+          {open ? (
+            <>
+              <p className="text-muted-foreground">Please answer in time: the target is {r.targetTime}. If you do not, it goes to <PersonName name={r.toolAdmin} className="text-foreground" /> as a new-key request.</p>
+              <div className="flex flex-wrap gap-2">
+                <Button onClick={() => dispatch({ type: "owner_reply", requestId: r.id, accept: true })}><Check aria-hidden />Add the service</Button>
+                <Button variant="outline" onClick={() => dispatch({ type: "owner_reply", requestId: r.id, accept: false })}>No, send a new-key request</Button>
+              </div>
+            </>
+          ) : (
+            <p className="text-muted-foreground">{r.status === "reused" ? "You agreed. No new key was made." : "This is answered."}</p>
+          )}
+        </Body>
+      </Panel>
     </Msg>
   )
 }
@@ -177,51 +214,59 @@ function DecisionCard({ m }: { m: Message }) {
     if (choice === "" || !pick) return setError("Choose a reason. The requester sees it.")
     dispatch({ type: "decline", requestId: r.id, reason: pick.reason, nextStep: pick.nextStep })
   }
+  const shown = open && r.narrower ? r.narrower : r.asked
   return (
-    <Msg m={m} title={<><PersonName name={r.requester} /> asks for a {r.tool} key</>} aside={<TierBadge tier={r.tier} long />}>
-      <div className="space-y-1">
-        <CanList grant={r.asked} />
-        <p className="text-muted-foreground">Target: {r.target}. Time: {r.asked.duration}.</p>
-      </div>
-      <p>{r.tierReason}</p>
-      {r.narrower && open && (
-        <div>
-          <p><span className="type-label">Narrower, suggested:</span> {r.narrower.title ?? r.narrower.sentence}</p>
-          {r.narrower.cannot && <p className="text-muted-foreground">Cannot: {r.narrower.cannot}</p>}
-          <p className="text-muted-foreground">{narrowerReason(r.target)}</p>
-        </div>
-      )}
-      {open && !declining && (
-        <div className="flex flex-wrap gap-2">
-          {canNarrower && <Button onClick={() => dispatch({ type: "approve", requestId: r.id, grant: "narrower" })}>Approve narrower</Button>}
-          <Button variant={canNarrower ? "outline" : "default"} onClick={() => dispatch({ type: "approve", requestId: r.id, grant: "asked" })}>Approve as asked</Button>
-          <Button variant="outline" onClick={() => setDeclining(true)}>Decline with a reason</Button>
-          <Button asChild variant="ghost"><Link href={`/approvals?id=${r.id}`}>Open in Approvals</Link></Button>
-        </div>
-      )}
-      {open && declining && (
-        <fieldset className="space-y-2">
-          <legend className="type-label mb-1">Why decline?</legend>
-          <RadioGroup value={choice} onValueChange={(v) => { setChoice(v); setError("") }} aria-invalid={!!error} aria-describedby={error ? `dec-${m.id}` : undefined}>
-            {reasons.map((x, i) => (
-              <div key={x.reason} className="flex items-start gap-2">
-                <RadioGroupItem id={`dec-${m.id}-${i}`} value={String(i)} className="mt-0.5" />
-                <Label htmlFor={`dec-${m.id}-${i}`} className="block font-normal">{x.reason}<span className="type-meta block text-muted-foreground">{x.nextStep}</span></Label>
-              </div>
-            ))}
-          </RadioGroup>
-          {error && <p id={`dec-${m.id}`} role="alert" className="type-meta text-bad">{error}</p>}
-          <div className="flex flex-wrap gap-2">
-            <Button variant="destructive" onClick={decline}>Decline and tell {r.requester}</Button>
-            <Button variant="ghost" onClick={() => { setDeclining(false); setError("") }}>Back</Button>
+    <Msg m={m} text={<><PersonName name={r.requester} /> asks for a {r.tool} key. {open ? "You decide, then security." : ""}</>}>
+      <Panel>
+        <div className="flex items-start gap-3 p-4">
+          <ToolLogo tool={r.tool} size={36} />
+          <div className="min-w-0 flex-1">
+            <h3 className="type-section">{r.asked.title ?? r.asked.sentence}</h3>
+            <p className="text-muted-foreground">Target {r.target}, {r.asked.duration}</p>
           </div>
-        </fieldset>
-      )}
-      {!open && (
-        <p className="flex flex-wrap items-baseline gap-x-2 text-muted-foreground">
-          {r.status === "declined" ? <>Declined. Reason: {r.declineReason}.</> : <>Answered. <StatusBadge status={r.status} who={r.waitingOn || undefined} /></>}
-        </p>
-      )}
+          <TierBadge tier={r.tier} />
+        </div>
+        {open && (
+          <div className="space-y-3 border-t bg-muted/50 p-4">
+            <p className="type-label">{r.narrower ? `Suggested: ${r.narrower.title ?? r.narrower.sentence}` : "As asked"}</p>
+            {r.narrower && <p className="type-meta text-muted-foreground">{narrowerReason(r.target)}</p>}
+            {grantList(shown)}
+            <p className="type-meta text-muted-foreground">{r.tierReason}</p>
+          </div>
+        )}
+        {open && !declining && (
+          <div className="flex flex-wrap items-center gap-2 border-t p-4">
+            {canNarrower && <Button onClick={() => dispatch({ type: "approve", requestId: r.id, grant: "narrower" })}><Check aria-hidden />Approve narrower</Button>}
+            <Button variant={canNarrower ? "outline" : "default"} onClick={() => dispatch({ type: "approve", requestId: r.id, grant: "asked" })}>{canNarrower ? "Approve as asked" : <><Check aria-hidden />Approve as asked</>}</Button>
+            <Button variant="destructive" onClick={() => setDeclining(true)}>Decline</Button>
+            <Button asChild variant="ghost" className="ml-auto"><Link href={`/approvals?id=${r.id}`}>Details</Link></Button>
+          </div>
+        )}
+        {open && declining && (
+          <fieldset className="space-y-2 border-t p-4">
+            <legend className="type-label mb-1">Why decline?</legend>
+            <RadioGroup value={choice} onValueChange={(v) => { setChoice(v); setError("") }} aria-invalid={!!error} aria-describedby={error ? `dec-${m.id}` : undefined}>
+              {reasons.map((x, i) => (
+                <div key={x.reason} className="flex items-start gap-2">
+                  <RadioGroupItem id={`dec-${m.id}-${i}`} value={String(i)} className="mt-0.5" />
+                  <Label htmlFor={`dec-${m.id}-${i}`} className="block font-normal">{x.reason}<span className="type-meta block text-muted-foreground">{x.nextStep}</span></Label>
+                </div>
+              ))}
+            </RadioGroup>
+            {error && <p id={`dec-${m.id}`} role="alert" className="type-meta text-bad">{error}</p>}
+            <div className="flex flex-wrap gap-2">
+              <Button variant="destructive" onClick={decline}>Decline and tell {r.requester}</Button>
+              <Button variant="ghost" onClick={() => { setDeclining(false); setError("") }}>Back</Button>
+            </div>
+          </fieldset>
+        )}
+        {!open && (
+          <div className="space-y-1 border-t p-4">
+            <p className="flex flex-wrap items-center gap-2"><StatusBadge status={r.status} who={r.waitingOn || undefined} /></p>
+            {r.status === "declined" && <p className="text-muted-foreground">Reason: {r.declineReason}</p>}
+          </div>
+        )}
+      </Panel>
     </Msg>
   )
 }
@@ -231,34 +276,113 @@ function ReviewCard({ m }: { m: Message }) {
   const r = useRequest(m)
   if (!r) return <Fallback m={m} />
   const open = isOpen(state, m)
-  const canMark = allowed(state, { type: "mark_reviewed", requestId: r.id })
+  const mark = canDo(state, { type: "mark_reviewed", requestId: r.id })
   return (
-    <Msg m={m} title={<>Emergency review, <span className="type-id">{r.id}</span></>} aside={<StatusBadge status={r.status} who={r.status === "emergency_ended" ? r.waitingOn : undefined} />}>
-      <p>{m.text}</p>
-      {open && canMark && <Button onClick={() => dispatch({ type: "mark_reviewed", requestId: r.id })}>Mark reviewed</Button>}
-      {open && !canMark && <p className="text-bad">This review cannot close yet. Key <KeyRef id={r.relatedKey} /> has no owner. Give it one in Keys first.</p>}
+    <Msg m={m} text={m.text}>
+      <Panel>
+        <Body>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+            <ToolLogo tool={r.tool} size={28} />
+            <span className="type-section">Emergency review</span>
+            <span className="type-meta text-muted-foreground">{r.id}</span>
+            <span className="ml-auto"><StatusBadge status={r.status} who={r.status === "emergency_ended" ? r.waitingOn : undefined} /></span>
+          </div>
+          {open && mark.ok && <Button onClick={() => dispatch({ type: "mark_reviewed", requestId: r.id })}><Check aria-hidden />Mark reviewed</Button>}
+          {open && !mark.ok && <p className="text-bad">{mark.reason}</p>}
+        </Body>
+      </Panel>
     </Msg>
+  )
+}
+
+/** The days a kept key may live. Matches the claim action. */
+const KEEP_DAYS = ["90", "30"] as const
+
+function KeepPopover({ k, disabled }: { k: KeyRecord; disabled: boolean }) {
+  const { dispatch } = useStore()
+  const [open, setOpen] = useState(false)
+  const [purpose, setPurpose] = useState("")
+  const [days, setDays] = useState<(typeof KEEP_DAYS)[number]>("90")
+  const [touched, setTouched] = useState(false)
+  const missing = touched && !purpose.trim()
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault()
+    setTouched(true)
+    if (!purpose.trim()) return document.getElementById(`keep-${k.id}`)?.focus()
+    dispatch({ type: "claim_keep", keyId: k.id, purpose: purpose.trim(), expiresInDays: Number(days) as 30 | 90 })
+    setOpen(false)
+  }
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild><Button variant="outline" disabled={disabled}>Keep</Button></PopoverTrigger>
+      <PopoverContent align="end" className="w-80">
+        <form noValidate onSubmit={submit} className="space-y-3">
+          <p className="type-label">Keep {k.name}</p>
+          <div className="space-y-1.5">
+            <Label htmlFor={`keep-${k.id}`}>What is it for?</Label>
+            <Textarea id={`keep-${k.id}`} rows={2} aria-invalid={missing} aria-describedby={missing ? `keep-${k.id}-err` : undefined} value={purpose} onChange={(e) => setPurpose(e.target.value)} />
+            {missing && <p id={`keep-${k.id}-err`} role="alert" className="type-meta text-bad">Say what the key is for.</p>}
+          </div>
+          <fieldset className="space-y-1.5">
+            <legend className="type-label mb-1">Keep it for</legend>
+            <RadioGroup value={days} onValueChange={(v) => setDays(v as typeof days)}>
+              {KEEP_DAYS.map((d) => (
+                <div key={d} className="flex items-center gap-2"><RadioGroupItem id={`keep-${k.id}-${d}`} value={d} /><Label htmlFor={`keep-${k.id}-${d}`} className="font-normal">{d} days</Label></div>
+              ))}
+            </RadioGroup>
+          </fieldset>
+          <Button type="submit" className="w-full">Keep this key</Button>
+        </form>
+      </PopoverContent>
+    </Popover>
+  )
+}
+
+function ClaimRow({ k }: { k: KeyRecord }) {
+  const { state, dispatch } = useStore()
+  const pending = (k.claim === "waiting" || k.claim === "escalated") && k.claimWith === state.viewer
+  const off = canDo(state, { type: "turn_off_key", keyId: k.id })
+  const notMine = canDo(state, { type: "claim_not_mine", keyId: k.id })
+  const keep = canDo(state, { type: "claim_keep", keyId: k.id, purpose: "check", expiresInDays: 90 } as Action)
+  const refusal = [off, notMine, keep].find((x) => !x.ok)
+  const last = k.history[k.history.length - 1]
+  return (
+    <li className="p-4">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <div className="min-w-0 flex-1 basis-48">
+          <KeyIdentity keyRecord={k} />
+          <p className="type-meta mt-1 text-muted-foreground">Last used {ago(state, k.lastUsedAt)}</p>
+        </div>
+        {pending ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <Button variant="destructive" disabled={!off.ok} onClick={() => dispatch({ type: "turn_off_key", keyId: k.id })}>Turn off</Button>
+            <KeepPopover k={k} disabled={!keep.ok} />
+            <Button variant="ghost" disabled={!notMine.ok} onClick={() => dispatch({ type: "claim_not_mine", keyId: k.id })}>Not mine</Button>
+          </div>
+        ) : (
+          <p className="flex items-center gap-2 text-muted-foreground"><StatusBadge status={k.status} />{last?.text}</p>
+        )}
+      </div>
+      {pending && refusal && !refusal.ok && <p className="type-meta mt-2 text-muted-foreground">{refusal.reason}</p>}
+    </li>
   )
 }
 
 function ClaimMessage({ m }: { m: Message }) {
   const { state } = useStore()
-  const open = isOpen(state, m)
+  const keys = (m.keyIds ?? []).map((id) => state.keys.find((k) => k.id === id)).filter((k): k is KeyRecord => !!k)
   return (
-    <Msg m={m} title="Keys need an owner">
-      <p>{m.text}</p>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-        {open ? <Button asChild variant="outline"><Link href="/claims">Open in Claims</Link></Button> : <span className="text-muted-foreground">Answered in Claims.</span>}
-      </div>
+    <Msg m={m} text={m.text}>
+      {keys.length > 0 && (
+        <Panel>
+          <ul className="divide-y">{keys.map((k) => <ClaimRow key={k.id} k={k} />)}</ul>
+        </Panel>
+      )}
     </Msg>
   )
 }
 
-const InfoMessage = ({ m }: { m: Message }) => (
-  <Msg m={m} title="Update">
-    <p>{m.text}</p>
-  </Msg>
-)
+const InfoMessage = ({ m }: { m: Message }) => <Msg m={m} text={m.text} />
 
 /** One component per MessageKind. Each renders live from the request or key it points to. */
 const views: Record<Message["kind"], (p: { m: Message }) => React.ReactNode> = {

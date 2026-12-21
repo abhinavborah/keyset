@@ -1,120 +1,196 @@
 "use client"
+import { Hash, Plus } from "lucide-react"
+import { useRouter } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
 
-import { MessageView } from "./messages"
+import { Composer } from "./composer"
+import { replyTo, type Offer } from "./keybot"
+import { BotAvatar, Bubble, MessageView } from "./messages"
 import { RequestForm } from "./request-form"
-import { isOpen } from "./rules"
-import { EmptyState, PageHeader } from "@/components/domain/page"
-import { LedgerList } from "@/components/domain/ledger"
+import { clockOf, isOpen } from "./rules"
+import { EmptyState, SearchInput, SplitPage } from "@/components/domain/page"
+import { PersonAvatar } from "@/components/domain/person"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { emptyDraft, messagesFor, rolesOf, tools, useStore } from "@/lib/store"
-import type { RequestDraft } from "@/lib/types"
+import { ago, emptyDraft, messagesFor, presets, rolesOf, useStore } from "@/lib/store"
+import type { Message, RequestDraft } from "@/lib/types"
+import { cn } from "@/lib/utils"
 
 const CHANNEL = "#security-review"
 type Room = "Keybot" | typeof CHANNEL
 
+/** A message typed in this session, with Keybot's reply. It lives in the page, not in the store. */
+type Local = { id: string; at: string; from: "me" | "bot"; text: string; offer?: Offer }
+
+function RoomIcon({ room, size = 40 }: { room: Room; size?: number }) {
+  if (room === "Keybot") return <BotAvatar size={size} />
+  return (
+    <span aria-hidden className="grid shrink-0 place-items-center rounded-control bg-muted text-muted-foreground" style={{ width: size, height: size }}>
+      <Hash size={size * 0.45} strokeWidth={1.75} />
+    </span>
+  )
+}
+
 export function ChatView() {
   const { state, dispatch } = useStore()
+  const router = useRouter()
   const me = state.viewer
   const roles = rolesOf(me)
   const seesChannel = roles.security || roles.toolAdminOf.length > 0
   const [picked, setPicked] = useState<Room>("Keybot")
   const room: Room = picked === CHANNEL && seesChannel ? CHANNEL : "Keybot"
+  const [showDetail, setShowDetail] = useState(false)
+  const [query, setQuery] = useState("")
   const [formOpen, setFormOpen] = useState(false)
   const [seed, setSeed] = useState<RequestDraft | null>(null)
-  const [text, setText] = useState("")
-  const [hint, setHint] = useState("")
-  const endRef = useRef<HTMLDivElement>(null)
+  const [local, setLocal] = useState<Local[]>([])
+  const scroller = useRef<HTMLDivElement>(null)
 
   const dmMessages = messagesFor(state, me)
   const channelMessages = messagesFor(state, CHANNEL)
-  const messages = room === "Keybot" ? dmMessages : channelMessages
-  const dmOpen = dmMessages.filter((m) => isOpen(state, m)).length
-  const channelOpen = seesChannel ? channelMessages.filter((m) => isOpen(state, m)).length : 0
-  // The same review can sit in the DM and the channel: count it once.
-  const total = new Set([...dmMessages, ...(seesChannel ? channelMessages : [])].filter((m) => isOpen(state, m)).map((m) => m.requestId ?? m.id)).size
+  const messages: Message[] = room === "Keybot" ? dmMessages : channelMessages
+  const openCount = (list: Message[]) => list.filter((m) => isOpen(state, m)).length
 
   // A draft from the try panel opens the form filled in.
   const open = formOpen || !!state.draft
   const initial = state.draft ?? seed ?? emptyDraft(me)
-  const openForm = (tool = "") => {
-    setSeed(tool ? { ...emptyDraft(me), tool } : null)
+  const openForm = (draft: RequestDraft | null = null) => {
+    setSeed(draft)
     setFormOpen(true)
   }
+  const openFor = (tool?: string) => openForm(tool ? { ...emptyDraft(me), tool } : null)
   const close = () => {
     setFormOpen(false)
     setSeed(null)
     if (state.draft) dispatch({ type: "set_draft", draft: null })
   }
 
-  const lastCount = useRef(messages.length)
+  const shown = room === "Keybot" ? local : []
+  const last = messages.length + shown.length
   useEffect(() => {
-    if (messages.length > lastCount.current) endRef.current?.scrollIntoView({ block: "nearest" })
-    lastCount.current = messages.length
-  }, [messages.length])
+    const el = scroller.current
+    if (el) el.scrollTop = el.scrollHeight
+  }, [last, room, showDetail])
 
-  const send = (e: React.FormEvent) => {
-    e.preventDefault()
-    const t = text.trim()
-    if (!t) return
-    const m = t.match(/^\/newkey(?:\s+(.*))?$/i)
-    if (!m) return setHint("Keybot only takes /newkey for now. Type /newkey and a tool name, or press Request a key.")
-    const name = (m[1] ?? "").trim().toLowerCase()
-    const tool = tools.find((x) => x.toLowerCase() === name) ?? (name ? tools.find((x) => x.toLowerCase().startsWith(name)) : undefined)
-    setHint(name && !tool ? `No tool called "${m[1]}". Choose one in the form.` : "")
-    setText("")
-    openForm(tool)
+  const send = (text: string) => {
+    const at = state.now
+    const r = replyTo(text)
+    setLocal((l) => [...l, { id: `me-${l.length}`, at, from: "me", text }, { id: `bot-${l.length}`, at, from: "bot", text: r.text, offer: r.offer }])
   }
+  const doOffer = (o: Offer) => (o.kind === "form" ? openFor(o.tool) : router.push("/keys"))
 
-  const rooms: { id: Room; label: string; count: number }[] = [{ id: "Keybot", label: "Keybot", count: dmOpen }, ...(seesChannel ? [{ id: CHANNEL as Room, label: CHANNEL, count: channelOpen }] : [])]
+  const rooms = ([{ id: "Keybot", list: dmMessages, line: "Asks, answers and reminders about API keys" }, ...(seesChannel ? [{ id: CHANNEL, list: channelMessages, line: "Emergency keys and their reviews" }] : [])] as { id: Room; list: Message[]; line: string }[]).filter((r) => {
+    const q = query.trim().toLowerCase()
+    return !q || r.id.toLowerCase().includes(q) || r.list.some((m) => m.text.toLowerCase().includes(q))
+  })
 
-  return (
+  const list = (
     <>
-      <PageHeader
-        title={total > 0 ? `${total} ${total === 1 ? "item needs" : "items need"} your answer` : "Nothing in chat needs your answer"}
-        description="Ask Keybot for a key and follow the outcome here. Answers to Keybot also come here."
-        actions={<Button onClick={() => openForm()}>Request a key</Button>}
-      />
-      <div className="grid gap-x-8 gap-y-4 md:grid-cols-[13rem_minmax(0,1fr)]">
-        <nav aria-label="Conversations" className="grid grid-cols-2 gap-1 self-start md:grid-cols-1">
-          {rooms.map((r) => (
+      <div className="flex items-center justify-between gap-2 px-5 pt-[22px] pb-3">
+        <h1 className="type-title">Chat</h1>
+        <Button variant="outline" size="icon" aria-label="Request a key" onClick={() => openForm()}><Plus aria-hidden /></Button>
+      </div>
+      <div className="px-4 pb-3"><SearchInput value={query} onChange={setQuery} placeholder="Search chats" /></div>
+      <nav aria-label="Conversations" className="min-h-0 flex-1 space-y-1 overflow-y-auto px-3 pb-[calc(1rem+var(--handoff-space,0px))]">
+        {rooms.map((r) => {
+          const lastMsg = r.list[r.list.length - 1]
+          const count = openCount(r.list)
+          return (
             <button
               key={r.id}
               type="button"
               aria-current={room === r.id}
-              onClick={() => setPicked(r.id)}
-              className="motion-state flex min-h-[38px] items-baseline justify-between gap-2 rounded-control px-3 py-2 text-left hover:bg-muted aria-[current=true]:bg-sidebar-accent aria-[current=true]:font-[530]"
+              onClick={() => { setPicked(r.id); setShowDetail(true) }}
+              className="motion-state flex w-full items-center gap-3 rounded-xl p-2.5 text-left hover:bg-muted aria-[current=true]:bg-muted"
             >
-              <span className="truncate">{r.label}</span>
-              {r.count > 0 && <span className="type-id text-foreground">{r.count}<span className="sr-only"> unanswered</span></span>}
+              <RoomIcon room={r.id} />
+              <span className="min-w-0 flex-1">
+                <span className="flex items-baseline justify-between gap-2">
+                  <span className="type-label truncate">{r.id}</span>
+                  {lastMsg && <span className="type-meta shrink-0 text-muted-foreground">{clockOf(lastMsg.at)}</span>}
+                </span>
+                <span className="flex items-center justify-between gap-2">
+                  <span className="truncate text-muted-foreground">{lastMsg?.text ?? "No messages yet"}</span>
+                  {count > 0 && <span className="type-tag grid size-5 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground">{count}<span className="sr-only"> unanswered</span></span>}
+                </span>
+              </span>
             </button>
-          ))}
-        </nav>
+          )
+        })}
+        {rooms.length === 0 && <p className="px-3 py-6 text-center text-muted-foreground">No chat matches.</p>}
+      </nav>
+    </>
+  )
 
-        <section aria-label={room === "Keybot" ? "Chat with Keybot" : `Channel ${CHANNEL}`} className="min-w-0">
-          {messages.length === 0 ? (
-            <EmptyState title="No messages yet" description={room === "Keybot" ? "Type /newkey below or press Request a key. Keybot answers here." : "Emergency keys and their reviews show here."} />
-          ) : (
-            <LedgerList className="border-t-0">
-              {messages.map((m) => <MessageView key={m.id} m={m} />)}
-            </LedgerList>
-          )}
-          <div ref={endRef} />
-          {room === "Keybot" ? (
-            <form onSubmit={send} className="sticky bottom-0 mt-4 space-y-1.5 border-t bg-background py-3">
-              <div className="flex gap-2">
-                <Input aria-label="Message Keybot" placeholder="Message Keybot, or type /newkey" value={text} onChange={(e) => { setText(e.target.value); setHint("") }} autoComplete="off" />
-                <Button type="submit" variant="outline">Send</Button>
-              </div>
-              {hint && <p role="status" className="type-meta text-muted-foreground">{hint}</p>}
-            </form>
-          ) : (
-            <p className="type-meta mt-4 border-t pt-3 text-muted-foreground">This channel is read only. Act on a message in its own card.</p>
-          )}
-        </section>
+  const days: { day: string; items: Message[] }[] = []
+  for (const m of messages) {
+    const d = m.at.slice(0, 10)
+    if (days[days.length - 1]?.day !== d) days.push({ day: d, items: [] })
+    days[days.length - 1].items.push(m)
+  }
+  const label = (iso: string) => {
+    const a = ago(state, iso.slice(0, 10))
+    return a === "today" ? "Today" : a.charAt(0).toUpperCase() + a.slice(1)
+  }
+
+  const detail = (
+    <>
+      <header className="flex items-center gap-3 border-b px-5 py-3 md:px-[34px]">
+        <RoomIcon room={room} />
+        <div className="min-w-0 flex-1">
+          <h2 className="type-label truncate">{room}</h2>
+          <p className="truncate text-muted-foreground">{room === "Keybot" ? "Asks, answers and reminders about API keys" : "Emergency keys and their reviews"}</p>
+        </div>
+        <Button variant="outline" onClick={() => openForm()}><Plus aria-hidden />Request a key</Button>
+      </header>
+      <div ref={scroller} aria-label={room === "Keybot" ? "Chat with Keybot" : `Channel ${CHANNEL}`} role="log" className="flex min-h-0 flex-1 flex-col overflow-y-auto px-5 py-4 md:px-[34px]">
+        {messages.length === 0 && shown.length === 0 ? (
+          <div className="my-auto">
+            <EmptyState
+              art="mailbox"
+              title="No messages yet"
+              description={room === "Keybot" ? "Start with one of these, or type / below." : "Emergency keys and their reviews show here."}
+              action={room === "Keybot" && (
+                <div className="flex flex-wrap justify-center gap-2">
+                  {presets.slice(0, 3).map((p) => <Button key={p.id} variant="outline" onClick={() => openForm(p.draft)}>{p.title}</Button>)}
+                </div>
+              )}
+            />
+          </div>
+        ) : (
+          <div className="mt-auto space-y-6">
+            {days.map((g) => (
+              <section key={g.day} aria-label={label(g.items[0].at)} className="space-y-6">
+                <div className="flex items-center gap-4 text-muted-foreground"><span className="h-px flex-1 bg-border" /><span className="type-meta">{label(g.items[0].at)}</span><span className="h-px flex-1 bg-border" /></div>
+                {g.items.map((m) => <MessageView key={m.id} m={m} />)}
+              </section>
+            ))}
+            {shown.map((l) =>
+              l.from === "bot" ? (
+                <Bubble key={l.id} time={clockOf(l.at)} text={l.text}>
+                  {l.offer && <Button className="mt-2" variant="outline" onClick={() => doOffer(l.offer!)}>{l.offer.kind === "keys" ? "Open Keys" : l.offer.tool ? `Request a ${l.offer.tool} key` : "Request a key"}</Button>}
+                </Bubble>
+              ) : (
+                <div key={l.id} className="flex gap-3">
+                  <PersonAvatar name={me} size={36} />
+                  <div className="min-w-0"><p className="flex items-baseline gap-2"><span className="type-label">{me}</span><span className="type-meta text-muted-foreground">{clockOf(l.at)}</span></p><p className={cn("mt-0.5 break-words whitespace-pre-wrap")}>{l.text}</p></div>
+                </div>
+              ),
+            )}
+          </div>
+        )}
       </div>
-      {open && <RequestForm initial={initial} onClose={close} onDone={() => { setFormOpen(false); setSeed(null); setPicked("Keybot") }} />}
+      {room === "Keybot" ? (
+        <Composer onSend={send} onCommand={(cmd, tool) => (cmd === "newkey" ? openFor(tool) : router.push("/keys"))} />
+      ) : (
+        <p className="type-meta border-t px-5 py-3 pb-[calc(0.75rem+var(--handoff-space,0px))] text-muted-foreground md:px-[34px]">This channel is read only. Act on a message in its own card.</p>
+      )}
+    </>
+  )
+
+  return (
+    <>
+      <SplitPage list={list} detail={detail} showDetail={showDetail} onBack={() => setShowDetail(false)} listWidth={348} />
+      {open && <RequestForm initial={initial} onClose={close} onDone={() => { setFormOpen(false); setSeed(null); setPicked("Keybot"); setShowDetail(true) }} />}
     </>
   )
 }
