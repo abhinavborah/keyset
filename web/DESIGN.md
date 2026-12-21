@@ -70,11 +70,11 @@ Short, mostly once, only on things that change or that you point at. `enter` and
 All pictures are WebP. Each painting has a small file for phones (`_sm`). Logos and the tab icon are SVG.
 
 ## Landing bar, footer and mark
-- `BrandMark` (`components/brand-mark.tsx`): a sun cut from the harbour painting (`mark.webp`), with a dark keyhole. The same everywhere: landing bar, sidebar, product picture and tab icon. No tile behind it.
+- `BrandMark` (`components/brand-mark.tsx`, chosen by the user on 21 Dec 2026): a flat seal with fourteen lobes, like sun rays, and a keyhole. One colour, the colour of the text next to it. Never gold, never a picture, no tile behind it. The tab icon is the same shape and turns light in a dark browser.
 - `SiteHeader`: mark and name on the left; Product, How it works, Old keys and one button on the right. No box over the painting. After 24 px of scroll it becomes a narrower white bar that floats. "Product" opens a menu with the five app pages and one painting. Radix NavigationMenu, so it works with the keyboard. No gold and no filled navy bar.
 - `SiteFooter`: ink with paper grain (`nightfall`). A two-line closing line, one quiet link and one white button; a rule; one row with a sentence and real links only; then the name from edge to edge, filled with the harbour painting (`WideWordmark` measures the letters, so any name fits). The painting does not move. No scroll motion, reflection, water, glow or horizon line: the user rejected them on 21 Dec 2026. Picture credits are on `/credits`.
 - The product name comes from `lib/brand.ts` only.
-- Name: Keyset (key + sunset). Set only in Gloock (Google Fonts, OFL, `type-wordmark`), never in Newsreader. Melodrama was tried and dropped: its thin "t" read as an "l". Line: "Every key has a sunset."
+- Name: Keyset (key + sunset). Set only in Gambarino (Fontshare, free licence, `app/fonts`, `type-wordmark`), chosen by the user on 21 Dec 2026. Use Gambarino for nothing else. Tried and dropped: Melodrama (its thin "t" read as an "l") and Gloock. Line: "Every key has a sunset."
 - Hero grain: `film` (`public/film.webp`, seamless, overlay blend at 0.18). Do not go above 0.25: it dirties the ropes and dulls the sunset.
 - Filled buttons have one edge: no border colour and no inner light line (`bg-origin-border`, transparent border). Two edges on one curve look jagged at the corners. Controls use a 10 px radius.
 - Long lists (over about 10 items) always have a search field. Use `Picker` (`components/domain/picker.tsx`) in forms and `score` (`lib/search.ts`) to filter a page. It finds starts of words in any order, one small typo, and related words (billing finds Stripe).

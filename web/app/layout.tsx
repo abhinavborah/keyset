@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next"
-import { Fragment_Mono, Gloock, Newsreader } from "next/font/google"
+import { Fragment_Mono, Newsreader } from "next/font/google"
 import localFont from "next/font/local"
 
 import "./globals.css"
@@ -9,7 +9,7 @@ import { BRAND } from "@/lib/brand"
 const sans = localFont({ src: "./fonts/Switzer-Variable.woff2", variable: "--font-sans", weight: "100 900", display: "swap" })
 const serif = Newsreader({ subsets: ["latin"], variable: "--font-serif", axes: ["opsz"], weight: "variable", display: "swap" })
 // Only for the product name.
-const mark = Gloock({ subsets: ["latin"], variable: "--font-mark", weight: "400", display: "swap" })
+const mark = localFont({ src: "./fonts/Gambarino-Regular.woff2", variable: "--font-mark", weight: "400", display: "swap" })
 // Mono only for raw permission names and the typed /newkey command.
 const mono = Fragment_Mono({ subsets: ["latin"], variable: "--font-mono", weight: "400" })
 

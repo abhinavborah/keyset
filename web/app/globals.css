@@ -155,7 +155,7 @@
   --size-title: 37px;
   --size-title-phone: 29px;
   --size-section: 20px;
-  --size-wordmark: 21px;
+  --size-wordmark: 24px;
   --weight-body: 420;
   --weight-strong: 530;
   --weight-title: 400;
@@ -234,7 +234,7 @@
 
 @utility type-title { font-family: var(--font-display); font-optical-sizing: auto; font-size: var(--size-title); font-weight: var(--weight-title); letter-spacing: -0.022em; line-height: 1.12; text-wrap: balance; max-width: 19em; @media (max-width: 639px) { font-size: var(--size-title-phone); } }
 @utility type-section { font-family: var(--font-display); font-optical-sizing: auto; font-size: var(--size-section); font-weight: var(--weight-section); letter-spacing: -0.014em; line-height: 1.25; }
-@utility type-wordmark { font-family: var(--font-mark), var(--font-serif); font-size: var(--size-wordmark); font-weight: 400; letter-spacing: -0.005em; line-height: 1.2; }
+@utility type-wordmark { font-family: var(--font-mark), var(--font-serif); font-size: var(--size-wordmark); font-weight: 400; letter-spacing: -0.008em; line-height: 1.2; }
 @utility type-strong { font-weight: var(--weight-strong); }
 @utility type-label { font-weight: var(--weight-strong); }
 @utility type-regular { font-weight: var(--weight-body); }

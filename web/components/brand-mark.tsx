@@ -1,10 +1,8 @@
-import { cn } from "@/lib/utils"
-
-/** A sun cut from the harbour painting, with a keyhole in it. The same paint fills the name in the footer. */
+/** A seal with fourteen lobes, like the rays of a sun, and a keyhole cut out. One flat shape in the colour of the text. */
 export function BrandMark({ className }: { className?: string }) {
   return (
-    <span aria-hidden className={cn("inline-grid shrink-0 place-items-center rounded-full bg-[url(/paintings/mark.webp)] bg-cover shadow-[inset_0_0_0_1px_#ffffff40,inset_0_1px_1px_#ffffff66,0_1px_2px_#0f1a3040]", className)}>
-      <svg viewBox="0 0 24 24" className="size-full" fill="#171a24"><path d="M10.35 13 8.9 18.3h6.2L13.65 13a3.6 3.6 0 1 0-3.3 0Z" /></svg>
-    </span>
+    <svg aria-hidden viewBox="0 0 24 24" fill="currentColor" fillRule="evenodd" className={className}>
+      <path d="M12.0 0.7L12.4 0.7L12.8 0.8L13.2 1.0L13.6 1.2L14.0 1.4L14.3 1.7L14.8 1.6L15.2 1.6L15.7 1.5L16.1 1.6L16.5 1.7L16.9 1.8L17.3 2.0L17.6 2.3L17.9 2.6L18.2 3.0L18.4 3.4L18.6 3.8L19.0 3.9L19.4 4.0L19.8 4.2L20.2 4.4L20.5 4.6L20.8 5.0L21.1 5.3L21.3 5.7L21.4 6.1L21.5 6.5L21.5 7.0L21.5 7.4L21.8 7.7L22.2 8.0L22.5 8.3L22.7 8.7L22.9 9.1L23.0 9.5L23.1 9.9L23.1 10.3L23.0 10.8L22.9 11.2L22.7 11.6L22.6 12.0L22.7 12.4L22.9 12.8L23.0 13.2L23.1 13.7L23.1 14.1L23.0 14.5L22.9 14.9L22.7 15.3L22.5 15.7L22.2 16.0L21.8 16.3L21.5 16.6L21.5 17.0L21.5 17.5L21.4 17.9L21.3 18.3L21.1 18.7L20.8 19.0L20.5 19.4L20.2 19.6L19.8 19.8L19.4 20.0L19.0 20.1L18.6 20.2L18.4 20.6L18.2 21.0L17.9 21.4L17.6 21.7L17.3 22.0L16.9 22.2L16.5 22.3L16.1 22.4L15.7 22.5L15.2 22.4L14.8 22.4L14.3 22.3L14.0 22.6L13.6 22.8L13.2 23.0L12.8 23.2L12.4 23.3L12.0 23.3L11.6 23.3L11.2 23.2L10.8 23.0L10.4 22.8L10.0 22.6L9.7 22.3L9.2 22.4L8.8 22.4L8.3 22.5L7.9 22.4L7.5 22.3L7.1 22.2L6.7 22.0L6.4 21.7L6.1 21.4L5.8 21.0L5.6 20.6L5.4 20.2L5.0 20.1L4.6 20.0L4.2 19.8L3.8 19.6L3.5 19.4L3.2 19.0L2.9 18.7L2.7 18.3L2.6 17.9L2.5 17.5L2.5 17.0L2.5 16.6L2.2 16.3L1.8 16.0L1.5 15.7L1.3 15.3L1.1 14.9L1.0 14.5L0.9 14.1L0.9 13.7L1.0 13.2L1.1 12.8L1.3 12.4L1.4 12.0L1.3 11.6L1.1 11.2L1.0 10.8L0.9 10.3L0.9 9.9L1.0 9.5L1.1 9.1L1.3 8.7L1.5 8.3L1.8 8.0L2.2 7.7L2.5 7.4L2.5 7.0L2.5 6.5L2.6 6.1L2.7 5.7L2.9 5.3L3.2 5.0L3.5 4.6L3.8 4.4L4.2 4.2L4.6 4.0L5.0 3.9L5.4 3.8L5.6 3.4L5.8 3.0L6.1 2.6L6.4 2.3L6.7 2.0L7.1 1.8L7.5 1.7L7.9 1.6L8.3 1.5L8.8 1.6L9.2 1.6L9.7 1.7L10.0 1.4L10.4 1.2L10.8 1.0L11.2 0.8L11.6 0.7ZM12 5.7a3.9 3.9 0 0 1 1.95 7.28l1.75 5.3h-7.4l1.75-5.3A3.9 3.9 0 0 1 12 5.7Z" />
+    </svg>
   )
 }
