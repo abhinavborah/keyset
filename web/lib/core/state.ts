@@ -1,7 +1,7 @@
 import type { AccessRequest, AppState, KeyRecord, Message, Preset, RequestDraft } from "../types.ts"
 import { catalog } from "./catalog.ts"
-import { adminsOf, peopleRows, personByName, seed, START, tools } from "./data.ts"
-import { daysBetween } from "./time.ts"
+import { adminsOf, claimantOf, peopleRows, personByName, seed, START, tools } from "./data.ts"
+import { daysBetween, parseIso } from "./time.ts"
 
 export { catalog, tools }
 export const people = peopleRows.map(({ name, team, role, manager, status }) => ({ name, team, role, manager, status }))
@@ -10,18 +10,19 @@ export function emptyDraft(requester: string): RequestDraft {
   return { requester, tool: "", actionIds: [], target: "", purpose: "", duration: "90 days", fallbackOwner: personByName(requester)?.manager ?? "", productionDown: false, incidentLink: "", newKeyReason: "" }
 }
 
-const presetOf = (id: Preset["id"], title: string, summary: string, actionIds: string[]): Preset => {
+// duration is set here when the data text is not one of the fixed choices.
+const presetOf = (id: Preset["id"], title: string, summary: string, actionIds: string[], duration?: string): Preset => {
   const r = seed.table_b.find((x) => x.request_id === id)!
   return {
     id,
     title,
     summary,
-    draft: { requester: r.requester, tool: r.tool, actionIds, target: r.target, purpose: r.purpose, duration: r.duration, fallbackOwner: r.manager, productionDown: r.urgency === "emergency", incidentLink: r.incident_link, newKeyReason: "", presetId: id },
+    draft: { requester: r.requester, tool: r.tool, actionIds, target: r.target, purpose: r.purpose, duration: duration ?? r.duration, fallbackOwner: r.manager, productionDown: r.urgency === "emergency", incidentLink: r.incident_link, newKeyReason: "", presetId: id },
   }
 }
 export const presets: Preset[] = [
   presetOf("R-001", "Routine read-only key", "Low risk. It is approved at once, and your own unused key is shown.", ["salesforce-opportunities"]),
-  presetOf("R-002", "Broad access", "Org admin to move 6 repos. The tool admin and then security decide, and the grant comes back narrower.", ["github-org-admin"]),
+  presetOf("R-002", "Broad access", "Org admin to move 6 repos. The tool admin and then security decide, and the grant comes back narrower.", ["github-org-admin"], "14 days"),
   presetOf("R-003", "A key already does this", "Two keys already post to #deploys. Ask the owner to add the service, with no new key.", ["slack-post", "slack-channels"]),
   presetOf("R-004", "Production is down", "An incident key at once for 4 hours. Security reviews it the next working day.", ["stripe-webhooks"]),
 ]
@@ -29,7 +30,7 @@ export const presets: Preset[] = [
 /** Seed keys. Claims go to the creator, or to the first tool admin when the creator left. */
 function seedKeys(): KeyRecord[] {
   return seed.table_a.map((r) => {
-    const claimWith = r.owner ? "" : r.creator_status === "active" ? r.created_by : adminsOf(r.tool)[0]
+    const claimWith = r.owner ? "" : claimantOf(r.tool, r.created_by, r.creator_status)
     return {
       id: r.key_id,
       tool: r.tool,
@@ -55,6 +56,7 @@ function seedKeys(): KeyRecord[] {
       expiresAt: "",
       claim: r.owner ? "not_needed" : "waiting",
       claimWith,
+      pausedAt: "",
       history: [
         { at: `${r.created_at}T09:00:00`, actor: r.created_by, text: `Created by ${r.created_by}.` },
         ...(r.creator_status === "left" ? [{ at: START, actor: "Keybot", text: `${r.created_by} left Kestrel.${r.owner ? "" : " Nobody owns this key."}` }] : []),
@@ -112,8 +114,34 @@ export function declineReasons(state: AppState, request: AccessRequest): { reaso
   return out
 }
 
-/** For example "today", "yesterday", "203 days ago", on the mock clock. */
+const plural = (n: number, unit: string) => `${n} ${unit}${n === 1 ? "" : "s"}`
+
+/** For example "in 90 days", "tomorrow", "in 3 hours", "2 hours ago", "yesterday", "203 days ago", on the mock clock. Text that is not a date comes back unchanged. */
 export function ago(state: AppState, iso: string): string {
+  const then = parseIso(iso).getTime()
+  if (!iso || Number.isNaN(then)) return iso
   const n = daysBetween(state.now, iso)
-  return n <= 0 ? "today" : n === 1 ? "yesterday" : `${n} days ago`
+  if (n === 0) {
+    if (iso.length === 10) return "today"
+    const mins = Math.round((then - parseIso(state.now).getTime()) / 6e4)
+    const m = Math.abs(mins)
+    const span = m < 1 ? "" : m < 60 ? plural(m, "minute") : plural(Math.round(m / 60), "hour")
+    return !span ? "now" : mins > 0 ? `in ${span}` : `${span} ago`
+  }
+  if (n === 1) return "yesterday"
+  if (n === -1) return "tomorrow"
+  return n > 0 ? `${n} days ago` : `in ${-n} days`
+}
+
+/** Version of the saved state. Raise it when the shape of AppState changes, so an old save is dropped. */
+export const STATE_VERSION = 2
+export const saveState = (state: AppState): string => JSON.stringify({ version: STATE_VERSION, state })
+/** The saved state, or null when it is missing, broken or from another version. */
+export function loadState(raw: string | null): AppState | null {
+  try {
+    const v = JSON.parse(raw ?? "null")
+    return v?.version === STATE_VERSION && Array.isArray(v.state?.keys) && Array.isArray(v.state?.requests) ? v.state : null
+  } catch {
+    return null
+  }
 }

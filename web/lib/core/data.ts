@@ -68,7 +68,15 @@ export const START = `${seed.stats.as_of}T09:00:00`
 export const tools: string[] = Object.keys(seed.tool_admins)
 export const peopleRows = seed.people
 export const personByName = (n: string) => seed.people.find((p) => p.name === n)
-export const adminsOf = (tool: string): string[] => seed.tool_admins[tool] ?? []
+const isActive = (n: string) => personByName(n)?.status === "active"
+export const adminsOf = (tool: string): string[] => (seed.tool_admins[tool] ?? []).filter(isActive)
+/** The person a claim goes to: the creator if still here, else the first tool admin. */
+export const claimantOf = (tool: string, createdBy: string, creatorStatus: string): string => (creatorStatus === "active" ? createdBy : adminsOf(tool)[0] ?? "")
+/** Manager of a person when the data has one and they are still here. */
+export const managerOf = (name: string): string => {
+  const m = personByName(name)?.manager ?? ""
+  return m && isActive(m) ? m : ""
+}
 export const securityPeople = seed.people.filter((p) => p.team === "Security" && p.status === "active").map((p) => p.name)
 
 /** Security person who acts on a request: the first one who is not the requester or already excluded. */

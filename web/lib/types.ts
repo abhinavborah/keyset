@@ -33,6 +33,7 @@ export interface Grant {
   target: string
   duration: string
   sentence: string // one-line summary
+  title?: string // short noun phrase, at most 45 characters, no full stop
 }
 
 export interface HistoryEvent {
@@ -66,6 +67,8 @@ export interface Preview {
   duplicates: KeyRecord[]
   ownUnused: KeyRecord[] // keys of the requester on this tool, unused over 90 days
   errors: Partial<Record<keyof RequestDraft, string>>
+  relatedKey: string // id of the key the form should show next to the request, "" when none
+  durations: { days: number; label: string }[] // the only lengths this tier accepts, default first
 }
 
 export interface AccessRequest extends Omit<RequestDraft, "actionIds" | "newKeyReason"> {
@@ -93,6 +96,7 @@ export interface AccessRequest extends Omit<RequestDraft, "actionIds" | "newKeyR
   declineNextStep: string
   issuedKeyId: string
   expiresAt: string
+  decidedBy: string[] // people who finished a decision step, so nobody decides two steps
   history: HistoryEvent[]
 }
 
@@ -124,6 +128,7 @@ export interface KeyRecord {
   expiresAt: string // "" when no expiry is set
   claim: ClaimStatus
   claimWith: string // person asked to claim it, "" when not needed
+  pausedAt: string // when an ownerless key was paused, "" otherwise
   history: HistoryEvent[]
 }
 

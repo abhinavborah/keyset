@@ -2,8 +2,11 @@
 import { createContext, useContext, useEffect, useReducer, useRef } from "react"
 import type { Action, AppState } from "./types"
 import { reduce } from "./core/reducer.ts"
-import { seedState } from "./core/state.ts"
+import { loadState, saveState, seedState } from "./core/state.ts"
 
+export { canDo } from "./core/reducer.ts"
+export { durationsFor } from "./core/rules.ts"
+export { verbPhrase } from "./core/catalog.ts"
 export { ago, catalog, declineReasons, emptyDraft, messagesFor, people, presets, rolesOf, tools, waitingOn } from "./core/state.ts"
 export { scopeText } from "./core/catalog.ts"
 export { preview as previewRequest } from "./core/rules.ts"
@@ -17,13 +20,15 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const ready = useRef(false)
   // Declared first, so on mount it sees ready false and does not overwrite the saved state with the seed.
   useEffect(() => {
-    if (ready.current) sessionStorage.setItem(KEY, JSON.stringify(state))
+    if (ready.current) sessionStorage.setItem(KEY, saveState(state))
   }, [state])
   // Load after mount, so the server page and the first browser render match.
   useEffect(() => {
     try {
-      const saved = sessionStorage.getItem(KEY)
-      if (saved) dispatch({ type: "load", state: JSON.parse(saved) })
+      // A save from another version is dropped, so an old shape never loads broken.
+      const saved = loadState(sessionStorage.getItem(KEY))
+      if (saved) dispatch({ type: "load", state: saved })
+      else sessionStorage.removeItem(KEY)
     } catch {
       // A broken saved state is ignored: the seed stays.
     }
