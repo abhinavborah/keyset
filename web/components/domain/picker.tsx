@@ -11,10 +11,10 @@ import { cn } from "@/lib/utils"
 
 export type PickerOption = { value: string; icon?: React.ReactNode; detail?: string; words?: string }
 
-/** Active people as options. The search also finds them by team, role and the tools they run. */
-export const personOptions = (without?: string): PickerOption[] =>
+/** People who work here as options. Pass state.left so a person who left in the app is not offered. The search also finds them by team, role and the tools they run. */
+export const personOptions = (without?: string, left: string[] = []): PickerOption[] =>
   people
-    .filter((p) => p.status === "active" && p.name !== without)
+    .filter((p) => p.status === "active" && p.name !== without && !left.includes(p.name))
     .map((p) => ({ value: p.name, icon: <PersonAvatar name={p.name} size={26} />, detail: `${p.role}, ${p.team}`, words: rolesOf(p.name).toolAdminOf.join(" ") }))
 
 /** A select with a search field, for any list too long to read at a glance. Use Select for short lists. */

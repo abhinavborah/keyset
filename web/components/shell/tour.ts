@@ -11,7 +11,7 @@ const steps: { at: string; title: string; text: string }[] = [
   { at: "approvals", title: "Decide in Approvals", text: "See what the key could do, then approve or decline." },
   { at: "keys", title: "Find any key", text: "Each key shows its owner, its last use and its end date." },
   { at: "account", title: "Change who you are", text: "Ask as one person, then switch here and approve as the next one." },
-  { at: "demo", title: "Skip time, or start again", text: "The clock and the data are made up. You can open this tour again here." },
+  { at: "demo", title: "Skip time, or start again", text: "Jump to the next key reminder, or let Yuki Tanaka leave. The clock and the data are made up. You can open this tour again here." },
 ]
 const find = (at: string) => [...document.querySelectorAll(`[data-tour="${at}"]`)].find((el) => el.getClientRects().length > 0)
 

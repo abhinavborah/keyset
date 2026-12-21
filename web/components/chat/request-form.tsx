@@ -3,7 +3,8 @@ import { Check, TriangleAlert } from "lucide-react"
 import Link from "next/link"
 import { useId, useState } from "react"
 
-import { allowed } from "./rules"
+import { allowed, targetText } from "./rules"
+import { TARGET_TIME } from "@/lib/core/rules.ts"
 import { RiskMark, TierBadge } from "@/components/domain/badges"
 import { KeyIdentity } from "@/components/domain/key-identity"
 import { PersonName } from "@/components/domain/people"
@@ -114,6 +115,8 @@ function FormBody({ raw, setDraft, onClose, onDone }: { raw: RequestDraft; setDr
   const groups = groupActions(actions)
   const decider = people.some((x) => x.name === p.decider) ? p.decider : ""
   const asker = canAsk && !ownDup ? (p.duplicates.find((k) => k.owner)?.owner ?? decider) : decider
+  // A key owner answers first when the request asks to add a service: the owner has 4 hours, the Tier 2 time.
+  const ownerFirst = canAsk && !ownDup && !emergency && p.duplicates.some((k) => k.owner)
   const related = emergency ? state.keys.find((k) => k.id === p.relatedKey) : undefined
   // A stand-in request, so the Stepper shows the real path and people before anything is sent.
   const stub = {
@@ -128,7 +131,7 @@ function FormBody({ raw, setDraft, onClose, onDone }: { raw: RequestDraft; setDr
     security: p.thenSecurity,
     submittedAt: state.now,
     stageSince: "",
-    targetTime: p.targetTime,
+    targetTime: ownerFirst ? TARGET_TIME["2"] : targetText(p.tier ?? "", p.targetTime),
   } as unknown as AccessRequest
 
   return (
@@ -183,7 +186,7 @@ function FormBody({ raw, setDraft, onClose, onDone }: { raw: RequestDraft; setDr
 
           <p className="flex items-center gap-2"><span className="type-label">Owner</span> <PersonName name={draft.requester} avatar /></p>
           <Row id={id("fallbackOwner")} label="Fallback owner" error={err("fallbackOwner")} hint="Acts when you are away. Your manager by default.">
-            <Picker {...inv("fallbackOwner")} value={draft.fallbackOwner} onChange={(v) => set({ fallbackOwner: v })} onClose={touch("fallbackOwner")} options={personOptions(draft.requester)} placeholder="Choose a person" search="Search by name, team, role or tool" />
+            <Picker {...inv("fallbackOwner")} value={draft.fallbackOwner} onChange={(v) => set({ fallbackOwner: v })} onClose={touch("fallbackOwner")} options={personOptions(draft.requester, state.left)} placeholder="Choose a person" search="Search by name, team, role or tool" />
           </Row>
 
           <div className="space-y-3">
@@ -207,7 +210,7 @@ function FormBody({ raw, setDraft, onClose, onDone }: { raw: RequestDraft; setDr
               {!emergency && choosing && p.tier && (
                 <p className="type-meta flex flex-wrap items-center gap-x-2 gap-y-1 text-muted-foreground">
                   <TierBadge tier={p.tier} />
-                  {asker ? <><PersonName name={asker} /> answers, {p.targetTime}.</> : "Nobody else needs to answer."}
+                  {asker ? <><PersonName name={asker} /> answers, {ownerFirst ? TARGET_TIME["2"] : targetText(p.tier, p.targetTime)}.</> : "Nobody else needs to answer."}
                 </p>
               )}
               {ownDup && !emergency && <Button asChild variant="outline"><Link href={`/keys/record?id=${encodeURIComponent(ownDup.id)}`}>Open your key {ownDup.id}</Link></Button>}

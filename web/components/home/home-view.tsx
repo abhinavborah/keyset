@@ -1,4 +1,5 @@
 "use client"
+import { targetText } from "@/components/chat/rules"
 import { Plus } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -69,7 +70,7 @@ export function HomeView() {
             <ToolLogo tool={r.tool} size={32} />
             <div className="min-w-0 flex-1">
               <p className="flex flex-wrap items-center gap-x-2"><span className="type-label">{r.tool}</span><TierBadge tier={r.tier} /></p>
-              <p className="type-meta text-muted-foreground">From <PersonName name={r.requester} />. Waiting {ago(state, r.stageSince).replace(/ ago$/, "")}, target {r.targetTime}</p>
+              <p className="type-meta text-muted-foreground">From <PersonName name={r.requester} />. Waiting {ago(state, r.stageSince).replace(/ ago$/, "")}, target {targetText(r.tier, r.targetTime)}</p>
             </div>
             <Button asChild variant="outline"><Link href={`/approvals?id=${encodeURIComponent(r.id)}`}>{r.status === "emergency_ended" ? "Review" : "Decide"}</Link></Button>
           </li>

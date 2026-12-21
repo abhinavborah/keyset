@@ -12,6 +12,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Textarea } from "@/components/ui/textarea"
 import { UNUSED_DAYS, unusedDays, usedSentence } from "@/components/keys/model"
 import { ifOffText } from "@/components/keys/problems"
+import { handoverLine } from "@/components/keys/renew-block"
 import { canDo, useStore } from "@/lib/store"
 import type { Action, AppState, KeyRecord } from "@/lib/types"
 
@@ -32,7 +33,7 @@ function suggest(state: AppState, k: KeyRecord): string {
 export function ClaimCard({ k, done, onAnswered }: { k: KeyRecord; done: boolean; onAnswered: () => void }) {
   const { state, dispatch } = useStore()
   const [mode, setMode] = useState<Mode>(null)
-  const [purpose, setPurpose] = useState("")
+  const [purpose, setPurpose] = useState(k.purpose)
   const [days, setDays] = useState<"30" | "90">("90")
   const [refused, setRefused] = useState("")
   const last = k.history[k.history.length - 1]
@@ -62,6 +63,7 @@ export function ClaimCard({ k, done, onAnswered }: { k: KeyRecord; done: boolean
         </p>
       ) : (
         <>
+          {handoverLine(k) && <p className="type-label">{handoverLine(k)}</p>}
           <div className="flex flex-wrap gap-x-5 gap-y-1.5 text-muted-foreground">
             <FactRow icon={<History aria-hidden size={15} strokeWidth={1.75} />}>{usedSentence(state, k)}</FactRow>
             <FactRow icon={<PenLine aria-hidden size={15} strokeWidth={1.75} />}>{k.creatorStatus === "left" ? `Made by ${k.createdBy}, who has left Kestrel` : `Made by ${k.createdBy}`}</FactRow>

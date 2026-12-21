@@ -2,14 +2,21 @@
 import { createContext, useContext, useEffect, useRef, useState } from "react"
 
 import { X } from "lucide-react"
+import { useRouter } from "next/navigation"
 
 import { PersonAvatar } from "@/components/domain/person"
 import { Button } from "@/components/ui/button"
-import { useStore } from "@/lib/store"
-import type { AccessRequest, KeyRecord } from "@/lib/types"
+import { reduce } from "@/lib/core/reducer.ts"
+import { nextKeyDate, useStore } from "@/lib/store"
+import type { AccessRequest, KeyRecord, Message } from "@/lib/types"
 
-/** after "clock" the mock clock moves to the next working day before the view changes. */
-type Handoff = { person: string; text: string; button?: string; clock?: boolean } | null
+/**
+ * after "clock" the mock clock moves to the next working day before the view changes.
+ * "to" is the page to open after the view changes. "skip" is a key id: the clock moves to the first reminder of that key.
+ * "then" is the bar to show after View as, when it is for the same person.
+ */
+type Handoff = { person: string; text: string; button?: string; clock?: boolean; to?: string; skip?: string; then?: Handoff } | null
+type Seen = { requests: AccessRequest[]; keys: KeyRecord[]; messages: Message[]; now: string; left: string[] }
 
 const ENDED = new Set(["ready", "reused", "declined", "emergency_live", "reviewed"])
 
@@ -17,7 +24,45 @@ const ENDED = new Set(["ready", "reused", "declined", "emergency_live", "reviewe
  * The request or claim whose next step moved to someone else because of the last action.
  * A request that ended shows what its requester sees. After an emergency grant the requester can skip to the review.
  */
-function findHandoff(before: { requests: AccessRequest[]; keys: KeyRecord[] }, after: { requests: AccessRequest[]; keys: KeyRecord[] }, viewer: string): Handoff {
+const day = (iso: string) => iso.slice(0, 10)
+
+/** After a key is issued to its requester: skip to the first reminder. Not for an emergency key, and not for a key with no end date. */
+function skipTo(r: AccessRequest, keys: KeyRecord[]): Handoff {
+  const k = keys.find((x) => x.id === r.issuedKeyId)
+  if (r.status !== "ready" || !k || !k.expiresAt || !k.owner) return null
+  return { person: r.requester, text: `${k.id} is ready. It ends on ${day(k.expiresAt)}.`, button: "Skip to its first reminder", skip: k.id, to: "/chat" }
+}
+
+/** A clock jump, a person who left, or a renewal sent on: the card that now asks someone else. */
+function cardHandoff(before: Seen, after: Seen, viewer: string): Handoff | undefined {
+  const moved = after.now > before.now || after.left.length > before.left.length
+  if (after.now < before.now) return undefined
+  const known = new Set(before.messages.map((m) => m.id))
+  const fresh = after.messages.filter((m) => !known.has(m.id) && !m.to.startsWith("#") && ((m.kind === "renewal") || (m.kind === "claim" && moved)))
+  if (fresh.length === 0) return undefined
+  // The person who acts is the viewer: the page shows it already.
+  if (fresh.some((m) => m.to === viewer)) return null
+  const m = fresh[0]
+  const keys = (m.keyIds ?? []).map((id) => after.keys.find((k) => k.id === id)).filter((k): k is KeyRecord => !!k)
+  const k = keys[0]
+  if (!k) return undefined
+  if (m.kind === "claim") {
+    const text = keys.length > 1 ? `${keys.length} keys now wait on ${m.to}.` : after.left.length > before.left.length ? `${after.left[after.left.length - 1]} left. ${k.id} now waits on ${m.to}.` : `Nobody answered about ${k.id} in 7 days. It now waits on ${m.to}.`
+    return { person: m.to, text, to: "/claims" }
+  }
+  const text = k.graceUntil && !k.renewalBy && k.renewalWith === m.to
+    ? `${k.id} passed its end date and is in use. It works until ${day(k.graceUntil)}. ${m.to} renews it or turns it off.`
+    : k.renewal === "with_admin" && k.renewalBy
+      ? `${k.renewalBy} asked to renew ${k.id}. It waits on ${m.to}.`
+      : k.renewal === "reminded"
+        ? `A reminder for ${k.id} went to ${m.to}. It ends on ${day(k.expiresAt)}.`
+        : `The renewal of ${k.id} waits on ${m.to}.`
+  return { person: m.to, text, to: "/chat" }
+}
+
+function findHandoff(before: Seen, after: Seen, viewer: string): Handoff {
+  const card = cardHandoff(before, after, viewer)
+  if (card !== undefined) return card
   const oldReq = new Map(before.requests.map((r) => [r.id, r]))
   const changed = after.requests.filter((r) => oldReq.get(r.id) !== r)
   // A reset or clock jump changes many requests at once: that is not one handoff.
@@ -26,12 +71,12 @@ function findHandoff(before: { requests: AccessRequest[]; keys: KeyRecord[] }, a
     if (ended) {
       if (ended.requester !== viewer) {
         const what = ended.status === "declined" ? "was declined" : ended.status === "emergency_live" ? "key is live" : "is done"
-        return { person: ended.requester, text: `${ended.id} ${what}. See what ${ended.requester} sees.` }
+        return { person: ended.requester, text: `${ended.id} ${what}. See what ${ended.requester} sees.`, then: skipTo(ended, after.keys) }
       }
       if (ended.status === "emergency_live" && ended.security) {
         return { person: ended.security, text: `${ended.id} key is live. Security reviews it the next working day.`, button: `Skip to the review as ${ended.security}`, clock: true }
       }
-      return null
+      return skipTo(ended, after.keys)
     }
     const r = changed.find((c) => c.waitingOn && c.waitingOn !== viewer)
     if (r) return { person: r.waitingOn, text: `${r.id} now waits on ${r.waitingOn}.` }
@@ -55,7 +100,7 @@ export const useHandoffOpen = () => useContext(Open)
  */
 export function HandoffProvider({ children }: { children: React.ReactNode }) {
   const { state } = useStore()
-  const [seen, setSeen] = useState({ requests: state.requests, keys: state.keys })
+  const [seen, setSeen] = useState<Seen>({ requests: state.requests, keys: state.keys, messages: state.messages, now: state.now, left: state.left })
   const [viewer, setViewer] = useState(state.viewer)
   const [handoff, setHandoff] = useState<Handoff>(null)
   // The saved state loads right after the first mount. That change is not an action. Every action starts
@@ -68,9 +113,10 @@ export function HandoffProvider({ children }: { children: React.ReactNode }) {
     return () => { window.removeEventListener("pointerdown", on, true); window.removeEventListener("keydown", on, true) }
   }, [])
   // Derived during render, not in an effect, so the bar shows in the same frame as the change.
-  if (state.viewer !== viewer) { setViewer(state.viewer); setHandoff(null) }
-  if (state.requests !== seen.requests || state.keys !== seen.keys) {
-    const now = { requests: state.requests, keys: state.keys }
+  // After View as, a bar that was made for this person stays, so the next step is one click away.
+  if (state.viewer !== viewer) { setViewer(state.viewer); setHandoff(handoff?.then?.person === state.viewer ? handoff.then : null) }
+  if (state.requests !== seen.requests || state.keys !== seen.keys || state.messages !== seen.messages) {
+    const now: Seen = { requests: state.requests, keys: state.keys, messages: state.messages, now: state.now, left: state.left }
     setSeen(now)
     setHandoff(armed ? findHandoff(seen, now, state.viewer) : null)
   }
@@ -93,7 +139,8 @@ const IGNORE_MS = 400
  * so it is the next Tab stop. After View as, focus goes to the page heading.
  */
 export function HandoffBar() {
-  const { dispatch } = useStore()
+  const { state, dispatch } = useStore()
+  const router = useRouter()
   const handoff = useContext(Current)
   const setHandoff = useContext(SetCtx)
   const shownAt = useRef(0)
@@ -107,7 +154,19 @@ export function HandoffBar() {
   const viewAs = (e: React.MouseEvent) => {
     if (!handoff || slip(e)) return
     if (handoff.clock) dispatch({ type: "advance", to: "next_working_day" })
-    dispatch({ type: "view_as", person: handoff.person })
+    if (handoff.person !== state.viewer) dispatch({ type: "view_as", person: handoff.person })
+    if (handoff.skip) {
+      // Each jump goes to the next key date, so the clock stops at the first reminder of this key.
+      let s = state
+      for (let i = 0; i < 12; i++) {
+        const n = nextKeyDate(s)
+        if (!n) break
+        dispatch({ type: "advance", to: "next_key_date" })
+        s = reduce(s, { type: "advance", to: "next_key_date" })
+        if (n.keyId === handoff.skip && n.kind === "reminder") break
+      }
+    }
+    if (handoff.to) router.push(handoff.to)
     // The new page content is drawn on the next frames. Then the heading is the focus target.
     requestAnimationFrame(() => requestAnimationFrame(() => {
       const h = document.querySelector<HTMLElement>("#content h1")

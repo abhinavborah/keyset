@@ -5,15 +5,16 @@ import { PersonAvatar } from "@/components/domain/person"
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { score } from "@/lib/search"
-import { people, rolesOf, useStore, waitingOn } from "@/lib/store"
+import { openRenewals } from "@/components/chat/rules"
+import { isHere, people, rolesOf, useStore, waitingOn } from "@/lib/store"
 
 /** The "Viewing as" switcher. children is the trigger button (it is passed with asChild). */
 export function ViewerSwitcher({ children, side = "top", align = "start" }: { children: React.ReactNode; side?: "top" | "bottom"; align?: "start" | "end" }) {
   const { state, dispatch } = useStore()
   const [open, setOpen] = useState(false)
   const groups = useMemo(() => {
-    const active = people.filter((p) => p.status === "active")
-    const waits = (n: string) => { const w = waitingOn(state, n); return w.requests.length + w.reviews.length + w.claims.length }
+    const active = people.filter((p) => isHere(state, p.name))
+    const waits = (n: string) => { const w = waitingOn(state, n); return w.requests.length + w.reviews.length + w.claims.length + openRenewals(state, n).length }
     const g: Record<string, { p: (typeof people)[number]; n: number; tools: string[] }[]> = { "Security": [], "Tool admins": [], "Everyone else": [] }
     for (const p of active) {
       const r = rolesOf(p.name)
