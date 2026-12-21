@@ -1,10 +1,8 @@
-"use client"
 import { StatusBadge, TierBadge } from "./badges"
 import { LedgerList, LedgerRow } from "./ledger"
 import { PersonName } from "./people"
 import { ScopeList } from "./scope"
 import { When } from "./when"
-import { ago, useStore } from "@/lib/store"
 import type { AccessRequest, HistoryEvent, KeyRecord } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
@@ -22,7 +20,6 @@ function stepsFor(r: AccessRequest): { steps: string[]; at: number; failed?: boo
 
 /** One hairline with a tick per stage. The current stage is in ink, the rest muted. Times in mono. */
 export function StatusTracker({ request }: { request: AccessRequest }) {
-  const { state } = useStore()
   const { steps, at, failed } = stepsFor(request)
   const time = (i: number) => (i === 0 ? request.submittedAt : i === at ? request.stageSince : "")
   return (
@@ -43,7 +40,6 @@ export function StatusTracker({ request }: { request: AccessRequest }) {
 
 /** Newest first. Time in the ledger gutter. */
 export function HistoryList({ events }: { events: HistoryEvent[] }) {
-  const { state } = useStore()
   if (!events.length) return <p className="text-muted-foreground">No history yet.</p>
   return (
     <LedgerList>
@@ -59,7 +55,6 @@ export function HistoryList({ events }: { events: HistoryEvent[] }) {
 
 /** The facts of one key. Labels sit in the ledger gutter. */
 export function KeyFacts({ keyRecord: k }: { keyRecord: KeyRecord }) {
-  const { state } = useStore()
   const rows: [string, React.ReactNode][] = [
     ["Tool", k.tool],
     ["Status", <StatusBadge key="s" status={k.status} />],
