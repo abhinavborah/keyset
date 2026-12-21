@@ -115,7 +115,7 @@ export const messagesFor = (state: AppState, to: string): Message[] => state.mes
 /** Decline choices that fit this request, each with the next step the requester sees. */
 export function declineReasons(state: AppState, request: AccessRequest): { reason: string; nextStep: string }[] {
   const out: { reason: string; nextStep: string }[] = []
-  if (request.narrower) out.push({ reason: "Asks for more than the purpose needs", nextStep: "Accept the narrower grant, or ask again with a narrower scope." })
+  if (request.narrower) out.push({ reason: "Asks for more than the purpose needs", nextStep: "Edit the request to ask for less, for example the narrower scope Keybot suggested, then send it again." })
   const dup = state.keys.find((k) => k.id === request.duplicateOf[0])
   if (dup) out.push({ reason: "A key already does this", nextStep: `Ask the owner of ${dup.id}${dup.owner ? ` (${dup.owner})` : ""} to add your service. No new key is needed.` })
   out.push({ reason: "Missing detail on target or purpose", nextStep: "Edit the target and purpose, then send the request again." })

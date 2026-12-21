@@ -104,13 +104,19 @@ function refuse(s: AppState, keyId: string, reason: string): Out {
   return post(setKey(s, next), tell(s, k, ownerSide(s, k), `${v} said no to renewing ${k.id} ${k.name}. It ends on ${show(s, k.expiresAt)}. Reason: ${stop(reason)}.`))
 }
 
-/** Keys that are in use move their last use with the clock, so a used key stays in use. */
+/** True when the key still works at the new clock: not past its end date without grace left, and not refused at the end date. */
+const worksAt = (k: KeyRecord, now: string) => {
+  if (!k.expiresAt || k.expiresAt > now) return true
+  return !k.renewalRefused && (k.graceUntil || addDays(k.expiresAt, GRACE_DAYS)) > now
+}
+
+/** Keys that are in use move their last use with the clock, so a used key stays in use. A key that stops at the new clock keeps its last use. */
 export function moveUse(s: AppState, from: string): AppState {
   const issued = new Set(s.requests.map((r) => r.issuedKeyId).filter(Boolean))
   return {
     ...s,
     keys: s.keys.map((k) => {
-      if (k.status !== "active") return k
+      if (k.status !== "active" || !worksAt(k, s.now)) return k
       // A key issued in the app counts as in use from the first clock move after it is ready.
       if (k.lastUsedAt === "") return issued.has(k.id) ? { ...k, lastUsedAt: day(s.now) } : k
       if (daysBetween(from, k.lastUsedAt) > 7) return k
