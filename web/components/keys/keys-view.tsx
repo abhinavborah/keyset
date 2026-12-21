@@ -4,7 +4,7 @@ import Link from "next/link"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { ChevronDown, MoreHorizontal, Power, UserPlus, X } from "lucide-react"
 import { GapSummary } from "./gap-summary"
-import { allowed, QUICK, tierRank, type QuickId } from "./model"
+import { allowed, gapCount, QUICK, tierRank, type QuickId } from "./model"
 import { SetOwnerDialog } from "./set-owner-dialog"
 import { TurnOffDialog } from "./turn-off-dialog"
 import { StatusBadge, TierBadge } from "@/components/domain/badges"
@@ -131,10 +131,7 @@ export function KeysView() {
     router.replace(s ? `${path}?${s}` : path, { scroll: false })
   }
 
-  const noOwner = state.keys.filter((k) => !k.owner).length
-  const noPurpose = state.keys.filter((k) => !k.purpose.trim()).length
-  const both = state.keys.filter((k) => !k.owner && !k.purpose.trim()).length
-  const gaps = noOwner + noPurpose - both
+  const { live, gaps } = gapCount(state.keys)
   const counts = Object.fromEntries(QUICK.map((f) => [f.id, state.keys.filter((k) => f.test(state, k)).length])) as Record<QuickId, number>
 
   const rows = (() => {
@@ -163,19 +160,19 @@ export function KeysView() {
   return (
     <PageBody>
       {gaps === 0 ? (
-        <PageHeader title={`All ${state.keys.length} keys have an owner and a purpose on record`} description="Every key can be reviewed, renewed or switched off by someone who knows it." className="mb-5" />
+        <PageHeader title={`All ${live.length} live keys have an owner and a purpose on record`} description="Every key can be reviewed, renewed or switched off by someone who knows it." className="mb-5" />
       ) : (
         <PageHeader
           figure={gaps}
           figureTone="risk"
-          figureOf={state.keys.length}
+          figureOf={live.length}
           title="keys have no owner or no purpose on record"
-          below={<GapSummary keys={state.keys} />}
+          below={<GapSummary keys={live} />}
           className="mb-5 xl:[&_h1]:max-w-none"
         />
       )}
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <SearchInput className="max-w-sm min-w-48 flex-1" value={q} onChange={(v) => set({ q: v })} placeholder="Search name, id, owner or purpose" />
+        <SearchInput className="max-w-sm min-w-48 flex-1" value={q} onChange={(v) => set({ q: v })} placeholder="Search keys" />
         <FilterMenu label="Tool" all="All tools" value={tool} onChange={(v) => set({ tool: v })} options={tools.map((t) => ({ value: t, label: t }))} />
         <FilterMenu label="Risk" all="All risk levels" value={tier} onChange={(v) => set({ tier: v })} options={RISKS} />
         <div className="md:hidden"><SortMenu cols={COLS} sort={sort} onSort={sortBy} /></div>
