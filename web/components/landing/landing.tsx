@@ -16,11 +16,7 @@ import { SiteHeader } from "./site-header"
 import { SmoothScroll } from "./smooth-scroll"
 
 // The landing page builds its examples from the same seed and rules as the app, once, when the site is built.
-// The painting is placed so that it ends in calm water, above the figures. The painting, its dark overlay and the grain then fade into the page colour together over a short stretch. Mask stops follow an eased curve, so there is no visible band.
-const FADE = 48
-// Row 1090 of the 2000 x 1323 painting meets the lower edge of the hero. The picture is at least 1670 px wide, so it also covers the 110 px of scroll motion.
-const PAINT_W = "max(100vw, 1670px)"
-const FADE_MASK = `linear-gradient(to bottom, #000 calc(100% - ${FADE}px), ${[0.082, 0.19, 0.33, 0.5, 0.67, 0.81, 0.918].map((a, i) => `rgb(0 0 0 / ${(1 - a).toFixed(3)}) calc(100% - ${Math.round(FADE * (1 - (i + 1) / 8))}px)`).join(", ")}, transparent)`
+// The painting runs edge to edge and ends in a clean curve with large rounded bottom corners, like a sheet. The product picture overlaps its lower edge.
 const HEADLINE = "Every new API key gets an owner and an end date."
 const start = seedState()
 const KEYS_TOTAL = start.keys.length
@@ -42,12 +38,10 @@ function OpenApp({ className }: { className?: string }) {
 export function Landing() {
   return (
     <div id="top" className="relative isolate min-h-svh bg-background">
-      <div aria-hidden style={{ maskImage: FADE_MASK, WebkitMaskImage: FADE_MASK }} className="absolute inset-x-0 top-0 -z-10 h-[780px] overflow-hidden sm:h-[800px]">
-        <div className="absolute left-1/2 -translate-x-1/2" style={{ width: PAINT_W, aspectRatio: "2000 / 1323", bottom: `calc(-0.1165 * ${PAINT_W})` }}>
-          <Painting name="seaport" living eager className="sink size-full" />
-        </div>
+      <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-[820px] overflow-hidden rounded-b-[32px] sm:h-[1080px] sm:rounded-b-[56px]">
+        <Painting name="seaport" living eager y={1} className="sink absolute inset-x-0 -top-[110px] bottom-0" />
         <div className="absolute inset-0 bg-[#0f1a30]/56 sm:hidden" />
-        <div className="absolute inset-0 bg-[linear-gradient(100deg,#0f1a30cc_0%,#0f1a30b8_34%,#0f1a3040_64%,#0f1a3000_80%),linear-gradient(180deg,#0f1a3059_0%,#0f1a3000_30%)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(100deg,#0f1a30cc_0%,#0f1a30ad_34%,#0f1a3026_64%,#0f1a3000_80%),linear-gradient(180deg,#0f1a3059_0%,#0f1a3000_30%)]" />
         <div className="film absolute inset-0" />
       </div>
       <SmoothScroll />
