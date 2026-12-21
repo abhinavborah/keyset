@@ -30,7 +30,6 @@ export const catalog: CatalogAction[] = [
   a("GitHub", "repo", "Read and change code in every repo", "repo", "write", "source_code", true),
   a("GitHub", "delete-repo", "Delete repositories", "delete_repo", "admin", "source_code", true),
   a("GitHub", "contents-read", "Read code in a repo", "contents:read", "read", "source_code"),
-  a("GitHub", "docs-read", "Read a public docs repo", "contents:read", "read", "public"),
   a("GitHub", "contents-write", "Change code in a repo", "contents:write", "write", "source_code"),
   a("GitHub", "actions-write", "Run and change build workflows", "actions:write", "write", "source_code"),
   a("GitHub", "pulls-write", "Open and merge pull requests", "pull_requests:write", "write", "source_code"),
@@ -95,9 +94,15 @@ export function actionsForScopes(tool: string, scopes: string): CatalogAction[] 
   return splitScopes(scopes).flatMap((t) => catalog.find((c) => c.tool === tool && c.scopes.includes(t)) ?? [])
 }
 
-/** Plain words for each scope in the text. An unknown scope shows as itself. */
-export function scopeText(scopes: string): { text: string; scope: string; risk?: string }[] {
+/** A label as a verb phrase for use after "asks to" or "allows ... to", for example "read sales forecasts". */
+export const verbPhrase = (label: string): string => label.charAt(0).toLowerCase() + label.slice(1)
+
+const DOCS_TARGET = /^docs-site( repo)?$/i
+
+/** Plain words for each scope in the text. An unknown scope shows as itself. The optional target lets the public docs repo read as public. */
+export function scopeText(scopes: string, target?: string): { text: string; scope: string; risk?: string }[] {
   return splitScopes(scopes).map((t) => {
+    if (t === "contents:read" && target && DOCS_TARGET.test(target.trim())) return { text: "Read a public docs repo", scope: t }
     const c = catalog.find((x) => x.scopes.includes(t))
     return c ? { text: c.label, scope: t, ...(c.risk ? { risk: c.risk } : {}) } : { text: t, scope: t }
   })

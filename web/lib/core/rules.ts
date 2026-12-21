@@ -36,12 +36,21 @@ export function tierReason(i: TierInput, tier: Tier): string {
 
 export const TARGET_TIME: Record<Tier, string> = {
   "1": "under 5 minutes",
-  "2": "median under 4 working hours",
-  "3": "median under 1 working day",
+  "2": "usually under 4 working hours",
+  "3": "usually under 1 working day",
   Emergency: "instant",
   "Emergency plus admin approval": "15 minutes",
 }
+/** Hours a request may wait with one decider before it moves on. Working hours are counted as clock hours. */
+export const TARGET_HOURS: Record<Tier, number> = { "1": 0, "2": 4, "3": 24, Emergency: 0, "Emergency plus admin approval": 0.25 }
 export const isEmergency = (t: Tier) => t === "Emergency" || t === "Emergency plus admin approval"
+
+/** The only lengths a key can have, default first. Nothing is longer than the default, because the brief sets no way to ask for more. Emergency keys always last 4 hours, so they have no choice. */
+export function durationsFor(tier: Tier): { days: number; label: string }[] {
+  if (isEmergency(tier)) return []
+  const days = tier === "3" ? [30, 14, 7] : [90, 60, 30, 14, 7]
+  return days.map((d) => ({ days: d, label: `${d} days` }))
+}
 
 const scopeSet = (s: string) => new Set(splitScopes(s))
 
@@ -78,38 +87,59 @@ export function inputOf(draft: RequestDraft): TierInput | null {
 
 export const joinScopes = (scopes: string[]) => scopes.join("; ")
 
-/** Narrower grant for an org-admin ask. Counts come from the target text. */
-export function narrowerGrant(tool: string, scopes: string[], target: string): Grant | null {
+const reposOf = (target: string) => {
+  const n = target.match(/^\d+/)?.[0]
+  return n ? `the ${n} named repos` : "the named repos"
+}
+const shortReposOf = (target: string) => (target.match(/^\d+/) ? `${target.match(/^\d+/)![0]} repos` : "the named repos")
+
+/** Narrower grant for an org-admin ask. Counts come from the target text. It lasts 14 days, or less when less was asked. */
+export function narrowerGrant(tool: string, scopes: string[], target: string, asked = "14 days"): Grant | null {
   if (tool !== "GitHub" || scopes.join() !== "admin:org") return null
-  const n = (target.match(/^\d+/) ?? ["the"])[0]
+  const days = Math.min(14, Number(asked.match(/^\d+/)?.[0] ?? 14))
+  const duration = `${days} days`
+  const repos = reposOf(target)
   return {
     can: [
-      { text: `Change settings and permissions on the ${n} named repos` },
+      { text: `Change settings and permissions on ${repos}` },
       { text: "Create repos in the main org" },
-      { text: `Delete those ${n} repos (repo admin allows this)`, risk: "high risk" },
+      { text: `Delete ${repos} (repo admin allows this)`, risk: "high risk" },
     ],
     cannot: "Manage members, change org settings, or touch any other repo.",
-    scopes: `admin on the ${n} named repos; create repos in the main org`,
+    scopes: `admin on ${repos}; create repos in the main org`,
     target,
-    duration: "14 days",
-    sentence: `Admin on the ${n} named repos and the right to create repos in the main org, for 14 days. No org admin.`,
+    duration,
+    sentence: `Admin on ${repos} and the right to create repos in the main org, for ${duration}. No org admin.`,
+    title: `Admin on ${shortReposOf(target)}, for ${duration}`,
   }
 }
-export const narrowerReason = (target: string) => {
-  const n = (target.match(/^\d+/) ?? ["the"])[0]
-  return `Org admin is not needed to move ${n} repos. It would reach every repo and every member.`
+export const narrowerReason = (target: string) => `Org admin is not needed to move ${reposOf(target)}. It would reach every repo and every member.`
+
+const TITLE_MAX = 45
+const LEVEL_WORD = { read: "Read", write: "Change", admin: "Admin" }
+/** Short noun phrase for a grant: what and where, plus the limit when it is one. */
+function titleOf(tool: string, actions: CatalogAction[], limit: string): string {
+  const t = traitsOf(actions)
+  const suffix = limit ? `, for ${limit}` : ""
+  const options = [
+    t.accessLevel === "admin" && t.orgWide ? (tool === "GitHub" ? "Admin on the whole GitHub org" : `Admin on all of ${tool}`) : actions.length === 1 ? actions[0].label : "",
+    `${LEVEL_WORD[t.accessLevel]} access to ${tool}`,
+  ]
+  const fit = options.find((o) => o && (o + suffix).length <= TITLE_MAX)
+  return fit ? fit + suffix : `${tool} access${suffix}`.slice(0, TITLE_MAX).trim()
 }
 
 export function askedGrant(draft: RequestDraft, scopes: string[], tier: Tier): Grant {
-  const can = scopeText(joinScopes(scopes)).map((s) => ({ text: s.text, ...(s.risk ? { risk: s.risk } : {}) }))
+  const can = scopeText(joinScopes(scopes), draft.target).map((s) => ({ text: s.text, ...(s.risk ? { risk: s.risk } : {}) }))
   const duration = isEmergency(tier) ? "4 hours" : draft.duration
   return {
     can,
-    ...(isEmergency(tier) ? { cannot: "Use admin scope. It cannot be renewed. If you need it longer, make a normal request." } : {}),
+    ...(isEmergency(tier) ? { cannot: `${tier === "Emergency" ? "Use admin scope. " : ""}It cannot be renewed. If you need it longer, make a normal request.` } : {}),
     scopes: joinScopes(scopes),
     target: draft.target,
     duration,
     sentence: `${can.map((c) => c.text).join("; ")}. Target: ${draft.target}. Lasts ${duration}.`,
+    title: titleOf(draft.tool, selectedActions(draft), isEmergency(tier) ? duration : ""),
   }
 }
 
@@ -129,13 +159,17 @@ export function preview(state: AppState, draft: RequestDraft, forReuse = false):
   else if (fb.name === draft.requester) errors.fallbackOwner = "The fallback owner must be someone else."
   if (draft.productionDown && empty(draft.incidentLink)) errors.incidentLink = "An emergency needs an incident link."
 
-  const base: Preview = { tier: null, tierReason: "", decider: "", backup: "", thenSecurity: "", targetTime: "", duplicates: [], ownUnused: [], errors }
+  const base: Preview = { tier: null, tierReason: "", decider: "", backup: "", thenSecurity: "", targetTime: "", duplicates: [], ownUnused: [], errors, relatedKey: "", durations: [] }
   if (!input) return base
   const tier = tierOf(input)
+  const durations = durationsFor(tier)
+  if (!isEmergency(tier) && !empty(draft.duration) && !durations.some((d) => d.label === draft.duration)) {
+    errors.duration = `Pick ${durations.map((d) => d.label).join(", ")}. A Tier ${tier} key lasts at most ${durations[0].label}.`
+  }
   const duplicates = dupMatches(state.keys, draft.tool, draft.target, input.scopes)
   if (duplicates.length > 0 && !isEmergency(tier) && !forReuse && empty(draft.newKeyReason)) errors.newKeyReason = "A key already does this. Say why you need a new one."
   const { decider, backup } = decidersFor(draft.tool, draft.requester)
-  const common = { tier, tierReason: tierReason(input, tier), targetTime: TARGET_TIME[tier], duplicates, ownUnused: ownUnused(state, draft.requester, draft.tool), errors }
+  const common = { tier, tierReason: tierReason(input, tier), targetTime: TARGET_TIME[tier], duplicates, ownUnused: ownUnused(state, draft.requester, draft.tool), errors, durations, relatedKey: relatedKey(state, draft, input.scopes, isEmergency(tier)) }
   if (tier === "1") return { ...base, ...common, decider: "Auto-approve" }
   if (tier === "Emergency") return { ...base, ...common, decider: "Self-serve, 4 hours", thenSecurity: reviewerFor(draft.requester) }
   if (tier === "Emergency plus admin approval") return { ...base, ...common, decider, backup, thenSecurity: reviewerFor(draft.requester) }
