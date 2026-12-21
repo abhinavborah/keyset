@@ -10,7 +10,7 @@
     "lint": "eslint",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
     "typecheck": "tsc --noEmit",
-    "test": "node --test \"lib/**/*.test.ts\"",
+    "test": "node --test \"lib/**/*.test.ts\" \"components/**/*.test.ts\"",
     "prebuild": "cp ../data/kestrel_data.json lib/seed.json"
   },
   "dependencies": {
