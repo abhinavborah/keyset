@@ -29,7 +29,7 @@ export function Landing() {
         <section className="mx-auto max-w-[1320px] px-5 pb-14 pt-[108px] sm:px-8 sm:pt-[132px]">
           <HeroCopy />
 
-          <div className="enter [animation-delay:780ms] mt-12 sm:mt-36"><ProductPicture wideFrames={PICTURE_STATES.map((s, i) => <PictureScreen key={i} state={s} />)} compactFrames={PICTURE_STATES.map((s, i) => <PictureScreen key={i} state={s} compact />)} /></div>
+          <div className="enter [animation-delay:780ms] mt-10 sm:mt-14"><ProductPicture wideFrames={PICTURE_STATES.map((s, i) => <PictureScreen key={i} state={s} />)} compactFrames={PICTURE_STATES.map((s, i) => <PictureScreen key={i} state={s} compact />)} /></div>
         </section>
 
         <Below />
