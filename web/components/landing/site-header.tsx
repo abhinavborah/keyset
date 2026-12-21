@@ -49,7 +49,7 @@ export function SiteHeader() {
   return (
     <header className="enter fixed inset-x-0 top-0 z-40 px-3 pt-3 sm:px-5">
       <div inert={atEnd} className={cn("transition-[translate,opacity] duration-300 ease-(--ease) motion-reduce:transition-none", atEnd && "-translate-y-24 opacity-0")}>
-      <div className={cn("mx-auto flex h-14 items-center rounded-[14px] border transition-[max-width,padding,background-color,border-color,box-shadow,color] duration-400 ease-(--ease) motion-reduce:transition-none", scrolled ? "max-w-[1000px] border-border bg-white/85 pr-2 pl-4 text-foreground shadow-[0_10px_30px_-12px_#1a26444d] backdrop-blur-xl backdrop-saturate-150" : "max-w-[1160px] border-transparent px-2 text-white sm:px-3")}>
+      <div className={cn("mx-auto flex h-14 items-center rounded-[14px] border transition-[max-width,padding,background-color,border-color,box-shadow,color] duration-400 ease-(--ease) motion-reduce:transition-none", scrolled ? "max-w-[1000px] border-border bg-white/85 pr-2 pl-4 text-foreground shadow-[0_10px_30px_-12px_#1a26444d] backdrop-blur-xl backdrop-saturate-150" : "max-w-[1280px] border-transparent px-2 text-white sm:px-3")}>
         <a href="#top" className="flex items-center gap-2.5 rounded-control type-wordmark text-[25px] leading-none whitespace-nowrap">
           <BrandMark className="size-[29px]" />
           {BRAND}

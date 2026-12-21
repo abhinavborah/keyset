@@ -32,3 +32,6 @@ Product rules stay as in [v1 scope](v1_scope.md), [decision roles](decision_role
 - Hero painting: full width, clean end with large round bottom corners. A 280 px fade to white was built and rejected.
 - Footer name: transparent letters with a hairline outline and a fine grid inside, upper part only. This replaces the painting inside the name.
 - Changed on 2026-12-22 by the user: the hero painting ends in a straight line. The round corners were rejected after a look at the live page.
+
+## Addendum 2026-12-22: content width, chosen by the user
+- The landing page content is 1320 px wide (option B), up from 1200. The header bar before scrolling is 1280 px. The scrolled bar stays 1000 px. Options A 1200 and C 1440 were shown in a PDF; C was the agent proposal.

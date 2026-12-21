@@ -51,7 +51,7 @@ export function Landing() {
       <SiteHeader />
 
       <main>
-        <section className="mx-auto max-w-[1200px] px-5 pb-14 pt-[108px] sm:px-8 sm:pt-[132px]">
+        <section className="mx-auto max-w-[1320px] px-5 pb-14 pt-[108px] sm:px-8 sm:pt-[132px]">
           <h1 className="text-white max-w-[15em] text-balance font-display text-[clamp(34px,5.6vw,64px)] font-normal leading-[1.06] tracking-[-0.025em]">
             {HEADLINE.split(" ").map((w, i) => <Fragment key={i}><span className="word" style={{ animationDelay: `${120 + i * 45}ms` }}>{w}</span>{" "}</Fragment>)}
           </h1>
@@ -69,7 +69,7 @@ export function Landing() {
           <div className="enter [animation-delay:780ms] mt-12 sm:mt-36"><ProductPicture wideFrames={PICTURE_STATES.map((s, i) => <PictureScreen key={i} state={s} />)} compactFrames={PICTURE_STATES.map((s, i) => <PictureScreen key={i} state={s} compact />)} /></div>
         </section>
 
-        <section id="walkthrough" className="mx-auto grid max-w-[1200px] items-center gap-x-16 gap-y-8 px-5 py-14 sm:px-8 sm:py-20 lg:grid-cols-[1fr_1.35fr]">
+        <section id="walkthrough" className="mx-auto grid max-w-[1320px] items-center gap-x-16 gap-y-8 px-5 py-14 sm:px-8 sm:py-20 lg:grid-cols-[1fr_1.35fr]">
           <div className="reveal min-w-0">
             <h2 className="max-w-[16em] text-balance font-display text-[clamp(26px,3.2vw,36px)] leading-[1.12] tracking-[-0.02em]">Every request names who answers, and by when</h2>
             <p className="type-read mt-3 max-w-[32em] text-muted-foreground">
@@ -81,7 +81,7 @@ export function Landing() {
           </div>
         </section>
 
-        <section id="old-keys" className="mx-auto grid max-w-[1200px] items-center gap-x-16 gap-y-8 px-5 py-14 sm:px-8 sm:py-20 lg:grid-cols-[1.35fr_1fr]">
+        <section id="old-keys" className="mx-auto grid max-w-[1320px] items-center gap-x-16 gap-y-8 px-5 py-14 sm:px-8 sm:py-20 lg:grid-cols-[1.35fr_1fr]">
           <div className="reveal min-w-0 lg:order-last">
             <h2 className="max-w-[16em] text-balance font-display text-[clamp(26px,3.2vw,36px)] leading-[1.12] tracking-[-0.02em]">{NO_OWNER_OR_PURPOSE} of {KEYS_TOTAL} old keys have no owner or no purpose</h2>
             <p className="type-read mt-3 max-w-[32em] text-muted-foreground">
@@ -100,7 +100,7 @@ export function Landing() {
           </div>
         </section>
 
-        <section id="key-record" className="mx-auto max-w-[1200px] px-5 pt-14 pb-20 sm:px-8 sm:pt-20">
+        <section id="key-record" className="mx-auto max-w-[1320px] px-5 pt-14 pb-20 sm:px-8 sm:pt-20">
           <figure className="reveal">
             <Painting name="keys" y={0.86} motion="settle" alt="Perugino, Delivery of the Keys. In an open square, one man gives a key to another while a crowd looks on." className="aspect-[4/3] rounded-xl sm:aspect-[21/9]" />
             <figcaption className="mt-5 grid gap-x-16 gap-y-2 lg:grid-cols-2">
