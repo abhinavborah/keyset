@@ -26,7 +26,7 @@ export function Stepper({ request, draft, className }: { request: AccessRequest;
   const { steps, at, failed } = stepsFor(request)
   const sub = (i: number, who: string) => {
     if (i === 0) return <When iso={request.submittedAt} />
-    if (i === at && request.stageSince) return <>{failed ? "" : request.targetTime ? upperFirst(request.targetTime) : <When iso={request.stageSince} />}</>
+    if (i === at && request.stageSince) return <>{failed ? "" : request.targetTime && i < steps.length - 1 ? upperFirst(request.targetTime) : <When iso={request.stageSince} />}</>
     if (i < at) return who
     return who || ""
   }

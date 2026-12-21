@@ -142,7 +142,7 @@ export function DecisionDetail({ r }: { r: AccessRequest }) {
             <DialogTitle>Approve the whole grant?</DialogTitle>
             <DialogDescription>A narrower grant is on offer. As asked, the key could reach this for {r.asked.duration}:</DialogDescription>
           </DialogHeader>
-          <CheckList tone="warn" can={r.asked.can.map((c) => c.text)} />
+          <CheckList can={r.asked.can.map((c) => c.text)} warn={r.asked.can.map((c) => !!c.risk)} />
           <DialogFooter>
             <DialogClose asChild><Button variant="outline"><X aria-hidden />Go back</Button></DialogClose>
             <Button variant="danger" onClick={() => { setConfirm(false); send() }}>Approve as asked</Button>

@@ -54,6 +54,7 @@ export function ApprovalsView() {
   const router = useRouter()
   const { state } = useStore()
   const [chosen, setChosen] = useState<Tab | null>(null)
+  const [pin, setPin] = useState({ viewer: "", id: "" })
 
   const w = waitingOn(state, state.viewer)
   const mineIds = new Set([...w.requests, ...w.reviews].map((r) => r.id))
@@ -63,13 +64,16 @@ export function ApprovalsView() {
     waiting: all.filter((r) => !mineIds.has(r.id) && !DONE.includes(r.status)),
     decided: all.filter((r) => DONE.includes(r.status)),
   }
-  const open = all.find((r) => r.id === id)
-  const openTab = (Object.keys(lists) as Tab[]).find((t) => lists[t].some((r) => r.id === id))
+  // With no id the first request opens by itself and stays open after the decision, so its result shows. A new viewer starts again.
+  const kept = id || (pin.viewer === state.viewer ? pin.id : "")
+  const open = all.find((r) => r.id === kept)
+  const openTab = (Object.keys(lists) as Tab[]).find((t) => lists[t].some((r) => r.id === kept))
   // The tab follows the open request, so a link from Chat or a decision never leaves the request hidden.
   const tab: Tab = chosen && (!openTab || openTab === chosen) ? chosen : (openTab ?? chosen ?? (lists.mine.length ? "mine" : lists.waiting.length ? "waiting" : "mine"))
   const items = lists[tab]
-  // With no id the first request opens by itself. On a phone that stays the list: showDetail is false.
-  const shown = id ? open : items[0]
+  // On a phone a request that opened by itself stays behind the list: showDetail is false.
+  const shown = id ? open : (open ?? items[0])
+  if (!id && shown && (pin.id !== shown.id || pin.viewer !== state.viewer)) setPin({ viewer: state.viewer, id: shown.id })
 
   const empties: Record<Tab, { art: "stamp" | "hourglass" | "mailbox"; title: string; description: string; action?: React.ReactNode }> = {
     mine: { art: "stamp", title: "Nothing waits on you", description: "Requests and emergency reviews that need you show up here.", action: <Button asChild variant="outline"><Link href="/home">Try a request from Home</Link></Button> },
@@ -84,7 +88,7 @@ export function ApprovalsView() {
         <h1 className="type-title mb-4">Approvals</h1>
         <CountTabs
           value={tab}
-          onChange={(v) => setChosen(v as Tab)}
+          onChange={(v) => { setChosen(v as Tab); setPin({ viewer: "", id: "" }); if (id) router.push("/approvals") }}
           items={[
             { value: "mine", label: "For you", count: lists.mine.length },
             { value: "waiting", label: "Waiting", count: lists.waiting.length },
@@ -113,7 +117,7 @@ export function ApprovalsView() {
   ) : id ? (
     <EmptyState art="stamp" title="No request with that id" description="It may be from an earlier session. Pick one from the list." />
   ) : (
-    <EmptyState art="stamp" title="Pick a request" description="Open one from the list to see what the key could do." />
+    <p className="m-auto p-6 text-center text-muted-foreground">The request you open shows here.</p>
   )
 
   return <SplitPage list={list} detail={detail} showDetail={!!id} listWidth={320} onBack={() => router.push("/approvals")} />
