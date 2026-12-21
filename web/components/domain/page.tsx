@@ -1,49 +1,102 @@
+"use client"
+import { ChevronLeft, Search } from "lucide-react"
 import Link from "next/link"
 
+import { Button } from "@/components/ui/button"
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { cn } from "@/lib/utils"
 
 /**
- * Title row of a page. The title is a statement of the work, for example "have no owner or no purpose on record".
- * lead marks the leading part in the risk colour, only when it is a problem that needs action: lead="19 of 32 keys".
+ * Title row of a page: serif title, quiet description, actions on the right.
+ * lead marks the leading part in the risk colour, only for a problem that needs action.
  * back adds a quiet link above the title, for pages that open from a list: back={{ label: "Keys", href: "/keys" }}.
  */
-export function PageHeader({ title, lead, description, actions, back }: { title: string; lead?: string; description?: string; actions?: React.ReactNode; back?: { label: string; href: string } }) {
+export function PageHeader({ title, lead, description, actions, back, className }: { title: string; lead?: string; description?: string; actions?: React.ReactNode; back?: { label: string; href: string }; className?: string }) {
   return (
-    <header className="mb-7 mt-2 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+    <header className={cn("mb-7 flex flex-wrap items-start justify-between gap-x-6 gap-y-3", className)}>
       <div className="min-w-0">
         {back && (
-          <Link href={back.href} className="motion-state type-meta -ml-2 mb-1 inline-flex min-h-11 items-center rounded-control px-2 text-muted-foreground hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring md:min-h-8">
-            <span aria-hidden>&lsaquo;&nbsp;</span>{back.label}
+          <Link href={back.href} className="motion-state type-meta -ml-2 mb-1 inline-flex min-h-11 items-center gap-0.5 rounded-control px-2 text-muted-foreground hover:text-primary md:min-h-8">
+            <ChevronLeft aria-hidden size={15} strokeWidth={1.75} />{back.label}
           </Link>
         )}
         <h1 className="type-title">{lead && <em className="text-risk not-italic">{lead} </em>}{title}</h1>
         {description && <p className="type-read mt-2 max-w-[62ch] text-muted-foreground">{description}</p>}
       </div>
-      {actions && <div className="flex items-center gap-2 md:[&>[data-variant=ghost]:last-child]:-mr-2.5">{actions}</div>}
+      {actions && <div className="flex items-center gap-2">{actions}</div>}
     </header>
   )
 }
 
-/**
- * A section heading. It leaves 40px above and 8px below, so it reads as the start of what follows and
- * never as the end of the list before it. A wrapper that owns the space above (such as the Home section) passes className="mt-0".
- */
+/** A section label: Switzer 530, not serif. Leaves space above and a little below. */
 export function SectionHeading({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <h2 className={cn("type-section mt-10 mb-2", className)}>{children}</h2>
+  return <h2 className={cn("type-label mt-9 mb-3 text-[15px]", className)}>{children}</h2>
+}
+
+/** The scrolling body of a page inside the panel, with the page padding. */
+export function PageBody({ children, className }: { children: React.ReactNode; className?: string }) {
+  return <div className={cn("min-h-0 flex-1 overflow-y-auto px-5 py-6 md:px-[34px] md:py-[26px]", className)}>{children}</div>
 }
 
 /**
- * One calm line in the ledger layout, with the gutter left empty. Say what is true, then give one next step as
- * action (a text link or button). Without an action, the description should say where the item will appear.
+ * Chat and Approvals: a list pane and a detail pane, each scrolling by itself, filling the panel.
+ * On phones one shows at a time: the list, or the detail with a Back button when showDetail is true.
  */
-export function EmptyState({ title, description, action }: { title: string; description?: string; action?: React.ReactNode }) {
+export function SplitPage({ list, detail, showDetail, onBack, listWidth = 348, className }: { list: React.ReactNode; detail: React.ReactNode; showDetail: boolean; onBack: () => void; listWidth?: number; className?: string }) {
   return (
-    <div className="grid gap-x-4 border-y py-2.5 md:grid-cols-[var(--gutter)_minmax(0,1fr)]">
-      <span aria-hidden className="hidden md:block" />
-      <p className="text-muted-foreground">
-        {title}.{description && <> {description}</>}
-        {action && <> <span className="type-label text-foreground">{action}</span></>}
-      </p>
+    <div className={cn("grid min-h-0 flex-1 md:grid-cols-[var(--list-w)_minmax(0,1fr)]", className)} style={{ "--list-w": `${listWidth}px` } as React.CSSProperties}>
+      <div className={cn("flex min-h-0 min-w-0 flex-col border-r", showDetail && "max-md:hidden")}>{list}</div>
+      <div className={cn("flex min-h-0 min-w-0 flex-col", !showDetail && "max-md:hidden")}>
+        <div className="border-b px-2 py-1 md:hidden">
+          <Button variant="ghost" onClick={onBack}><ChevronLeft aria-hidden />Back</Button>
+        </div>
+        {detail}
+      </div>
+    </div>
+  )
+}
+
+/** A search box with a magnifier. Pass shortcut (for example "⌘K") to show a key hint. */
+export function SearchInput({ value, onChange, placeholder = "Search", shortcut, className }: { value: string; onChange: (v: string) => void; placeholder?: string; shortcut?: string; className?: string }) {
+  return (
+    <InputGroup className={className}>
+      <InputGroupAddon><Search aria-hidden /></InputGroupAddon>
+      <InputGroupInput type="search" aria-label={placeholder} value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} />
+      {shortcut && <InputGroupAddon align="inline-end"><kbd className="type-meta rounded-chip border bg-paper px-1.5">{shortcut}</kbd></InputGroupAddon>}
+    </InputGroup>
+  )
+}
+
+/** Tabs with a count after the label. A count of 0 or undefined is left out. */
+export function CountTabs({ value, onChange, items, className }: { value: string; onChange: (v: string) => void; items: { value: string; label: string; count?: number }[]; className?: string }) {
+  return (
+    <Tabs value={value} onValueChange={onChange} className={className}>
+      <TabsList className="w-full">
+        {items.map((it) => (
+          <TabsTrigger key={it.value} value={it.value}>
+            {it.label}{!!it.count && <span className="type-id ml-0.5">{it.count}</span>}
+          </TabsTrigger>
+        ))}
+      </TabsList>
+    </Tabs>
+  )
+}
+
+const arts = { stamp: "stamp", mailbox: "mailbox", key: "key", hourglass: "hourglass", vault: "vault", padlock: "padlock" } as const
+
+/**
+ * A calm empty state: a 104px picture, a serif title, one sentence and at most one action.
+ * Say what is true and where the item will show up. Without art it shows no picture.
+ */
+export function EmptyState({ art, title, description, action, className }: { art?: keyof typeof arts; title: string; description?: string; action?: React.ReactNode; className?: string }) {
+  return (
+    <div className={cn("flex flex-col items-center gap-1.5 px-6 py-10 text-center", className)}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {art && <img src={`/art/${arts[art]}.png`} alt="" width={104} height={104} className="mb-2 size-[104px] object-contain mix-blend-multiply" />}
+      <h2 className="type-section">{title}</h2>
+      {description && <p className="max-w-[34ch] text-muted-foreground text-balance">{description}</p>}
+      {action && <div className="mt-3">{action}</div>}
     </div>
   )
 }
