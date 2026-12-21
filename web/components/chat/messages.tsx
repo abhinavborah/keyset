@@ -21,7 +21,8 @@ import { Textarea } from "@/components/ui/textarea"
 import { actionsForScopes } from "@/lib/core/catalog.ts"
 import { adminsOf } from "@/lib/core/data.ts"
 import { narrowerReason } from "@/lib/core/rules.ts"
-import { RenewActions } from "@/components/keys/renew-actions"
+import { RenewActions, useFocusResult } from "@/components/keys/renew-actions"
+import { cardAnswer } from "@/lib/core/cards.ts"
 import { dayText } from "@/lib/core/time.ts"
 import { handoverLine } from "@/components/keys/renew-block"
 import { ago, canDo, scopeText, useStore } from "@/lib/store"
@@ -358,14 +359,15 @@ function KeepPopover({ k, disabled }: { k: KeyRecord; disabled: boolean }) {
   )
 }
 
-function ClaimRow({ k }: { k: KeyRecord }) {
+function ClaimRow({ k, m }: { k: KeyRecord; m: Message }) {
   const { state, dispatch } = useStore()
   const pending = (k.claim === "waiting" || k.claim === "escalated") && k.claimWith === state.viewer
   const off = canDo(state, { type: "turn_off_key", keyId: k.id })
   const notMine = canDo(state, { type: "claim_not_mine", keyId: k.id })
   const keep = canDo(state, { type: "claim_keep", keyId: k.id, purpose: "check", expiresInDays: 90 } as Action)
   const refusal = [off, notMine, keep].find((x) => !x.ok)
-  const last = k.history[k.history.length - 1]
+  const last = cardAnswer(state, m, k.id)
+  const result = useFocusResult<HTMLParagraphElement>(pending)
   return (
     <li className="p-4">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -381,7 +383,7 @@ function ClaimRow({ k }: { k: KeyRecord }) {
             <Button variant="ghost" disabled={!notMine.ok} onClick={() => dispatch({ type: "claim_not_mine", keyId: k.id })}>Not mine</Button>
           </div>
         ) : (
-          <p className="flex items-center gap-2 text-muted-foreground"><StatusBadge status={k.status} />{last?.text}</p>
+          <p ref={result} tabIndex={-1} className="flex items-center gap-2 text-muted-foreground outline-none"><StatusBadge status={k.status} />{last}</p>
         )}
       </div>
       {pending && refusal && !refusal.ok && <p className="type-meta mt-2 text-muted-foreground">{refusal.reason}</p>}
@@ -396,7 +398,7 @@ function ClaimMessage({ m }: { m: Message }) {
     <Msg m={m} text={m.text}>
       {keys.length > 0 && (
         <Panel>
-          <ul className="divide-y">{keys.map((k) => <ClaimRow key={k.id} k={k} />)}</ul>
+          <ul className="divide-y">{keys.map((k) => <ClaimRow key={k.id} k={k} m={m} />)}</ul>
         </Panel>
       )}
     </Msg>
@@ -407,11 +409,12 @@ function ClaimMessage({ m }: { m: Message }) {
 function RenewalMessage({ m }: { m: Message }) {
   const { state } = useStore()
   const k = state.keys.find((x) => x.id === m.keyIds?.[0])
-  if (!k) return <Fallback m={m} />
   const open = isOpen(state, m)
+  const result = useFocusResult<HTMLParagraphElement>(open)
+  if (!k) return <Fallback m={m} />
   const items = scopeText(k.scopes).map((s) => s.text)
   const can = items.length > 2 ? `${items.slice(0, 2).join(", ")} and ${items.length - 2} more` : items.join(", ")
-  const last = k.history[k.history.length - 1]
+  const last = cardAnswer(state, m, k.id)
   const asking = k.renewal === "with_admin" && k.renewalBy
   return (
     <Msg m={m} text={m.text}>
@@ -428,7 +431,7 @@ function RenewalMessage({ m }: { m: Message }) {
             {asking && <li><PersonName name={k.renewalBy} /> asks to renew it.</li>}
           </ul>
           {handoverLine(k, state) && <p>{handoverLine(k, state)}</p>}
-          {open ? <RenewActions k={k} /> : <p className="flex items-start gap-2 text-muted-foreground"><Check aria-hidden size={16} strokeWidth={1.75} className="mt-0.5 shrink-0 text-ok" />{last?.text ?? "This is answered."}</p>}
+          {open ? <RenewActions k={k} /> : <p ref={result} tabIndex={-1} className="flex items-start gap-2 text-muted-foreground outline-none"><Check aria-hidden size={16} strokeWidth={1.75} className="mt-0.5 shrink-0 text-ok" />{last || "This is answered."}</p>}
         </Body>
       </Panel>
     </Msg>

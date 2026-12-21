@@ -1,11 +1,12 @@
 "use client"
+import { useEffect, useRef, useState } from "react"
 import { CalendarClock, Hourglass, UserRoundCheck } from "lucide-react"
 
 import { PersonName } from "@/components/domain/people"
 import { dayText } from "@/lib/core/time.ts"
 import { canRenew, useStore } from "@/lib/store"
 import type { AppState, KeyRecord } from "@/lib/types"
-import { RenewActions } from "./renew-actions"
+import { RenewActions, useFocusResult } from "./renew-actions"
 
 const day = dayText
 
@@ -34,13 +35,24 @@ export function RenewBlock({ k }: { k: KeyRecord }) {
   const { state } = useStore()
   const line = sunsetLine(state, k)
   const handover = handoverLine(k, state)
-  if (!line && !handover) return null
   const why = canRenew(state, k)
+  const result = useFocusResult<HTMLHeadingElement>(why === "")
+  // After an answer the block may have nothing left to say. Keep the answer as one line, so the focus has a place to go.
+  const [done, setDone] = useState("")
+  const doneRef = useRef<HTMLParagraphElement>(null)
+  const wasOpen = useRef(why === "")
+  const empty = !line && !handover
+  useEffect(() => {
+    if (wasOpen.current && why !== "" && empty) setDone(k.history[k.history.length - 1]?.text ?? "")
+    wasOpen.current = why === ""
+  }, [why, empty, k.history])
+  useEffect(() => { if (done) doneRef.current?.focus() }, [done])
+  if (empty) return done ? <section aria-label="End of the key" className="mb-5 rounded-xl border bg-card p-5 shadow-card"><p ref={doneRef} tabIndex={-1} className="outline-none">{done}</p></section> : null
   return (
     <section aria-label="End of the key" className="mb-5 rounded-xl border bg-card p-5 shadow-card">
       {line && (
         <div className="space-y-3">
-          <h2 className="type-label flex items-center gap-2">
+          <h2 ref={result} tabIndex={-1} className="type-label flex items-center gap-2 outline-none">
             {k.graceUntil ? <Hourglass aria-hidden size={16} strokeWidth={1.75} className="text-bad" /> : <CalendarClock aria-hidden size={16} strokeWidth={1.75} className="text-primary" />}
             {line.title}
           </h2>
