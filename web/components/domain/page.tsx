@@ -76,9 +76,9 @@ export function SplitPage({ list, detail, showDetail, onBack, listWidth = 348, c
 /** A search box with a magnifier. Pass shortcut (for example "⌘K") to show a key hint. */
 export function SearchInput({ value, onChange, placeholder = "Search", shortcut, className }: { value: string; onChange: (v: string) => void; placeholder?: string; shortcut?: string; className?: string }) {
   return (
-    <InputGroup className={className}>
+    <InputGroup className={cn("max-md:h-[46px]", className)}>
       <InputGroupAddon><Search aria-hidden /></InputGroupAddon>
-      <InputGroupInput type="search" aria-label={placeholder} value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} />
+      <InputGroupInput className="max-md:h-full" type="search" aria-label={placeholder} value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} />
       {shortcut && <InputGroupAddon align="inline-end"><kbd className="type-meta rounded-chip border bg-paper px-1.5">{shortcut}</kbd></InputGroupAddon>}
     </InputGroup>
   )
@@ -88,7 +88,7 @@ export function SearchInput({ value, onChange, placeholder = "Search", shortcut,
 export function CountTabs({ value, onChange, items, className }: { value: string; onChange: (v: string) => void; items: { value: string; label: string; count?: number }[]; className?: string }) {
   return (
     <Tabs value={value} onValueChange={onChange} className={className}>
-      <TabsList className="w-full">
+      <TabsList className="w-full max-md:group-data-horizontal/tabs:h-[51px]">
         {items.map((it) => (
           <TabsTrigger key={it.value} value={it.value}>
             {it.label}{!!it.count && <span className="type-id ml-0.5">{it.count}</span>}
@@ -105,12 +105,13 @@ const arts = { stamp: "stamp", mailbox: "mailbox", key: "key", hourglass: "hourg
  * A calm empty state: a 104px picture, a serif title, one sentence and at most one action.
  * Say what is true and where the item will show up. Without art it shows no picture.
  */
-export function EmptyState({ art, title, description, action, className }: { art?: keyof typeof arts; title: string; description?: string; action?: React.ReactNode; className?: string }) {
+export function EmptyState({ art, title, description, action, className, level = "h2" }: { art?: keyof typeof arts; title: string; description?: string; action?: React.ReactNode; className?: string; level?: "h1" | "h2" }) {
+  const Heading = level
   return (
     <div className={cn("flex flex-col items-center gap-1.5 px-6 py-10 text-center", className)}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {art && <img src={`/art/${arts[art]}.webp`} alt="" width={104} height={104} className="pop mb-2 size-[104px] object-contain mix-blend-multiply" />}
-      <h2 className="type-section">{title}</h2>
+      <Heading className="type-section">{title}</Heading>
       {description && <p className="max-w-[34ch] text-muted-foreground text-balance">{description}</p>}
       {action && <div className="mt-3">{action}</div>}
     </div>
