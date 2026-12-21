@@ -16,7 +16,7 @@ export function SiteFooter() {
         <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-8">
           <p className="font-display text-[clamp(38px,5vw,60px)] leading-[1.06] tracking-[-0.02em]">Every key<br />has a sunset</p>
           <div className="flex items-center gap-6 sm:pb-1.5">
-            <a href="#walkthrough" className="text-[14.5px] text-white/90 underline-offset-4 hover:text-white hover:underline">See how it works</a>
+            <a href="#walkthrough" className="inline-flex min-h-11 items-center text-[14.5px] text-white/90 underline-offset-4 hover:text-white hover:underline">See how it works</a>
             <Button asChild size="lg" variant="outline" className="group h-11 border-white text-foreground">
               <Link href="/home">Open the app<ArrowRight className="transition-transform duration-200 group-hover:translate-x-0.5" strokeWidth={1.75} /></Link>
             </Button>
