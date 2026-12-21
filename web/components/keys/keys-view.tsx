@@ -157,11 +157,17 @@ export function KeysView() {
 
   return (
     <PageBody>
-      <PageHeader
-        title={`${gaps} of ${state.keys.length} keys have no owner or no purpose on record`}
-        description={`${noOwner} have no owner and ${noPurpose} have no purpose${both ? `, ${both} lack both` : ""}. A key nobody owns cannot be reviewed, renewed or switched off safely.`}
-        className="mb-5 xl:[&_h1]:max-w-none"
-      />
+      {gaps === 0 ? (
+        <PageHeader title={`All ${state.keys.length} keys have an owner and a purpose on record`} description="Every key can be reviewed, renewed or switched off by someone who knows it." className="mb-5" />
+      ) : (
+        <PageHeader
+          figure={gaps}
+          figureTone="risk"
+          title={`of ${state.keys.length} keys have no owner or no purpose on record`}
+          description={`${noOwner} have no owner and ${noPurpose} have no purpose${both ? `, ${both} lack both` : ""}. A key nobody owns cannot be reviewed, renewed or switched off safely.`}
+          className="mb-5 xl:[&_h1]:max-w-none"
+        />
+      )}
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <SearchInput className="max-w-sm min-w-48 flex-1" value={q} onChange={(v) => set({ q: v })} placeholder="Search name, id, owner or purpose" />
         <FilterMenu label="Tool" all="All tools" value={tool} onChange={(v) => set({ tool: v })} options={tools.map((t) => ({ value: t, label: t }))} />
