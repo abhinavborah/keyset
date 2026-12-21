@@ -95,7 +95,8 @@ function Claims() {
   return (
     <PageBody>
       <PageHeader
-        title={open.length ? `${open.length} ${open.length === 1 ? "key may be" : "keys may be"} yours` : doneMine.length ? "All your claims are answered" : waitingOnOthers ? `${waitingOnOthers} old ${waitingOnOthers === 1 ? "key waits" : "keys wait"} for an answer` : "Nothing waits on you"}
+        figure={open.length || undefined}
+        title={open.length ? (open.length === 1 ? "key may be yours" : "keys may be yours") : doneMine.length ? "All your claims are answered" : waitingOnOthers ? `${waitingOnOthers} old ${waitingOnOthers === 1 ? "key waits" : "keys wait"} for an answer` : "Nothing waits on you"}
         description="Keep a key and you become its owner. A key nobody claims in 30 days is paused."
       />
       {round.length > 0 && <Progress marks={marks} done={round.filter(answered).length} total={round.length} />}
