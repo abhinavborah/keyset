@@ -3,11 +3,11 @@
 import { useEffect, useState } from "react"
 import type { KeyRecord } from "@/lib/types"
 
-/** Palette A: red, amber, blue, grey. Colours come from the tokens in globals.css. */
+/** Palette B: three steps of the risk red, dark to light, then grey. Colours come from the tokens in globals.css. */
 const PALETTE = {
-  both: "var(--risk)",
-  ownerOnly: "color-mix(in srgb, var(--wait-bar) 50%, var(--wait))",
-  purposeOnly: "var(--primary)",
+  both: "color-mix(in srgb, var(--risk) 55%, black)",
+  ownerOnly: "var(--risk)",
+  purposeOnly: "color-mix(in srgb, var(--risk) 75%, white)",
   complete: "color-mix(in srgb, var(--muted-foreground) 75%, white)",
 }
 
