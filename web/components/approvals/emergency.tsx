@@ -97,7 +97,7 @@ export function EmergencyDetail({ r }: { r: AccessRequest }) {
                         {noOwner && review && <p className="type-meta text-bad">{canClose.ok ? "Give it an owner." : canClose.reason}</p>}
                         {noOwner && manage && (
                           <div className="flex flex-wrap items-center gap-2">
-                            <Picker aria-label={`Owner for ${related.id}`} className="w-64" value={pick} onChange={setPick} options={personOptions()} placeholder="Choose an owner" search="Search by name, team, role or tool" />
+                            <Picker aria-label={`Owner for ${related.id}`} className="w-64" value={pick} onChange={setPick} options={personOptions(undefined, state.left)} placeholder="Choose an owner" search="Search by name, team, role or tool" />
                             <Button variant="outline" disabled={!pick} onClick={() => dispatch({ type: "set_owner", keyId: related.id, owner: pick })}>Assign owner</Button>
                           </div>
                         )}
