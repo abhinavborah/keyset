@@ -23,17 +23,32 @@ import { cn } from "@/lib/utils"
 const pending = (k: KeyRecord) => k.claim === "waiting" || k.claim === "escalated"
 const answered = (k: KeyRecord) => k.claim === "kept" || k.claim === "turned_off"
 
-/** One block per key in the claim round: green answered, amber waits on the viewer, grey waits on someone else. */
-function Progress({ marks, done, total }: { marks: ("done" | "mine" | "other")[]; done: number; total: number }) {
+type Mark = "done" | "mine" | "other" | "paused" | "off"
+const MARK_CLASS: Record<Mark, string> = { done: "bg-ok", mine: "bg-wait-bar", other: "bg-border", paused: "bg-risk/45", off: "bg-risk" }
+const LEGEND: { mark: Mark; label: string }[] = [
+  { mark: "mine", label: "Waits on you" },
+  { mark: "other", label: "Waits on someone else" },
+  { mark: "paused", label: "No answer, paused" },
+  { mark: "off", label: "No answer, turned off" },
+]
+
+/** One block per old key in the claim round: green answered, amber waits on the viewer, grey waits on someone else, red when the 30 days ended with no answer. */
+function Progress({ marks, done, total }: { marks: Mark[]; done: number; total: number }) {
+  const count = (m: Mark) => marks.filter((x) => x === m).length
+  const ended = count("paused") + count("off")
   return (
     <div className="flex flex-wrap items-center gap-x-5 gap-y-3 rounded-xl border bg-card px-[26px] py-5 shadow-card">
-      <p role="status" className="type-label shrink-0">{done} of {total} answered</p>
-      <div className="flex min-w-[200px] flex-1 gap-1" role="img" aria-label={`${done} of ${total} keys answered`}>
+      <p role="status" className="type-label shrink-0">{done} of {total} answered{ended > 0 && <span className="type-regular text-muted-foreground">, {ended} with no answer</span>}</p>
+      <div className="flex min-w-[200px] flex-1 gap-1" role="img" aria-label={`${done} of ${total} keys answered, ${ended} ended with no answer`}>
         {marks.map((m, i) => (
-          <i key={i} className={cn("h-1.5 min-w-1 flex-1 rounded-full", m === "done" ? "bg-ok" : m === "mine" ? "bg-wait-bar" : "bg-border")} />
+          <i key={i} className={cn("h-1.5 min-w-1 flex-1 rounded-full", MARK_CLASS[m])} />
         ))}
       </div>
-      <p className="type-meta flex shrink-0 items-center gap-2 text-muted-foreground"><i aria-hidden className="size-2 rounded-xs bg-wait-bar" />Waits on you</p>
+      <ul className="type-meta flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 text-muted-foreground">
+        {LEGEND.filter((l) => count(l.mark) > 0 || l.mark === "mine").map((l) => (
+          <li key={l.mark} className="flex items-center gap-2"><i aria-hidden className={cn("size-2 rounded-xs", MARK_CLASS[l.mark])} />{l.label}</li>
+        ))}
+      </ul>
     </div>
   )
 }
@@ -90,13 +105,15 @@ function Claims() {
   const open = state.keys.filter((k) => k.claimWith === me && pending(k) && !done.includes(k.id))
   const doneMine = state.keys.filter((k) => done.includes(k.id))
   const others = state.keys.filter((k) => pending(k) && k.claimWith && k.claimWith !== me)
-  const round = state.keys.filter((k) => k.claim !== "not_needed")
-  const marks = [
+  // Old keys only. A handover claim (someone left) has its own 7 days and is not an old key.
+  const round = state.keys.filter((k) => k.claim !== "not_needed" && !k.handoverFrom)
+  const marks: Mark[] = [
     ...round.filter(answered).map(() => "done" as const),
-    ...open.map(() => "mine" as const),
+    ...round.filter((k) => open.includes(k)).map(() => "mine" as const),
     ...round.filter((k) => pending(k) && !open.includes(k)).map(() => "other" as const),
-    ...round.filter((k) => k.claim === "no_answer").map(() => "other" as const),
+    ...round.filter((k) => k.claim === "no_answer").map((k) => (k.status === "off" ? "off" : "paused") as Mark),
   ]
+  const ended = marks.filter((m) => m === "paused" || m === "off").length
   const rows = sortRows(others.filter((k) => score(`${k.name} ${k.tool} ${k.id} ${k.claimWith}`, q) > 0), sort, sortValue)
   // One stable order: an answered card keeps its place, so an answer never moves the list to another page.
   const mine = state.keys.filter((k) => done.includes(k.id) || open.includes(k))
@@ -128,10 +145,11 @@ function Claims() {
     <PageBody>
       <PageHeader
         figure={open.length || undefined}
-        title={open.length ? (open.length === 1 ? "key may be yours" : "keys may be yours") : doneMine.length ? "All your claims are answered" : waitingOnOthers ? `${waitingOnOthers} old ${waitingOnOthers === 1 ? "key waits" : "keys wait"} for an answer` : "Nothing waits on you"}
+        title={open.length ? (open.length === 1 ? "key may be yours" : "keys may be yours") : doneMine.length ? "All your claims are answered" : waitingOnOthers ? `${waitingOnOthers} old ${waitingOnOthers === 1 ? "key waits" : "keys wait"} for an answer` : ended ? `${ended} old ${ended === 1 ? "key ended" : "keys ended"} with no answer` : "Nothing waits on you"}
         description="Keep a key and you become its owner. A key nobody claims in 30 days is paused."
       />
       {round.length > 0 && <Progress marks={marks} done={round.filter(answered).length} total={round.length} />}
+      {ended === 0 && <p className="type-meta mt-3 text-muted-foreground">To see what happens to keys nobody claims, open the clock menu and choose Go to the claim limit.</p>}
       {total > 0 ? (
         <div ref={gridRef} className="mt-7 scroll-mt-4">
           <div className="grid items-start gap-[18px] lg:grid-cols-2">
@@ -156,7 +174,7 @@ function Claims() {
         ) : (
           <div ref={othersRef} className="scroll-mt-4">
           <div className="overflow-hidden rounded-xl border bg-card shadow-card" style={pgO.pages > 1 ? { minHeight: HEAD_H + 2 + pgO.size * ROW_H } : undefined}>
-            <Table className="min-w-[564px] table-fixed min-[768px]:min-w-[681px] min-[1360px]:min-w-[1260px]">
+            <Table className="min-w-[564px] table-fixed min-[768px]:min-w-[681px] min-[1360px]:min-w-0">
               <TableHeader>
                 <TableRow>
                   {COLS.map((c) => (
@@ -172,7 +190,7 @@ function Claims() {
                     <TableCell><TierBadge tier={k.tier} /></TableCell>
                     <TableCell><PersonName name={k.claimWith} avatar /></TableCell>
                     <TableCell className="max-md:hidden">{lastUsedText(state, k)}</TableCell>
-                    <TableCell className="max-[1359px]:hidden">{k.dependsOn ? ifOffText(k.dependsOn) : "Nothing on record"}</TableCell>
+                    <TableCell className="whitespace-normal max-[1359px]:hidden"><span className="line-clamp-2">{k.dependsOn ? ifOffText(k.dependsOn) : "Nothing on record"}</span></TableCell>
                     <TableCell className="text-right"><Button variant="ghost" size="icon-sm" aria-label={`View as ${k.claimWith}`} title={`View as ${k.claimWith}`} onClick={() => dispatch({ type: "view_as", person: k.claimWith })}><Eye aria-hidden /></Button></TableCell>
                   </TableRow>
                 ))}
