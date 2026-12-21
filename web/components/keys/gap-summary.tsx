@@ -3,11 +3,11 @@
 import { useEffect, useState } from "react"
 import type { KeyRecord } from "@/lib/types"
 
-/** Palette B: three steps of the risk red, dark to light, then grey. Colours come from the tokens in globals.css. */
+/** Palette C: red only for the worst group. Ink and blue tell the two single gaps apart, grey is complete. Tokens from globals.css. */
 const PALETTE = {
-  both: "color-mix(in srgb, var(--risk) 55%, black)",
-  ownerOnly: "var(--risk)",
-  purposeOnly: "color-mix(in srgb, var(--risk) 75%, white)",
+  both: "var(--risk)",
+  ownerOnly: "var(--foreground)",
+  purposeOnly: "var(--primary)",
   complete: "color-mix(in srgb, var(--muted-foreground) 75%, white)",
 }
 
