@@ -8,15 +8,17 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        // The one green button per view.
-        default: "border-[#0a4538] bg-linear-to-b from-[#12604f] to-primary text-primary-foreground shadow-primary hover:from-[#0f5646] hover:to-[#0b4a3d]",
+        // The one filled button per view.
+        default: "border-btn bg-linear-to-b from-btn-hi to-btn text-white shadow-primary hover:from-btn hover:to-btn",
+        // Only for a yes to someone's request.
+        approve: "border-approve bg-linear-to-b from-approve-hi to-approve text-white shadow-primary hover:from-approve hover:to-approve",
         outline: "border-input bg-card shadow-control hover:bg-muted aria-expanded:bg-muted",
         secondary: "bg-secondary text-secondary-foreground hover:bg-muted",
         ghost: "text-muted-foreground hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground",
         // Decline and turn off: red text on a white button. Never a red fill.
-        destructive: "border-input bg-card text-destructive shadow-control hover:bg-t3-bg",
+        destructive: "border-bad/25 bg-card text-destructive shadow-control hover:border-bad/40 hover:bg-bad-bg",
         // Only the final confirm of a destructive action.
-        danger: "border-[#74240f] bg-destructive text-white shadow-control hover:bg-[#7c2918]",
+        danger: "border-destructive bg-linear-to-b from-no to-destructive text-white shadow-primary hover:from-destructive",
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {

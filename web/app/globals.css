@@ -40,6 +40,10 @@
   --color-foreground: var(--foreground);
   --color-background: var(--background);
   /* Risk and status families: each has a pale fill, a strong text colour and a dot. */
+  --color-btn: var(--btn);
+  --color-btn-hi: var(--btn-hi);
+  --color-approve: var(--approve);
+  --color-approve-hi: var(--approve-hi);
   --color-t1: var(--t1);
   --color-t1-bg: var(--t1-bg);
   --color-t2: var(--t2);
@@ -81,65 +85,65 @@
 }
 
 :root {
-  --background: #fffefb;
-  --foreground: #1c1b18;
-  --card: #fffefb;
-  --card-foreground: #1c1b18;
-  --popover: #fffefb;
-  --popover-foreground: #1c1b18;
-  /* One accent, dark green: primary button, focus ring, link hover. Not the active nav. */
-  --primary: #0d5446;
-  --primary-foreground: #fffefb;
-  --secondary: #faf8f3;
-  --secondary-foreground: #1c1b18;
-  --muted: #f0eee4;
-  --muted-foreground: #67645b;
-  --accent: #f0eee4;
-  --accent-foreground: #1c1b18;
-  --destructive: #8f2f1d;
-  --border: #e7e3d9;
-  --input: #d5d0c3;
-  --ring: #0d5446;
-  --sidebar: #faf8f3;
-  --sidebar-foreground: #1c1b18;
-  --sidebar-primary: #0d5446;
-  --sidebar-primary-foreground: #fffefb;
-  --sidebar-accent: #f0eee4;
-  --sidebar-accent-foreground: #1c1b18;
-  --sidebar-border: #e7e3d9;
-  --sidebar-ring: #0d5446;
-  --paper: #faf8f3;
-  --selected: #f0eee4;
+  --background: #ffffff;
+  --foreground: #14161b;
+  --card: #ffffff;
+  --card-foreground: #14161b;
+  --popover: #ffffff;
+  --popover-foreground: #14161b;
+  /* Blue marks what is current, selected or a link. Buttons are ink. Green approves, red declines. */
+  --primary: #3257e0;
+  --primary-foreground: #ffffff;
+  --secondary: #f7f8fa;
+  --secondary-foreground: #14161b;
+  --muted: #f1f2f5;
+  --muted-foreground: #5a5f6b;
+  --accent: #f1f2f5;
+  --accent-foreground: #14161b;
+  --destructive: #b3261e;
+  --border: #e4e6eb;
+  --input: #d3d6de;
+  --ring: #3257e0;
+  --sidebar: #f4f5f7;
+  --sidebar-foreground: #14161b;
+  --sidebar-primary: #3257e0;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e9ebef;
+  --sidebar-accent-foreground: #14161b;
+  --sidebar-border: #e4e6eb;
+  --sidebar-ring: #3257e0;
+  --paper: #f7f8fa;
+  --selected: #eef2fe;
 
-  --t1: #3f5a47;
-  --t1-bg: #e8eee4;
-  --t2: #74500f;
-  --t2-bg: #f6ecd6;
-  --t3: #8f2f1d;
-  --t3-bg: #f7e4dc;
-  --em: #fffefb;
-  --em-bg: #8f2f1d;
+  --t1: #17693f;
+  --t1-bg: #e6f5ec;
+  --t2: #8a5300;
+  --t2-bg: #fdf1d8;
+  --t3: #b3261e;
+  --t3-bg: #fdeae8;
+  --em: #ffffff;
+  --em-bg: #b3261e;
   /* Status is a soft pill with a dot: ink while waiting, green when done, red when declined. */
-  --wait: #74500f;
+  --wait: #8a5300;
   --wait-bar: #d9a441;
-  --wait-bg: #f6ecd6;
-  --ok: #0d5446;
-  --ok-bg: #e2ede6;
-  --bad: #8f2f1d;
-  --bad-bg: #f7e4dc;
-  --yes: #1f7a5c;
-  --no: #b0604f;
-  --noowner: #8f2f1d;
-  --risk: #8f2f1d;
+  --wait-bg: #fdf1d8;
+  --ok: #12704a;
+  --ok-bg: #e3f5eb;
+  --bad: #b3261e;
+  --bad-bg: #fdeae8;
+  --yes: #178a5b;
+  --no: #c5483d;
+  --noowner: #b3261e;
+  --risk: #b3261e;
 
-  --radius: 7px;
-  --r-chip: 4px;
-  --r-control: 7px;
-  --r-card: 11px;
-  --r-panel: 12px;
-  --sh-card: 0 1px 2px #1c1b180a;
-  --sh-control: 0 1px 1.5px #1c1b180d;
-  --sh-primary: 0 1px 2px #0d544640, inset 0 1px 0 #ffffff26;
+  --radius: 8px;
+  --r-chip: 5px;
+  --r-control: 8px;
+  --r-card: 14px;
+  --r-panel: 14px;
+  --sh-card: 0 1px 2px #1018280d, 0 1px 3px #10182808;
+  --sh-control: 0 1px 2px #1018280f;
+  --sh-primary: 0 1px 2px #10182833, inset 0 1px 0 #ffffff2e;
   --gutter: 84px;
 
   /* Type roles. Components use the type-* utilities below, never raw size, weight or family. */
@@ -160,6 +164,10 @@
   --font-features: "tnum" 1;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --dur: 140ms;
+  --btn: #161a26;
+  --btn-hi: #3a4358;
+  --approve: #11734a;
+  --approve-hi: #178a5b;
 }
 
 @layer base {
@@ -199,6 +207,26 @@
     }
   }
 }
+
+/* The look of the frame around the work: dusk blue to warm light, the sky of the seaport painting, with paper grain. */
+@utility dusk {
+  background-color: var(--sidebar);
+  background-image: url("/grain.png"), radial-gradient(90% 60% at 0% 0%, #cfdcec 0%, #cfdcec00 70%), radial-gradient(80% 55% at 0% 100%, #f8dcc0 0%, #f8dcc000 72%), linear-gradient(165deg, #e2e9f2 0%, #efedf1 48%, #f7ebdf 100%);
+  background-size: 128px, auto, auto, auto;
+}
+/* Fine grain over a picture. */
+@utility grain { &::after { content: ""; position: absolute; inset: 0; background: url("/grain.png") 0 0 / 128px; pointer-events: none; } }
+/* The key tile of the wordmark and Keybot: night blue with a warm light in one corner. */
+@utility night {
+  background-color: var(--btn);
+  background-image: url("/grain.png"), radial-gradient(90% 90% at 100% 100%, #e8a765b3 0%, #e8a76500 62%), linear-gradient(150deg, #5d779f 0%, #27314a 55%, #161a26 100%);
+  background-size: 128px, auto, auto;
+  color: #ffffff;
+}
+/* Light from the left across a coloured notice. */
+@utility wash { background-image: url("/grain.png"), linear-gradient(100deg, #ffffffb3 0%, #ffffff00 65%); background-size: 128px, auto; }
+/* Light from above on a tinted pill or avatar. */
+@utility sheen { background-image: linear-gradient(180deg, color-mix(in srgb, #ffffff var(--sheen, 60%), transparent) 0%, #ffffff00 85%); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 11%, transparent); }
 
 @utility type-title { font-family: var(--font-display); font-optical-sizing: auto; font-size: var(--size-title); font-weight: var(--weight-title); letter-spacing: -0.022em; line-height: 1.12; text-wrap: balance; max-width: 19em; @media (max-width: 639px) { font-size: var(--size-title-phone); } }
 @utility type-section { font-family: var(--font-display); font-optical-sizing: auto; font-size: var(--size-section); font-weight: var(--weight-section); letter-spacing: -0.014em; line-height: 1.25; }

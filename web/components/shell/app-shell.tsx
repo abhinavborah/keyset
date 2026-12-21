@@ -11,7 +11,7 @@ import { TooltipProvider } from "@/components/ui/tooltip"
 function Panel({ children }: { children: React.ReactNode }) {
   return (
     <SidebarInset
-      className="min-h-0 min-w-0 overflow-hidden md:peer-data-[variant=inset]:rounded-panel md:peer-data-[variant=inset]:border md:peer-data-[variant=inset]:bg-card md:peer-data-[variant=inset]:shadow-[0_1px_3px_#1c1b1808] max-md:bg-card"
+      className="min-h-0 min-w-0 overflow-hidden md:peer-data-[variant=inset]:rounded-panel md:peer-data-[variant=inset]:border md:peer-data-[variant=inset]:bg-card md:peer-data-[variant=inset]:shadow-[0_1px_2px_#1018280f,0_12px_32px_-12px_#2a3a5a2e] max-md:bg-card"
     >
       <TopBar />
       <div id="content" className="flex min-h-0 flex-1 flex-col overflow-y-auto">{children}</div>
@@ -24,7 +24,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(true)
   return (
     <TooltipProvider delayDuration={300}>
-      <SidebarProvider open={open} onOpenChange={setOpen} className="h-svh min-h-0 bg-sidebar" style={{ "--sidebar-width": "236px" } as React.CSSProperties}>
+      <SidebarProvider open={open} onOpenChange={setOpen} className="h-svh min-h-0 dusk" style={{ "--sidebar-width": "236px" } as React.CSSProperties}>
         <a href="#content" className="sr-only z-50 rounded-control bg-background px-3 py-2 focus:not-sr-only focus:fixed focus:top-2 focus:left-2">
           Skip to content
         </a>

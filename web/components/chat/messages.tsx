@@ -25,7 +25,7 @@ import type { Action, Grant, KeyRecord, Message } from "@/lib/types"
 /** Keybot's avatar tile, shared by every bot message. */
 export function BotAvatar({ size = 26 }: { size?: number }) {
   return (
-    <span aria-hidden className="grid shrink-0 place-items-center rounded-control bg-primary text-primary-foreground" style={{ width: size, height: size }}>
+    <span aria-hidden className="grid shrink-0 place-items-center rounded-control night" style={{ width: size, height: size }}>
       <KeyRound size={size * 0.55} strokeWidth={1.75} />
     </span>
   )
@@ -248,8 +248,8 @@ function DecisionCard({ m }: { m: Message }) {
         )}
         {open && !declining && (
           <div className="flex flex-wrap items-center gap-2 border-t p-4">
-            {canNarrower && <Button onClick={() => dispatch({ type: "approve", requestId: r.id, grant: "narrower" })}><Check aria-hidden />Approve narrower</Button>}
-            {!wider && <Button variant={canNarrower ? "outline" : "default"} onClick={() => (r.narrower && r.tier === "3" ? setConfirm(true) : dispatch({ type: "approve", requestId: r.id, grant: "asked" }))}>{canNarrower ? "Approve as asked" : <><Check aria-hidden />Approve as asked</>}</Button>}
+            {canNarrower && <Button variant="approve" onClick={() => dispatch({ type: "approve", requestId: r.id, grant: "narrower" })}><Check aria-hidden />Approve narrower</Button>}
+            {!wider && <Button variant={canNarrower ? "outline" : "approve"} onClick={() => (r.narrower && r.tier === "3" ? setConfirm(true) : dispatch({ type: "approve", requestId: r.id, grant: "asked" }))}>{canNarrower ? "Approve as asked" : <><Check aria-hidden />Approve as asked</>}</Button>}
             <Button variant="destructive" onClick={() => setDeclining(true)}>Decline</Button>
             <Button asChild variant="ghost" className="ml-auto"><Link href={`/approvals?id=${r.id}`}>Details</Link></Button>
           </div>

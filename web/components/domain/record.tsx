@@ -71,7 +71,7 @@ export function KeyFacts({ keyRecord: k }: { keyRecord: KeyRecord }) {
     ["Target", k.target],
     ["Env", k.environment],
     ["Created", <span key="c">{k.createdBy}, <When iso={k.createdAt} exact /></span>],
-    ["Last used", k.lastUsedAt ? <When key="l" iso={k.lastUsedAt} exact /> : "Never"],
+    ["Last used", k.lastUsedAt ? <When key="l" iso={k.lastUsedAt} exact /> : "Not used yet"],
     ["Expires", k.expiresAt ? <When key="e" iso={k.expiresAt} exact /> : "No end date"],
   ]
   return (

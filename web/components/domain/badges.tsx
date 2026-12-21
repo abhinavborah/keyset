@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils"
 /** A full-round tag. A dot or an icon and words, so colour never works alone. */
 function Tag({ tone, dot = true, children, className }: { tone: string; dot?: boolean; children: React.ReactNode; className?: string }) {
   return (
-    <span className={cn("type-tag inline-flex h-[22px] shrink-0 items-center gap-[5px] rounded-full pr-2 pl-[7px] whitespace-nowrap", !dot && "pl-2", tone, className)}>
+    <span className={cn("type-tag sheen inline-flex h-[22px] shrink-0 items-center gap-[5px] rounded-full pr-2 pl-[7px] whitespace-nowrap", !dot && "pl-2", tone, className)}>
       {dot && <i aria-hidden className="size-1.5 rounded-full bg-current" />}
       {children}
     </span>
@@ -17,8 +17,8 @@ const tierMeta: Record<Tier, [string, string, string]> = {
   "1": ["Tier 1", "low risk", "bg-t1-bg text-t1"],
   "2": ["Tier 2", "medium risk", "bg-t2-bg text-t2"],
   "3": ["Tier 3", "high risk", "bg-t3-bg text-t3"],
-  Emergency: ["Emergency", "", "bg-em-bg text-em"],
-  "Emergency plus admin approval": ["Emergency", "admin scope", "bg-em-bg text-em"],
+  Emergency: ["Emergency", "", "bg-em-bg text-em [--sheen:0%]"],
+  "Emergency plus admin approval": ["Emergency", "admin scope", "bg-em-bg text-em [--sheen:0%]"],
 }
 
 /** long adds the risk words, for example "Tier 3, high risk". */

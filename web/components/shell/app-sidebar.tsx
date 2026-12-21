@@ -27,11 +27,11 @@ export function pathKey(pathname: string) {
   return pathname.length > 1 ? pathname.replace(/\/$/, "") : pathname
 }
 
-/** The wordmark: a green key tile and the name. It links to the landing page. */
+/** The wordmark: the key tile and the name. It links to the landing page. */
 export function Wordmark({ className }: { className?: string }) {
   return (
-    <Link href="/" className={cn("motion-state type-wordmark -mx-1.5 flex items-center gap-[9px] rounded-control px-1.5 py-1 hover:bg-muted", className)}>
-      <span aria-hidden className="grid size-6 place-items-center rounded-[7px] bg-primary text-primary-foreground"><KeyRound size={13} strokeWidth={1.75} /></span>
+    <Link href="/" className={cn("motion-state type-wordmark -mx-1.5 flex items-center gap-[9px] rounded-control px-1.5 py-1 hover:bg-white/55", className)}>
+      <span aria-hidden className="grid size-6 place-items-center rounded-[7px] night"><KeyRound size={13} strokeWidth={1.75} /></span>
       Key requests
     </Link>
   )
@@ -46,9 +46,9 @@ const fmt = (iso: string) => {
 function DemoBox() {
   const { state, dispatch } = useStore()
   const [confirm, setConfirm] = useState(false)
-  const row = "motion-state type-meta flex h-8 w-full items-center gap-2 rounded-control px-1.5 text-left text-muted-foreground hover:bg-muted hover:text-foreground max-md:h-11"
+  const row = "motion-state type-meta flex h-8 w-full items-center gap-2 rounded-control px-1.5 text-left text-muted-foreground hover:bg-white/55 hover:text-foreground max-md:h-11"
   return (
-    <div className="mb-2.5 rounded-[10px] border border-dashed border-input p-1.5">
+    <div className="mb-2.5 rounded-[10px] border border-dashed border-foreground/20 p-1.5">
       <DropdownMenu>
         <DropdownMenuTrigger className={cn(row, "justify-between")} aria-label={`Mock clock, ${fmt(state.now)}`}>
           <span className="flex items-center gap-2"><Clock aria-hidden size={14} strokeWidth={1.75} />{fmt(state.now)}</span>
@@ -89,7 +89,7 @@ function AccountCard() {
   const me = people.find((p) => p.name === state.viewer)
   return (
     <ViewerSwitcher>
-      <button type="button" aria-label={`Viewing as ${state.viewer}. Change person`} className="motion-state flex w-full items-center gap-2.5 rounded-[10px] border bg-card p-2.5 text-left shadow-card hover:bg-muted aria-expanded:bg-muted max-md:min-h-11">
+      <button type="button" aria-label={`Viewing as ${state.viewer}. Change person`} className="motion-state flex w-full items-center gap-2.5 rounded-[10px] border bg-card p-2.5 text-left shadow-card hover:bg-white/55 aria-expanded:bg-muted max-md:min-h-11">
         <PersonAvatar name={state.viewer} size={32} />
         <span className="min-w-0 flex-1">
           <span className="type-label block truncate">{state.viewer}</span>
@@ -131,7 +131,7 @@ export function AppSidebar() {
                 onClick={() => setOpenMobile(false)}
                 aria-current={path.startsWith(it.href) ? "page" : undefined}
                 className={cn(
-                  "motion-state mb-0.5 flex h-[34px] items-center gap-2.5 rounded-control px-2.5 text-muted-foreground hover:bg-muted hover:text-foreground max-md:h-11",
+                  "motion-state mb-0.5 flex h-[34px] items-center gap-2.5 rounded-control px-2.5 text-muted-foreground hover:bg-white/55 hover:text-foreground max-md:h-11",
                   "aria-[current=page]:bg-card aria-[current=page]:text-foreground aria-[current=page]:font-medium aria-[current=page]:shadow-[0_0_0_1px_var(--border),0_1px_2px_#1c1b180d]",
                   "[&[aria-current=page]_svg]:text-primary",
                 )}

@@ -1,9 +1,10 @@
 # Design system: UI 2
 
-A component-based app. Warm paper, one rounded panel, one green accent. Target pictures: briefs/ui2. Parts live in components/domain, the frame in components/shell, shadcn parts in components/ui (restyled once, so screens add no per-use styling).
+A component-based app. White panels in a dusk gradient frame, with public domain paintings on the landing page, Home and the 404 page. Target pictures: briefs/ui2. Parts live in components/domain, the frame in components/shell, shadcn parts in components/ui (restyled once, so screens add no per-use styling).
 
 ## Tokens (app/globals.css)
-- Colours: paper #faf8f3, panel #fffefb, ink #1c1b18, muted #67645b, line #e7e3d9, accent #0d5446, red #8f2f1d. Tier 1, 2, 3 and status each have a pale fill and a strong text colour (`bg-t1-bg text-t1`, `bg-ok-bg text-ok`).
+- Colours (21 Dec 2026, chosen by the user): Graphite. Panel #ffffff, ink #14161b, muted #5a5f6b, line #e4e6eb. Blue #3257e0 marks what is current, selected or a link. Green #11734a approves. Red #b3261e declines, turns off or warns. Amber #8a5300 waits. Tier 1, 2, 3 and status each have a pale fill, a strong text and a dot. Use tokens, never hex values.
+- Surfaces: `dusk` (frame gradient with grain), `night` (key tile), `sheen` (light on pills and avatars), `wash` (coloured notices), `grain` (over a picture). Work areas stay white: no texture behind a table, a form or body text.
 - Radii: control 7px (`rounded-control`), card 11px (`rounded-xl`), panel 12px, tags `rounded-full`.
 - Shadows: `shadow-card`, `shadow-control`, `shadow-primary`.
 - Type: Newsreader only for the wordmark, page titles, card titles and grant titles (`type-title`, `type-section`, `type-wordmark`). Switzer 420 body, 530 for emphasis (`type-label`). Mono only for raw permission names (`type-code`). Never set a raw size, weight or family.
@@ -38,7 +39,7 @@ A component-based app. Warm paper, one rounded panel, one green accent. Target p
 
 ## Do
 - Use the parts above. Take rules and numbers from the store (`canDo`, `ago`, `durationsFor`), never copy them.
-- One green button per view. Icons from lucide-react, 1.75 stroke, 14 to 17px, always beside text or with an aria-label.
+- One filled button per view: ink for normal work, green only to approve a request, red fill only for the final confirm of a decline or turn off. Icons from lucide-react, 1.75 stroke, 14 to 17px, always beside text or with an aria-label.
 - Every control has hover, focus-visible, active and disabled states; add empty and error states where they can happen.
 
 ## Do not
@@ -46,3 +47,16 @@ A component-based app. Warm paper, one rounded panel, one green accent. Target p
 - No raw hex, size, weight or radius in a screen. No `dark:` styling.
 - No invented numbers, people or facts.
 - The handoff bar is the last row of the panel, in the normal flow. It needs no spacing from a screen.
+
+## Paintings (public/paintings)
+
+All are in the public domain. The files come from Wikimedia Commons, cropped and saved as WebP.
+
+| File | Painting | Period | Used on |
+|---|---|---|---|
+| lorrain_seaport | Claude Lorrain, Seaport at Sunset, 1639, Louvre | Baroque | Landing. A small WebGL shader moves the water. |
+| perugino_keys | Pietro Perugino, Delivery of the Keys, about 1481, Sistine Chapel | Renaissance | Landing, the part about the key record |
+| turner_temeraire | J. M. W. Turner, The Fighting Temeraire, 1839, National Gallery | Romantic | Home banner |
+| friedrich_wanderer | Caspar David Friedrich, Wanderer above the Sea of Fog, about 1818, Hamburg | Romantic | 404 page |
+
+`Painting` in components/art draws them. The shader stops off screen, does not run with reduced motion, and leaves the still picture in place if WebGL fails.
