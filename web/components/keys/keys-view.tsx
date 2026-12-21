@@ -1,5 +1,5 @@
 "use client"
-import { useState } from "react"
+import { useRef, useState } from "react"
 import Link from "next/link"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { ArrowDown, ArrowUp, ChevronDown, MoreHorizontal, Power, UserPlus, X } from "lucide-react"
@@ -10,6 +10,7 @@ import { StatusBadge, TierBadge } from "@/components/domain/badges"
 import { KeyIdentity } from "@/components/domain/key-identity"
 import { CountTabs, EmptyState, PageBody, PageHeader, SearchInput } from "@/components/domain/page"
 import { PersonName } from "@/components/domain/people"
+import { Pager, PHONE_SIZE, isWide, rowsFit, useFit, usePager } from "@/components/domain/pager"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger,
@@ -28,6 +29,10 @@ const COLS = [
 ] as const
 type Col = (typeof COLS)[number]["id"]
 type Sort = Col | "id"
+
+/** Fixed heights, so the page size can come from the free height: the header row and one table row. */
+const HEAD_H = 44
+const ROW_H = 56
 
 const sortValue = (s: AppState, k: KeyRecord, c: Sort): string | number => {
   switch (c) {
@@ -111,6 +116,7 @@ export function KeysView() {
     const next = new URLSearchParams(sp.toString())
     for (const [k, v] of Object.entries(patch)) if (v) next.set(k, v)
       else next.delete(k)
+    if (!("page" in patch)) next.delete("page")
     const s = next.toString()
     router.replace(s ? `${path}?${s}` : path, { scroll: false })
   }
@@ -138,6 +144,11 @@ export function KeysView() {
     })
   })()
 
+  const listRef = useRef<HTMLDivElement>(null)
+  const fit = useFit(listRef, "below", (room) => (isWide() ? rowsFit(room, HEAD_H + 2, ROW_H, 5, 15) : PHONE_SIZE), rows.length > 0)
+  const pg = usePager({ total: rows.length, size: fit })
+  const shown = rows.slice(pg.start, pg.end)
+
   const filtered = !!(q || tool || tier || quick)
   const clear = () => router.replace(path, { scroll: false })
   const sortBy = (id: Col) => set(sort === id ? { dir: desc ? "" : "desc" } : { sort: id, dir: "" })
@@ -149,7 +160,7 @@ export function KeysView() {
       <PageHeader
         title={`${gaps} of ${state.keys.length} keys have no owner or no purpose on record`}
         description={`${noOwner} have no owner and ${noPurpose} have no purpose${both ? `, ${both} lack both` : ""}. A key nobody owns cannot be reviewed, renewed or switched off safely.`}
-        className="mb-5"
+        className="mb-5 xl:[&_h1]:max-w-none"
       />
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <SearchInput className="max-w-sm min-w-48 flex-1" value={q} onChange={(v) => set({ q: v })} placeholder="Search name, id, owner or purpose" />
@@ -175,8 +186,8 @@ export function KeysView() {
           action={<Button variant="outline" onClick={clear}>Clear filters</Button>}
         />
       ) : (
-        <>
-          <div className="hidden rounded-xl border bg-card shadow-card md:block">
+        <div ref={listRef} className="scroll-mt-4">
+          <div className="hidden rounded-xl border bg-card shadow-card md:block" style={pg.pages > 1 ? { minHeight: HEAD_H + 2 + pg.size * ROW_H } : undefined}>
             <table className="w-full border-separate border-spacing-0 text-left">
               <thead>
                 <tr>
@@ -197,19 +208,19 @@ export function KeysView() {
                 </tr>
               </thead>
               <tbody>
-                {rows.map((k) => (
-                  <tr key={k.id} onClick={() => router.push(`/keys/record?id=${k.id}`)} className="motion-state group cursor-pointer hover:bg-muted">
-                    <td className="max-w-[22rem] border-b px-3 py-3 xl:px-4 group-last:border-b-0">
+                {shown.map((k) => (
+                  <tr key={k.id} onClick={() => router.push(`/keys/record?id=${k.id}`)} className="motion-state group h-14 cursor-pointer hover:bg-muted">
+                    <td className="max-w-[22rem] border-b px-3 py-2 xl:px-4 group-last:border-b-0">
                       <div className="flex items-center gap-2">
                         <KeyIdentity keyRecord={k} href={`/keys/record?id=${k.id}`} />
                         {k.status !== "active" && <StatusBadge status={k.status} />}
                       </div>
                     </td>
-                    <td className="max-w-[12rem] border-b px-3 py-3 xl:px-4 group-last:border-b-0"><PersonName name={k.owner} avatar empty="No owner" emptyAlert /></td>
-                    <td className="border-b px-3 py-3 xl:px-4 group-last:border-b-0"><TierBadge tier={k.tier} /></td>
-                    <td className="border-b px-3 py-3 xl:px-4 whitespace-nowrap group-last:border-b-0"><DateCell iso={k.lastUsedAt} empty="Not used yet" /></td>
-                    <td className="hidden border-b px-3 py-3 xl:px-4 whitespace-nowrap group-last:border-b-0 xl:table-cell"><DateCell iso={k.status === "expired" ? "" : k.expiresAt} empty={k.status === "expired" ? "Expired" : "No end date"} /></td>
-                    <td className="border-b px-2 py-3 text-right group-last:border-b-0"><RowMenu k={k} onOwner={() => setOwnerFor(k.id)} onOff={() => setOffFor(k.id)} /></td>
+                    <td className="max-w-[12rem] border-b px-3 py-2 xl:px-4 group-last:border-b-0"><PersonName name={k.owner} avatar empty="No owner" emptyAlert /></td>
+                    <td className="border-b px-3 py-2 xl:px-4 group-last:border-b-0"><TierBadge tier={k.tier} /></td>
+                    <td className="border-b px-3 py-2 xl:px-4 whitespace-nowrap group-last:border-b-0"><DateCell iso={k.lastUsedAt} empty="Not used yet" /></td>
+                    <td className="hidden border-b px-3 py-2 xl:px-4 whitespace-nowrap group-last:border-b-0 xl:table-cell"><DateCell iso={k.status === "expired" ? "" : k.expiresAt} empty={k.status === "expired" ? "Expired" : "No end date"} /></td>
+                    <td className="border-b px-2 py-2 text-right group-last:border-b-0"><RowMenu k={k} onOwner={() => setOwnerFor(k.id)} onOff={() => setOffFor(k.id)} /></td>
                   </tr>
                 ))}
               </tbody>
@@ -217,7 +228,7 @@ export function KeysView() {
           </div>
 
           <ul className="divide-y rounded-xl border bg-card shadow-card md:hidden" aria-label="Keys">
-            {rows.map((k) => (
+            {shown.map((k) => (
               <li key={k.id} className="flex items-start gap-1 py-1 pr-1 pl-3.5">
                 <Link href={`/keys/record?id=${k.id}`} className="min-w-0 flex-1 space-y-1.5 py-2.5 focus-visible:outline-2 focus-visible:outline-ring">
                   <KeyIdentity keyRecord={k} />
@@ -232,7 +243,8 @@ export function KeysView() {
               </li>
             ))}
           </ul>
-        </>
+          <Pager {...pg} total={rows.length} onPage={pg.go} noun="Keys" topRef={listRef} className="mt-3" />
+        </div>
       )}
       {ownerKey && <SetOwnerDialog keyRecord={ownerKey} open onOpenChange={(o) => !o && setOwnerFor(null)} />}
       {offKey && <TurnOffDialog keyRecord={offKey} open onOpenChange={(o) => !o && setOffFor(null)} />}
