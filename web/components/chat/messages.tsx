@@ -411,6 +411,7 @@ const views: Record<Message["kind"], (p: { m: Message }) => React.ReactNode> = {
   emergency_notice: EmergencyNotice,
   review_card: ReviewCard,
   claim: ClaimMessage,
+  renewal: InfoMessage,
   info: InfoMessage,
 }
 
