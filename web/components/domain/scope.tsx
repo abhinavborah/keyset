@@ -21,43 +21,35 @@ export function ScopeList({ scopes }: { scopes: string }) {
   return (
     <div className="space-y-1.5">
       <CanList items={scopeText(scopes)} />
-      <p className="type-id type-meta break-words text-muted-foreground">{scopes}</p>
+      <p className="type-id break-words text-muted-foreground">{scopes}</p>
     </div>
   )
 }
 
 function GrantColumn({ title, grant, tone }: { title: string; grant: Grant; tone?: string }) {
   return (
-    <section aria-label={title} className={cn("min-w-0 space-y-3 rounded-panel border p-3", tone)}>
-      <h4 className="type-overline text-muted-foreground">{title}</h4>
-      <div>
-        <p className="mb-1.5 type-meta type-label text-muted-foreground">It can</p>
-        <CanList items={grant.can} />
-      </div>
-      {grant.cannot && (
-        <div>
-          <p className="mb-1.5 type-meta type-label text-muted-foreground">It cannot</p>
-          <p>{grant.cannot}</p>
-        </div>
-      )}
-      <dl className="grid grid-cols-[4.5rem_1fr] gap-x-2 gap-y-1 type-meta">
-        <dt className="text-muted-foreground">Target</dt>
+    <section aria-label={title} className={cn("min-w-0 space-y-3 p-4", tone)}>
+      <h4 className="type-section">{title}</h4>
+      <CanList items={grant.can} />
+      {grant.cannot && <p className="text-muted-foreground">{grant.cannot}</p>}
+      <dl className="grid grid-cols-[4.5rem_1fr] gap-x-2 gap-y-1">
+        <dt className="type-id text-muted-foreground">Target</dt>
         <dd>{grant.target}</dd>
-        <dt className="text-muted-foreground">Time</dt>
+        <dt className="type-id text-muted-foreground">Time</dt>
         <dd>{grant.duration}</dd>
-        <dt className="text-muted-foreground">Scopes</dt>
+        <dt className="type-id text-muted-foreground">Scopes</dt>
         <dd className="type-id break-words">{grant.scopes}</dd>
       </dl>
     </section>
   )
 }
 
-/** What was asked next to the narrower grant. With no narrower grant, shows the ask alone. */
+/** What was asked next to the narrower grant, split by one hairline. With no narrower grant, shows the ask alone. */
 export function GrantCompare({ asked, narrower }: { asked: Grant; narrower: Grant | null }) {
   return (
-    <div className={cn("grid gap-3", narrower && "md:grid-cols-2")}>
+    <div className={cn("grid overflow-hidden rounded-panel border", narrower && "md:grid-cols-2")}>
       <GrantColumn title="Asked for" grant={asked} />
-      {narrower && <GrantColumn title="Narrower, suggested" grant={narrower} tone="border-primary/40 bg-sidebar-accent/40" />}
+      {narrower && <GrantColumn title="Narrower, suggested" grant={narrower} tone="border-t bg-sidebar md:border-t-0 md:border-l" />}
     </div>
   )
 }
