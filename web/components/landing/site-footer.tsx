@@ -31,7 +31,7 @@ export function SiteFooter() {
           </nav>
         </div>
       </div>
-      <div className="px-4 pt-16 pb-5 sm:px-8 sm:pt-24 sm:pb-8"><WideWordmark /></div>
+      <div className="px-0 pt-16 sm:pt-24"><WideWordmark /></div>
     </footer>
   )
 }
