@@ -17,7 +17,8 @@ import { cn } from "@/lib/utils"
 type Phase = 0 | 1 | 2 | 3
 type Target = "start" | "card" | "button" | "away"
 
-const WIDE = { w: 1360, h: 838 }
+// The height fits the longest step whole: the app scrolls there, the picture cannot. Keep the aspect class below in step.
+const WIDE = { w: 1360, h: 924 }
 const COMPACT = { w: 390, h: 740 }
 
 // Time in ms from the start of the story. The cursor moves take 900 ms.
@@ -149,7 +150,7 @@ export function ProductPicture({ wideFrames, compactFrames }: { wideFrames: Reac
         ref={wrap}
         role="img"
         aria-label="The Approvals screen. Lucas asked for admin on the whole GitHub org. The approver picks admin on 6 repos for 14 days, approves, security agrees and the key is ready."
-        className={cn("relative w-full overflow-hidden rounded-[12px] border bg-card shadow-[0_1px_3px_rgba(28,27,24,0.06),0_18px_50px_-18px_rgba(28,27,24,0.22)]", "aspect-[390/740] md:aspect-[1360/838]")}
+        className={cn("relative w-full overflow-hidden rounded-[12px] border bg-card shadow-[0_1px_3px_rgba(28,27,24,0.06),0_18px_50px_-18px_rgba(28,27,24,0.22)]", "aspect-[390/740] md:aspect-[1360/924]")}
       >
         <div
           ref={stage}
