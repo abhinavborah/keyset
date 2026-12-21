@@ -70,9 +70,9 @@ Short, mostly once, only on things that change or that you point at. `enter` and
 All pictures are WebP. Each painting has a small file for phones (`_sm`). Logos and the tab icon are SVG.
 
 ## Landing bar, footer and mark
-- `BrandMark` (`components/brand-mark.tsx`): a sun with a keyhole. White or ink alone in the landing bar; inside the small `night` tile in the app. Also the tab icon.
-- `SiteHeader`: no box over the painting. After 24 px of scroll it becomes a narrower white bar that floats. "Product" opens a menu with the five app pages and one painting. Radix NavigationMenu, so it works with the keyboard. No gold and no filled navy bar.
-- `SiteFooter`: one closing line with a button, real links only, then the name from edge to edge (`WideWordmark` measures the letters, so any name fits). Picture credits are on `/credits`.
+- `BrandMark` (`components/brand-mark.tsx`): a sun cut from the harbour painting (`mark.webp`), with a dark keyhole. The same everywhere: landing bar, sidebar, product picture and tab icon. No tile behind it.
+- `SiteHeader`: mark and name on the left; Product, How it works, Old keys and one button on the right. No box over the painting. After 24 px of scroll it becomes a narrower white bar that floats. "Product" opens a menu with the five app pages and one painting. Radix NavigationMenu, so it works with the keyboard. No gold and no filled navy bar.
+- `SiteFooter`: ink with paper grain (`nightfall`). A two-line closing line, one quiet link and one white button; a rule; one row with a sentence and real links only; then the name from edge to edge, filled with the harbour painting (`WideWordmark` measures the letters, so any name fits). On scroll the painting moves behind the letters from sky to sunset; with reduced motion it stays at sunset. No reflection, water, glow or horizon line: the user rejected them on 21 Dec 2026. Picture credits are on `/credits`.
 - The product name comes from `lib/brand.ts` only.
 - Name: Keyset (key + sunset). Set only in Gloock (Google Fonts, OFL, `type-wordmark`), never in Newsreader. Melodrama was tried and dropped: its thin "t" read as an "l". Line: "Every key has a sunset."
 - Hero grain: `film` (`public/film.webp`, seamless, overlay blend at 0.18). Do not go above 0.25: it dirties the ropes and dulls the sunset.
