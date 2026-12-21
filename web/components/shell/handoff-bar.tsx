@@ -67,9 +67,8 @@ export function HandoffProvider({ children }: { children: React.ReactNode }) {
 }
 
 /**
- * The floating bar after an action: "R-002 now waits on Daniel Okafor" with the next person's avatar and View as.
- * It sits at the bottom centre of the panel, above an action bar. The shell sets --handoff-space while it shows,
- * and PageBody uses it as bottom padding, so the bar never covers a button.
+ * The bar after an action: "R-002 now waits on Daniel Okafor" with the next person's avatar and View as.
+ * It is the last row of the panel, in the normal flow, so it never covers a message box or a button.
  */
 export function HandoffBar() {
   const { dispatch } = useStore()
@@ -77,8 +76,8 @@ export function HandoffBar() {
   const setHandoff = useContext(SetCtx)
   if (!handoff) return null
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-[88px] z-30 flex justify-center px-3">
-      <div role="status" className="pointer-events-auto flex max-w-full flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border bg-card py-2 pr-2 pl-3 shadow-[0_8px_24px_#1c1b1822,0_1px_3px_#1c1b1814] animate-in fade-in-0 slide-in-from-bottom-2 duration-200">
+    <div className="shrink-0 border-t bg-ok-bg px-4 py-2.5 animate-in fade-in-0 duration-200 md:px-[34px]">
+      <div role="status" className="flex items-center gap-3">
         <PersonAvatar name={handoff.person} size={28} />
         <p className="type-label min-w-0 flex-1">{handoff.text}</p>
         <Button size="sm" className="max-md:h-11" onClick={() => dispatch({ type: "view_as", person: handoff.person })}>View as {handoff.person}</Button>

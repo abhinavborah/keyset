@@ -56,7 +56,7 @@ export function Composer({ onSend, onCommand }: { onSend: (text: string) => void
   }
 
   return (
-    <div className="relative px-5 pt-1 pb-[calc(1rem+var(--handoff-space,0px))] md:px-[34px]">
+    <div className="relative px-5 pt-1 pb-4 md:px-[34px]">
       {menuOpen && (
         <ul id={menuId} role="listbox" aria-label="Commands" className="absolute bottom-full left-5 z-10 mb-1 w-64 rounded-xl border bg-popover p-1 shadow-card md:left-[34px]">
           {items.map((c, i) => {

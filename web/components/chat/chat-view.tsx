@@ -90,7 +90,7 @@ export function ChatView() {
         <Button variant="outline" size="icon" aria-label="Request a key" onClick={() => openForm()}><Plus aria-hidden /></Button>
       </div>
       <div className="px-4 pb-3"><SearchInput value={query} onChange={setQuery} placeholder="Search chats" /></div>
-      <nav aria-label="Conversations" className="min-h-0 flex-1 space-y-1 overflow-y-auto px-3 pb-[calc(1rem+var(--handoff-space,0px))]">
+      <nav aria-label="Conversations" className="min-h-0 flex-1 space-y-1 overflow-y-auto px-3 pb-4">
         {rooms.map((r) => {
           const lastMsg = r.list[r.list.length - 1]
           const count = openCount(r.list)
@@ -182,7 +182,7 @@ export function ChatView() {
       {room === "Keybot" ? (
         <Composer onSend={send} onCommand={(cmd, tool) => (cmd === "newkey" ? openFor(tool) : router.push("/keys"))} />
       ) : (
-        <p className="type-meta border-t px-5 py-3 pb-[calc(0.75rem+var(--handoff-space,0px))] text-muted-foreground md:px-[34px]">This channel is read only. Act on a message in its own card.</p>
+        <p className="type-meta border-t px-5 py-3 pb-3 text-muted-foreground md:px-[34px]">This channel is read only. Act on a message in its own card.</p>
       )}
     </>
   )

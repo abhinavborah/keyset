@@ -45,4 +45,4 @@ A component-based app. Warm paper, one rounded panel, one green accent. Target p
 - No red fill except the final confirm (`variant="danger"`). Decline and turn off use `variant="destructive"` (red text).
 - No raw hex, size, weight or radius in a screen. No `dark:` styling.
 - No invented numbers, people or facts.
-- Do not put the handoff bar over a button: keep action bars inside the pane and use `PageBody` or `pb-[calc(1rem+var(--handoff-space,0px))]`.
+- The handoff bar is the last row of the panel, in the normal flow. It needs no spacing from a screen.

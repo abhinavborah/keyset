@@ -1,7 +1,6 @@
 "use client"
 import { Check, TriangleAlert } from "lucide-react"
 import { useId, useState } from "react"
-import { toast } from "sonner"
 
 import { allowed } from "./rules"
 import { RiskMark, TierBadge } from "@/components/domain/badges"
@@ -90,7 +89,6 @@ function FormBody({ initial, onClose, onDone }: { initial: RequestDraft; onClose
     if (!allowed(state, action)) return setFormError("Keybot could not send this request. Check the fields and try again.")
     dispatch(action)
     dispatch({ type: "set_draft", draft: null })
-    toast.success(action.type === "submit" && emergency ? "Emergency key requested." : "Request sent. Follow it in this chat.")
     onDone()
   }
   const send = (e?: React.FormEvent) => {
@@ -126,7 +124,7 @@ function FormBody({ initial, onClose, onDone }: { initial: RequestDraft; onClose
     security: p.thenSecurity,
     submittedAt: state.now,
     stageSince: "",
-    targetTime: "",
+    targetTime: p.targetTime,
   } as unknown as AccessRequest
 
   return (
@@ -235,12 +233,10 @@ function FormBody({ initial, onClose, onDone }: { initial: RequestDraft; onClose
           {p.tier ? (
             <>
               <div className="space-y-2"><TierBadge tier={p.tier} long /><p>{p.tierReason}</p></div>
-              <Stepper request={stub} />
-              <dl className="space-y-2 border-t pt-3">
-                <div><dt className="type-meta text-muted-foreground">{emergency ? "Granted by" : "Decided by"}</dt><dd>{decider ? <PersonName name={decider} avatar /> : p.decider}</dd></div>
+              <Stepper request={stub} draft />
+              <dl className="space-y-2 border-t pt-3 empty:hidden">
+                {emergency && <div><dt className="type-meta text-muted-foreground">Granted by</dt><dd>{decider ? <PersonName name={decider} avatar /> : p.decider}</dd></div>}
                 {p.backup && <div><dt className="type-meta text-muted-foreground">Backup</dt><dd><PersonName name={p.backup} avatar /></dd></div>}
-                {p.thenSecurity && <div><dt className="type-meta text-muted-foreground">{emergency ? "Review" : "Then security"}</dt><dd><PersonName name={p.thenSecurity} avatar /></dd></div>}
-                <div><dt className="type-meta text-muted-foreground">Target</dt><dd>{p.targetTime}</dd></div>
               </dl>
               {related && (
                 <div className="space-y-1.5 border-t pt-3">
