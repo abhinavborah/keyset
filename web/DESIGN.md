@@ -75,3 +75,4 @@ All pictures are WebP. Each painting has a small file for phones (`_sm`). Logos 
 - `SiteFooter`: one closing line with a button, real links only, then the name from edge to edge (`WideWordmark` measures the letters, so any name fits). Picture credits are on `/credits`.
 - The product name comes from `lib/brand.ts` only.
 - Name: Keyset (key + sunset). Set only in Gloock (Google Fonts, OFL, `type-wordmark`), never in Newsreader. Melodrama was tried and dropped: its thin "t" read as an "l". Line: "Every key has a sunset."
+- Hero grain: `film` (`public/film.webp`, seamless, overlay blend at 0.18). Do not go above 0.25: it dirties the ropes and dulls the sunset.

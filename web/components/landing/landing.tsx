@@ -40,6 +40,7 @@ export function Landing() {
       <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-[780px] overflow-hidden sm:h-[800px]">
         <Painting name="seaport" living eager y={1} className="sink size-full" />
         <div className="absolute inset-0 bg-[linear-gradient(100deg,#0f1a30cc_0%,#0f1a3099_34%,#0f1a3026_64%,#0f1a3000_80%),linear-gradient(180deg,#0f1a3059_0%,#0f1a3000_30%)]" />
+        <div className="film absolute inset-0" />
       </div>
       <SmoothScroll />
       <SiteHeader />
