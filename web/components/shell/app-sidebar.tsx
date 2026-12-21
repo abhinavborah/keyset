@@ -23,10 +23,6 @@ export function useNavCounts() {
   return { approvals: w.requests.length + w.reviews.length, claims: w.claims.length, renewals: openRenewals(state, state.viewer).length }
 }
 
-export const pageTitles: Record<string, string> = {
-  "/home": "Home", "/chat": "Chat", "/approvals": "Approvals", "/keys": "Keys", "/keys/record": "Key record", "/claims": "Claims",
-}
-
 export function pathKey(pathname: string) {
   return pathname.length > 1 ? pathname.replace(/\/$/, "") : pathname
 }
@@ -64,7 +60,7 @@ function DemoBox() {
   const nextCan = canDo(state, { type: "advance", to: "next_key_date" })
   const claimCan = canDo(state, { type: "advance", to: "claim_limit" })
   const yuki = canDo(state, { type: "person_left", person: YUKI })
-  const row = "motion-state type-meta flex h-8 w-full items-center gap-2 rounded-control px-1.5 text-left text-muted-foreground hover:bg-white/55 hover:text-foreground max-md:h-11"
+  const row = "motion-state type-meta flex h-8 w-full items-center gap-2 rounded-control px-1.5 text-left text-(--sidebar-muted) hover:bg-white/55 hover:text-foreground max-md:h-11"
   return (
     <div data-tour="demo" className="mb-2.5 rounded-[10px] border border-dashed border-foreground/20 p-1.5">
       <DropdownMenu>
@@ -128,7 +124,7 @@ function AccountCard() {
         <PersonAvatar name={state.viewer} size={32} />
         <span className="min-w-0 flex-1">
           <span className="type-label block truncate">{state.viewer}</span>
-          <span className="type-meta block truncate text-muted-foreground">{me?.role}</span>
+          <span className="type-meta line-clamp-2 block text-muted-foreground">{me?.role}</span>
         </span>
         <ChevronsUpDown aria-hidden size={15} strokeWidth={1.75} className="shrink-0 text-muted-foreground" />
       </button>
@@ -158,7 +154,7 @@ export function AppSidebar() {
         <nav aria-label="Main" className="flex-1 overflow-y-auto px-1">
           {nav.map((it, i) =>
             "group" in it ? (
-              <p key={it.group} className="type-meta px-2.5 pt-3.5 pb-1.5 text-muted-foreground/90">{it.group}</p>
+              <p key={it.group} className="type-meta px-2.5 pt-3.5 pb-1.5 text-(--sidebar-muted)">{it.group}</p>
             ) : (
               <Link
                 key={it.href}
@@ -166,7 +162,7 @@ export function AppSidebar() {
                 onClick={() => setOpenMobile(false)}
                 aria-current={path.startsWith(it.href) ? "page" : undefined}
                 className={cn(
-                  "group/nav motion-state mb-0.5 flex h-[34px] items-center gap-2.5 rounded-control px-2.5 text-muted-foreground hover:bg-white/55 hover:text-foreground max-md:h-11",
+                  "group/nav motion-state mb-0.5 flex h-[34px] items-center gap-2.5 rounded-control px-2.5 text-(--sidebar-muted) hover:bg-white/55 hover:text-foreground max-md:h-11",
                   "aria-[current=page]:bg-card aria-[current=page]:text-foreground aria-[current=page]:font-medium aria-[current=page]:shadow-[0_0_0_1px_var(--border),0_1px_2px_#1c1b180d]",
                   "[&[aria-current=page]_svg]:text-primary",
                 )}
@@ -182,10 +178,10 @@ export function AppSidebar() {
             ),
           )}
         </nav>
-        <div className="px-1 pb-1">
+        <section aria-label="Demo controls and account" className="px-1 pb-1">
           <DemoBox />
           <AccountCard />
-        </div>
+        </section>
       </div>
     </Sidebar>
   )

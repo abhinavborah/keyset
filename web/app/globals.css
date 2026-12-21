@@ -112,6 +112,8 @@
   --sidebar-accent-foreground: #14161b;
   --sidebar-border: #e4e6eb;
   --sidebar-ring: #3257e0;
+  /* Muted text on the dusk gradient: 4.5:1 at the darkest blue corner, which --muted-foreground misses. */
+  --sidebar-muted: #444956;
   --paper: #f7f8fa;
   --selected: #eef2fe;
 
