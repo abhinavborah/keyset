@@ -14,6 +14,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { Picker, personOptions } from "@/components/domain/picker"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { Textarea } from "@/components/ui/textarea"
@@ -85,7 +86,6 @@ function FormBody({ raw, setDraft, onClose, onDone }: { raw: RequestDraft; setDr
   const inv = (f: keyof RequestDraft) => ({ id: id(f), "aria-invalid": !!err(f), "aria-describedby": err(f) ? `${id(f)}-err` : undefined })
   const actions = catalog.filter((c) => c.tool === draft.tool)
   const durations = limits.length > 0 ? limits : [draft.duration].filter(Boolean)
-  const fallbacks = people.filter((x) => x.status === "active" && x.name !== draft.requester)
 
   const focusFirstError = () => setTimeout(() => document.querySelector<HTMLElement>("[role=dialog] [aria-invalid=true], form [aria-invalid=true]")?.focus(), 0)
   const finish = (action: Parameters<typeof dispatch>[0]) => {
@@ -136,10 +136,7 @@ function FormBody({ raw, setDraft, onClose, onDone }: { raw: RequestDraft; setDr
       <div className="grid min-h-0 flex-1 overflow-y-auto md:grid-cols-[minmax(0,1fr)_21rem] md:overflow-hidden">
         <div className="min-w-0 space-y-5 p-5 md:min-h-0 md:overflow-y-auto">
           <Row id={id("tool")} label="Tool" error={err("tool")}>
-            <Select value={draft.tool} onValueChange={(v) => { set({ tool: v, actionIds: [] }); touch("tool")() }}>
-              <SelectTrigger {...inv("tool")} className="w-full max-md:min-h-11" onBlur={touch("tool")}><SelectValue placeholder="Choose a tool" /></SelectTrigger>
-              <SelectContent>{tools.map((t) => <SelectItem key={t} value={t}><ToolLogo tool={t} size={18} />{t}</SelectItem>)}</SelectContent>
-            </Select>
+            <Picker {...inv("tool")} value={draft.tool} onChange={(v) => set({ tool: v, actionIds: [] })} onClose={touch("tool")} options={toolOptions} placeholder="Choose a tool" search="Search, for example billing" />
           </Row>
 
           <fieldset className="space-y-3" aria-describedby={err("actionIds") ? id("actionIds-err") : undefined}>
@@ -186,10 +183,7 @@ function FormBody({ raw, setDraft, onClose, onDone }: { raw: RequestDraft; setDr
 
           <p className="flex items-center gap-2"><span className="type-label">Owner</span> <PersonName name={draft.requester} avatar /></p>
           <Row id={id("fallbackOwner")} label="Fallback owner" error={err("fallbackOwner")} hint="Acts when you are away. Your manager by default.">
-            <Select value={draft.fallbackOwner} onValueChange={(v) => { set({ fallbackOwner: v }); touch("fallbackOwner")() }}>
-              <SelectTrigger {...inv("fallbackOwner")} className="w-full max-md:min-h-11" onBlur={touch("fallbackOwner")}><SelectValue placeholder="Choose a person" /></SelectTrigger>
-              <SelectContent>{fallbacks.map((x) => <SelectItem key={x.name} value={x.name}>{x.name}</SelectItem>)}</SelectContent>
-            </Select>
+            <Picker {...inv("fallbackOwner")} value={draft.fallbackOwner} onChange={(v) => set({ fallbackOwner: v })} onClose={touch("fallbackOwner")} options={personOptions(draft.requester)} placeholder="Choose a person" search="Search by name, team, role or tool" />
           </Row>
 
           <div className="space-y-3">
@@ -264,6 +258,8 @@ function FormBody({ raw, setDraft, onClose, onDone }: { raw: RequestDraft; setDr
     </form>
   )
 }
+
+const toolOptions = tools.map((t) => ({ value: t, icon: <ToolLogo tool={t} size={20} /> }))
 
 /** The request form: a dialog, and a full-height sheet on phones. Closing clears the draft. */
 export function RequestForm({ initial, onClose, onDone }: { initial: RequestDraft; onClose: (edited?: RequestDraft) => void; onDone: () => void }) {

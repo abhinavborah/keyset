@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { lastUsedText } from "@/components/keys/model"
 import { ifOffText } from "@/components/keys/problems"
+import { score } from "@/lib/search"
 import { useStore } from "@/lib/store"
 import type { KeyRecord } from "@/lib/types"
 import { cn } from "@/lib/utils"
@@ -47,8 +48,7 @@ export function ClaimsView() {
     ...open.map(() => "mine" as const),
     ...round.filter((k) => pending(k) && !open.includes(k)).map(() => "other" as const),
   ]
-  const needle = q.trim().toLowerCase()
-  const rows = others.filter((k) => !needle || [k.name, k.tool, k.id, k.claimWith].some((t) => t.toLowerCase().includes(needle)))
+  const rows = others.filter((k) => score(`${k.name} ${k.tool} ${k.id} ${k.claimWith}`, q) > 0)
   const total = open.length + doneMine.length
   const waitingOnOthers = round.filter((k) => pending(k) && !open.includes(k)).length
 

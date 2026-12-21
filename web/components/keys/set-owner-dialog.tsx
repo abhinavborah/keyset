@@ -4,7 +4,8 @@ import { allowed } from "./model"
 import { PersonAvatar } from "@/components/domain/person"
 import { SearchInput } from "@/components/domain/page"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { people, useStore } from "@/lib/store"
+import { score } from "@/lib/search"
+import { people, rolesOf, useStore } from "@/lib/store"
 import type { KeyRecord } from "@/lib/types"
 
 /** Search active people and pick one. Only people the core accepts are listed. */
@@ -13,7 +14,7 @@ export function SetOwnerDialog({ keyRecord: k, open, onOpenChange }: { keyRecord
   const [q, setQ] = useState("")
   const list = people
     .filter((p) => p.status === "active" && allowed(state, { type: "set_owner", keyId: k.id, owner: p.name }))
-    .filter((p) => `${p.name} ${p.team} ${p.role}`.toLowerCase().includes(q.trim().toLowerCase()))
+    .filter((p) => score(`${p.name} ${p.team} ${p.role} ${rolesOf(p.name).toolAdminOf.join(" ")}`, q) > 0)
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) setQ(""); onOpenChange(o) }}>
       <DialogContent>
@@ -21,7 +22,7 @@ export function SetOwnerDialog({ keyRecord: k, open, onOpenChange }: { keyRecord
           <DialogTitle className="type-section">{k.owner ? "Change" : "Set"} the owner of {k.name}</DialogTitle>
           <DialogDescription>Pick someone who works at Kestrel now. They become the person to ask about this key.</DialogDescription>
         </DialogHeader>
-        <SearchInput value={q} onChange={setQ} placeholder="Search by name, team or role" />
+        <SearchInput value={q} onChange={setQ} placeholder="Search by name, team, role or tool" />
         <ul className="-mx-1 max-h-72 overflow-y-auto" aria-label="People">
           {list.map((p) => (
             <li key={p.name}>

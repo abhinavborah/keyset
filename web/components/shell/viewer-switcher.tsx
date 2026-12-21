@@ -4,13 +4,8 @@ import { useMemo, useState } from "react"
 import { PersonAvatar } from "@/components/domain/person"
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { score } from "@/lib/search"
 import { people, rolesOf, useStore, waitingOn } from "@/lib/store"
-
-/** Every typed word must start a word in name, team or role. Scattered letters never match. */
-const byWordStart = (value: string, search: string) => {
-  const words = value.toLowerCase().split(/[^a-z0-9]+/)
-  return search.toLowerCase().split(/\s+/).filter(Boolean).every((t) => words.some((w) => w.startsWith(t))) ? 1 : 0
-}
 
 /** The "Viewing as" switcher. children is the trigger button (it is passed with asChild). */
 export function ViewerSwitcher({ children, side = "top", align = "start" }: { children: React.ReactNode; side?: "top" | "bottom"; align?: "start" | "end" }) {
@@ -31,7 +26,7 @@ export function ViewerSwitcher({ children, side = "top", align = "start" }: { ch
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>{children}</PopoverTrigger>
       <PopoverContent side={side} align={align} className="w-[min(21rem,calc(100vw-1.5rem))] p-0">
-        <Command filter={byWordStart}>
+        <Command filter={score}>
           <CommandInput placeholder="Search by name, team, role or tool" />
           <CommandList className="max-h-[22rem]">
             <CommandEmpty>No active person matches.</CommandEmpty>

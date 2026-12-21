@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button"
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { score } from "@/lib/search"
 import { ago, people, tools, useStore } from "@/lib/store"
 import type { AppState, KeyRecord } from "@/lib/types"
 import { cn } from "@/lib/utils"
@@ -38,9 +39,6 @@ const sortValue = (s: AppState, k: KeyRecord, c: Sort): string | number => {
     case "expires": return k.expiresAt || "\uffff"
   }
 }
-
-const matches = (k: KeyRecord, q: string) =>
-  [k.name, k.id, k.tool, k.owner, k.createdBy, k.purpose].some((v) => v.toLowerCase().includes(q))
 
 const RISKS = [
   { value: "1", label: "Tier 1, low risk" },
@@ -124,11 +122,10 @@ export function KeysView() {
   const counts = Object.fromEntries(QUICK.map((f) => [f.id, state.keys.filter((k) => f.test(state, k)).length])) as Record<QuickId, number>
 
   const rows = (() => {
-    const needle = q.trim().toLowerCase()
     const test = QUICK.find((f) => f.id === quick)?.test
     const list = state.keys.filter(
       (k) =>
-        (!needle || matches(k, needle)) &&
+        score(`${k.name} ${k.id} ${k.tool} ${k.owner} ${k.createdBy} ${k.purpose}`, q) > 0 &&
         (!tool || k.tool === tool) &&
         (!tier || (tier === "E" ? tierRank(k) === 4 : k.tier === tier)) &&
         (!test || test(state, k)),

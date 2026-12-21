@@ -12,8 +12,8 @@ import { KeyIdentity } from "@/components/domain/key-identity"
 import { PersonName } from "@/components/domain/people"
 import { Stepper } from "@/components/domain/stepper"
 import { Button } from "@/components/ui/button"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { canDo, people, rolesOf, useStore } from "@/lib/store"
+import { Picker, personOptions } from "@/components/domain/picker"
+import { canDo, rolesOf, useStore } from "@/lib/store"
 import type { AccessRequest } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
@@ -96,12 +96,7 @@ export function EmergencyDetail({ r }: { r: AccessRequest }) {
                         {noOwner && review && <p className="type-meta text-bad">{canClose.ok ? "Give it an owner." : canClose.reason}</p>}
                         {noOwner && manage && (
                           <div className="flex flex-wrap items-center gap-2">
-                            <Select value={pick} onValueChange={setPick}>
-                              <SelectTrigger aria-label={`Owner for ${related.id}`} className="w-56"><SelectValue placeholder="Choose an owner" /></SelectTrigger>
-                              <SelectContent>
-                                {people.filter((p) => p.status === "active").map((p) => <SelectItem key={p.name} value={p.name}>{p.name}</SelectItem>)}
-                              </SelectContent>
-                            </Select>
+                            <Picker aria-label={`Owner for ${related.id}`} className="w-64" value={pick} onChange={setPick} options={personOptions()} placeholder="Choose an owner" search="Search by name, team, role or tool" />
                             <Button variant="outline" disabled={!pick} onClick={() => dispatch({ type: "set_owner", keyId: related.id, owner: pick })}>Assign owner</Button>
                           </div>
                         )}
