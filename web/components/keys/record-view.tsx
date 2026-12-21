@@ -2,7 +2,7 @@
 import { useState } from "react"
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
-import { Bot, CalendarClock, ChevronLeft, Clock, Link2, Pause, PenLine, Power, Server, Target, TriangleAlert, UserMinus, UserPlus, UserRound, UserX, Users } from "lucide-react"
+import { Bot, CalendarClock, ChevronLeft, Clock, Link2, Pause, PenLine, Power, Server, Target, TriangleAlert, UserMinus, UserPlus, UserRound, UserX, Users, ShieldCheck } from "lucide-react"
 import { allowed, tierWhy } from "./model"
 import { problemsOf, problemTitle, type Problem } from "./problems"
 import { SetOwnerDialog } from "./set-owner-dialog"
@@ -99,7 +99,11 @@ export function RecordView() {
   const can = items.map((s) => (s.risk && !(k.sensitivity === "public" && s.risk === "sensitive data") ? <span key={s.text}>{s.text} <RiskMark risk={s.risk} /></span> : s.text))
   const chips = k.scopes.split(";").map((s) => s.trim()).filter((s) => s && !items.some((i) => i.text === s))
   const offLabel = unowned ? "Pause key for 14 days" : "Turn off key"
-  const history = [...k.history].reverse()
+  // The request that made this key: who approved it, and each decision in the history.
+  const req = state.requests.find((r) => r.issuedKeyId === k.id)
+  const approvers = req ? req.decidedBy.filter((n) => n !== req.requester) : []
+  const decisions = req ? req.history.filter((e) => approvers.includes(e.actor)) : []
+  const history = [...decisions, ...k.history].sort((a, b) => a.at.localeCompare(b.at)).reverse()
 
   return (
     <PageBody>
@@ -165,7 +169,17 @@ export function RecordView() {
             <Detail icon={<UserRound />} label="Owner"><PersonName name={k.owner} avatar size={20} empty="No owner" emptyAlert /></Detail>
             <Detail icon={<Users />} label="Fallback owner"><PersonName name={k.fallbackOwner} avatar size={20} empty="None on record" /></Detail>
             <Detail icon={<PenLine />} label="Made by"><span className="flex flex-wrap items-center gap-x-2"><PersonName name={k.createdBy} avatar size={20} /><span className="text-muted-foreground"><When iso={k.createdAt} /></span></span></Detail>
-            <Detail icon={<Clock />} label="Last used">{k.lastUsedAt ? <When iso={k.lastUsedAt} /> : "Never"}</Detail>
+            {req && (
+              <Detail icon={<ShieldCheck />} label="Approved by">
+                {approvers.length === 0 ? "Approved at once, no one had to decide" : (
+                  <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    {approvers.map((n, i) => <span key={n} className="flex items-center gap-x-2">{i > 0 && <span className="text-muted-foreground">then</span>}<PersonName name={n} avatar size={20} /></span>)}
+                  </span>
+                )}
+                <p className="type-meta text-muted-foreground">Request <Link className="type-id text-primary hover:underline" href={`/approvals?id=${encodeURIComponent(req.id)}`}>{req.id}</Link></p>
+              </Detail>
+            )}
+            <Detail icon={<Clock />} label="Last used">{k.lastUsedAt ? <When iso={k.lastUsedAt} /> : "Not used yet"}</Detail>
             <Detail icon={<CalendarClock />} label="Ends">{k.expiresAt ? <When iso={k.expiresAt} /> : "No end date"}</Detail>
             <Detail icon={<Server />} label="Environment">{envLabel(k.environment)}</Detail>
             <Detail icon={<Target />} label="Target">{k.target}</Detail>
