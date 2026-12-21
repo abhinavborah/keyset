@@ -1,11 +1,7 @@
-import { ArrowDown, ArrowRight } from "lucide-react"
-import Link from "next/link"
-import { Fragment } from "react"
 
 import { Painting } from "@/components/art/painting"
-import { Button } from "@/components/ui/button"
-import { cn } from "@/lib/utils"
 
+import { HeroCopy } from "./hero-copy"
 import { PictureScreen } from "./picture-frame"
 import { PICTURE_STATES } from "./picture-states"
 import { ProductPicture } from "./product-picture"
@@ -16,15 +12,6 @@ import { SmoothScroll } from "./smooth-scroll"
 
 // The landing page builds its examples from the same seed and rules as the app, once, when the site is built.
 // The painting runs edge to edge and ends in a straight line. The product picture overlaps its lower edge.
-const HEADLINE = "Every new API key gets an owner and an end date."
-/** On the painting the button is light. */
-function OpenApp({ className }: { className?: string }) {
-  return (
-    <Button asChild size="lg" variant="outline" className={cn("border-white h-11 gap-2 rounded-[7px] px-5 text-[15px] group", className)}>
-      <Link href="/home">Open the app<ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-0.5" strokeWidth={1.75} /></Link>
-    </Button>
-  )
-}
 
 export function Landing() {
   return (
@@ -32,7 +19,7 @@ export function Landing() {
       <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-[820px] overflow-hidden sm:h-[1080px]">
         <Painting name="seaport" living eager y={1} className="sink absolute inset-x-0 -top-[110px] bottom-0" />
         <div className="absolute inset-0 bg-[#0f1a30]/56 sm:hidden" />
-        <div className="absolute inset-0 bg-[linear-gradient(100deg,#0f1a30cc_0%,#0f1a30ad_34%,#0f1a3026_64%,#0f1a3000_80%),linear-gradient(180deg,#0f1a3059_0%,#0f1a3000_30%)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(100deg,#0f1a30e6_0%,#0f1a30d0_40%,#0f1a3085_62%,#0f1a3026_78%,#0f1a3000_92%),linear-gradient(180deg,#0f1a3059_0%,#0f1a3000_30%)]" />
         <div className="film absolute inset-0" />
       </div>
       <SmoothScroll />
@@ -40,19 +27,7 @@ export function Landing() {
 
       <main>
         <section className="mx-auto max-w-[1320px] px-5 pb-14 pt-[108px] sm:px-8 sm:pt-[132px]">
-          <h1 className="text-white max-w-[15em] text-balance font-display text-[clamp(34px,5.6vw,64px)] font-normal leading-[1.06] tracking-[-0.025em]">
-            {HEADLINE.split(" ").map((w, i) => <Fragment key={i}><span className="word" style={{ animationDelay: `${120 + i * 45}ms` }}>{w}</span>{" "}</Fragment>)}
-          </h1>
-          <p className="enter [animation-delay:520ms] type-read mt-5 max-w-[38em] text-pretty text-[17px] text-white/88">
-            Say what you need. You see what the key could do, who decides and by when.
-          </p>
-          <div className="enter [animation-delay:620ms] mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
-            <OpenApp />
-            <a href="#walkthrough" className="group motion-state inline-flex items-center gap-1.5 text-[14.5px] text-white/90 underline-offset-4 hover:text-white hover:underline">
-              See how a request moves<ArrowDown className="size-4 transition-transform duration-200 group-hover:translate-y-0.5" strokeWidth={1.75} />
-            </a>
-          </div>
-          <p className="enter [animation-delay:700ms] type-meta mt-4 text-white/80">This is a prototype. The data is made up and stays in your browser.</p>
+          <HeroCopy />
 
           <div className="enter [animation-delay:780ms] mt-12 sm:mt-36"><ProductPicture wideFrames={PICTURE_STATES.map((s, i) => <PictureScreen key={i} state={s} />)} compactFrames={PICTURE_STATES.map((s, i) => <PictureScreen key={i} state={s} compact />)} /></div>
         </section>
