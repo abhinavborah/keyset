@@ -56,7 +56,15 @@ function seedKeys(): KeyRecord[] {
       expiresAt: "",
       claim: r.owner ? "not_needed" : "waiting",
       claimWith,
+      claimDue: "",
+      handoverFrom: "",
       pausedAt: "",
+      renewal: "",
+      renewalWith: "",
+      renewalBy: "",
+      renewalRefused: false,
+      remindersSent: [],
+      graceUntil: "",
       history: [
         { at: `${r.created_at}T09:00:00`, actor: r.created_by, text: `Created by ${r.created_by}.` },
         ...(r.creator_status === "left" ? [{ at: START, actor: "Keybot", text: `${r.created_by} left Kestrel.${r.owner ? "" : " Nobody owns this key."}` }] : []),
@@ -78,7 +86,7 @@ export function seedState(): AppState {
     text: `${keyIds.length} ${keyIds.length === 1 ? "key needs" : "keys need"} an owner: ${keyIds.join(", ")}. Keep, turn off, or say it is not yours.`,
     keyIds,
   }))
-  return { now: START, viewer: "Lucas Ferreira", requests: [], keys, messages, draft: null }
+  return { now: START, viewer: "Lucas Ferreira", requests: [], keys, messages, left: [], draft: null }
 }
 
 /** Which hat a person wears, for the switcher and page access. */
@@ -134,7 +142,7 @@ export function ago(state: AppState, iso: string): string {
 }
 
 /** Version of the saved state. Raise it when the shape of AppState changes, so an old save is dropped. */
-export const STATE_VERSION = 3
+export const STATE_VERSION = 4
 export const saveState = (state: AppState): string => JSON.stringify({ version: STATE_VERSION, state })
 /** The saved state, or null when it is missing, broken or from another version. */
 export function loadState(raw: string | null): AppState | null {

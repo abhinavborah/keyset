@@ -1,19 +1,15 @@
-import type { AccessRequest, Action, AppState, Grant, KeyRecord, Message, RequestDraft } from "../types.ts"
+import type { AccessRequest, Action, AppState, Grant, KeyRecord, RequestDraft } from "../types.ts"
 import { actionsForScopes, traitsOf, verbPhrase } from "./catalog.ts"
 import { adminsOf, claimantOf, decidersFor, isProdTool, managerOf, personByName, securityFor, securityPeople } from "./data.ts"
 import { TARGET_HOURS, askedGrant, durationsFor, incidentIdOf, inputOf, isEmergency, narrowerGrant, narrowerReason, preview } from "./rules.ts"
+import { isHere, keyOwnerChanged, moveUse, nextKeyDate, personLeft, refuse, renew, runDates } from "./lifecycle.ts"
+import { type Note, freshEnd, logKey, logReq, post, recheckReuse, setKey, setReq, toToolAdmin } from "./ops.ts"
 import { seedState } from "./state.ts"
 import { addDays, addHours, daysBetween, lengthOf, nextWorkingDay } from "./time.ts"
 
 /** The new state, or one plain sentence that says why the action is not allowed. */
 type Out = AppState | string
-type Note = Omit<Message, "id" | "at">
 
-const post = (s: AppState, notes: Note[]): AppState => ({ ...s, messages: [...s.messages, ...notes.map((m, i) => ({ ...m, id: `M-${s.messages.length + i + 1}`, at: s.now }))] })
-const logReq = (s: AppState, r: AccessRequest, actor: string, text: string): AccessRequest => ({ ...r, history: [...r.history, { at: s.now, actor, text }] })
-const logKey = (s: AppState, k: KeyRecord, actor: string, text: string): KeyRecord => ({ ...k, history: [...k.history, { at: s.now, actor, text }] })
-const setReq = (s: AppState, r: AccessRequest): AppState => ({ ...s, requests: s.requests.map((x) => (x.id === r.id ? r : x)) })
-const setKey = (s: AppState, k: KeyRecord): AppState => ({ ...s, keys: s.keys.map((x) => (x.id === k.id ? k : x)) })
 const pad = (n: number) => String(n).padStart(3, "0")
 const num = (id: string) => Number(id.slice(2))
 
@@ -50,7 +46,8 @@ function issueKey(s: AppState, r: AccessRequest, grant: Grant): { state: AppStat
     createdBy: r.requester,
     creatorStatus: "active",
     owner: r.requester,
-    fallbackOwner: r.fallbackOwner,
+    // A fallback owner who left in the meantime is replaced by the manager of the requester.
+    fallbackOwner: isHere(s, r.fallbackOwner) ? r.fallbackOwner : isHere(s, managerOf(r.requester)) ? managerOf(r.requester) : "",
     createdAt: s.now.slice(0, 10),
     lastUsedAt: "", // a new key has not been used
     dependsOn: "",
@@ -62,7 +59,10 @@ function issueKey(s: AppState, r: AccessRequest, grant: Grant): { state: AppStat
     expiresAt: isEmergency(r.tier) ? addHours(s.now, 4) : addDays(s.now, len?.days ?? durationsFor(r.tier)[0].days),
     claim: "not_needed",
     claimWith: "",
+    claimDue: "",
+    handoverFrom: "",
     pausedAt: "",
+    ...freshEnd(isEmergency(r.tier) ? 0 : len?.days ?? durationsFor(r.tier)[0].days),
     history: [{ at: s.now, actor: "Keybot", text: `Issued to ${r.requester} for request ${r.id}.` }],
   }
   return { state: { ...s, keys: [...s.keys, key] }, key }
@@ -169,7 +169,7 @@ function askOwner(s: AppState, draft: RequestDraft): Out {
   const r = buildRequest(s, draft, true)
   if (!r) return BAD_FORM
   if (isEmergency(r.tier)) return "An emergency key is never shared. Make an emergency request instead."
-  const key = s.keys.find((k) => r.duplicateOf.includes(k.id) && k.status === "active" && k.owner && k.owner !== r.requester && personByName(k.owner)?.status === "active")
+  const key = s.keys.find((k) => r.duplicateOf.includes(k.id) && k.status === "active" && k.owner && k.owner !== r.requester && isHere(s, k.owner))
   if (!key) return "No active key with an owner matches, so there is nobody to ask."
   const base = { ...s, requests: [...s.requests, logReq(s, { ...r, status: "with_key_owner", waitingOn: key.owner }, "Keybot", `A key already does this. Asked ${key.owner}, owner of ${key.id}, to add the service. No secret is shared.`)] }
   return post(base, [
@@ -177,29 +177,6 @@ function askOwner(s: AppState, draft: RequestDraft): Out {
     { to: r.requester, kind: "status", text: `Request ${r.id} is with ${key.owner}, owner of ${key.id}. No new key is made if they agree.`, requestId: r.id },
     ...fyi(r),
   ])
-}
-
-/** A new-key request for the tool admin, after the owner of the existing key said no or can no longer help. */
-function toToolAdmin(s: AppState, r: AccessRequest, actor: string, log: string, reason: string, toRequester: string): AppState {
-  const { decider, backup } = decidersFor(r.tool, r.requester)
-  const next = logReq(s, { ...r, status: "with_tool_admin", waitingOn: decider, toolAdmin: decider, backupToolAdmin: backup, newKeyReason: reason, movedFrom: "", stageSince: s.now }, actor, log.replace("{to}", decider))
-  return post(setReq(s, next), [
-    { to: decider, kind: "decision_card", text: `${r.requester} asks for a new ${r.tool} key. A key already does this (${r.duplicateOf.join(", ")}) and ${reason.toLowerCase().replace(/\.$/, "")}.`, requestId: r.id },
-    { to: r.requester, kind: "status", text: toRequester.replace("{to}", decider), requestId: r.id },
-  ])
-}
-
-const ownsLiveMatch = (s: AppState, r: AccessRequest, person: string) => r.duplicateOf.some((id) => s.keys.some((k) => k.id === id && k.owner === person && k.status === "active"))
-
-/** A request that waits on the owner of a key moves on when that owner no longer has the key alive. */
-function recheckReuse(s: AppState): AppState {
-  let out = s
-  for (const r of s.requests) {
-    if (r.status === "with_key_owner" && !ownsLiveMatch(out, r, r.waitingOn)) {
-      out = toToolAdmin(out, r, "Keybot", "The key to reuse is gone or has a new owner. New-key request sent to {to}.", "The existing key is no longer available.", `The key you could reuse is no longer available. Your request is now with {to} as a new-key request.`)
-    }
-  }
-  return out
 }
 
 function ownerReply(s: AppState, id: string, accept: boolean): Out {
@@ -285,7 +262,9 @@ function turnOff(s: AppState, keyId: string): Out {
   const pause = !k.owner && k.status === "active"
   if (pause && ((k.lastUsedAt !== "" && daysBetween(s.now, k.lastUsedAt) <= 7) || k.dependsOn)) return "Something used this key in the last 7 days or depends on it, and nobody owns it. Find an owner first."
   const closeClaim = isOpenClaim(k) ? { claim: "turned_off" as const, claimWith: "" } : {}
-  const next = logKey(s, { ...k, ...closeClaim, status: pause ? "paused" : "off", pausedAt: pause ? s.now : k.pausedAt }, s.viewer, pause ? "Paused for 14 days, then turned off. Turn it back on to keep it." : "Turned off.")
+  // An open renewal, grace or handover limit ends with the key.
+  const closeRenewal = { renewal: "" as const, renewalWith: "", renewalBy: "", graceUntil: "", claimDue: "" }
+  const next = logKey(s, { ...k, ...closeClaim, ...closeRenewal, status: pause ? "paused" : "off", pausedAt: pause ? s.now : k.pausedAt }, s.viewer, pause ? "Paused for 14 days, then turned off. Turn it back on to keep it." : "Turned off.")
   const out = setKey(s, next)
   const live = s.requests.find((r) => r.issuedKeyId === keyId && r.status === "emergency_live")
   return recheckReuse(live ? endEmergency(out, live, `${s.viewer} turned off the emergency key ${keyId}.`, s.viewer) : out)
@@ -296,7 +275,7 @@ function turnOn(s: AppState, keyId: string): Out {
   if (!k) return "That key does not exist."
   if (k.status !== "paused") return "Only a paused key can be turned back on."
   if (!canManage(s, k)) return MANAGE
-  const to = claimantOf(k.tool, k.createdBy, k.creatorStatus)
+  const to = isHere(s, k.createdBy) ? claimantOf(k.tool, k.createdBy, k.creatorStatus) : (adminsOf(k.tool)[0] ?? "")
   // A key that still has no owner goes back to the claim list.
   const reopen = !k.owner && to ? { claim: "waiting" as const, claimWith: to } : {}
   const out = setKey(s, logKey(s, { ...k, ...reopen, status: "active", pausedAt: "" }, s.viewer, `Turned back on.${reopen.claim ? ` Claim sent to ${to}.` : ""}`))
@@ -307,11 +286,12 @@ function setOwner(s: AppState, keyId: string, owner: string): Out {
   const k = s.keys.find((x) => x.id === keyId)
   const p = personByName(owner)
   if (!k) return "That key does not exist."
-  if (!p || p.status !== "active") return "Choose a person who still works here."
+  if (!p || !isHere(s, owner)) return "Choose a person who still works here."
   if (k.status === "off" || k.status === "expired") return "This key is off, so it cannot get an owner."
   if (!canManage(s, k)) return MANAGE
   // An open claim moves to the new owner. They still keep it, turn it off or say it is not theirs.
-  const out = setKey(s, logKey(s, { ...k, owner, ...(isOpenClaim(k) ? { claimWith: owner } : {}) }, s.viewer, `Owner set to ${owner}.${isOpenClaim(k) ? ` Claim sent to ${owner}.` : ""}`))
+  const moved = keyOwnerChanged(s, logKey(s, { ...k, owner, ...(isOpenClaim(k) ? { claimWith: owner } : {}) }, s.viewer, `Owner set to ${owner}.${isOpenClaim(k) ? ` Claim sent to ${owner}.` : ""}`), s.viewer)
+  const out = post(setKey(s, moved.key), moved.notes)
   return recheckReuse(isOpenClaim(k) ? post(out, [{ to: owner, kind: "claim", text: `${s.viewer} made you the owner of ${k.id} ${k.name}. Add a purpose and an expiry to keep it, or turn it off.`, keyIds: [k.id] }]) : out)
 }
 
@@ -323,7 +303,7 @@ function claimKeep(s: AppState, keyId: string, purpose: string, days: number): O
   if (!purpose.trim()) return "Say what the key is for."
   if (days !== 30 && days !== 90) return "Choose 30 or 90 days."
   const mgr = managerOf(s.viewer)
-  return setKey(s, logKey(s, { ...k, owner: s.viewer, purpose: purpose.trim(), fallbackOwner: k.fallbackOwner || mgr, expiresAt: addDays(s.now, days), claim: "kept", claimWith: "", status: "active", pausedAt: "" }, s.viewer, `Kept. Purpose added, expires in ${days} days.`))
+  return setKey(s, logKey(s, { ...k, owner: s.viewer, purpose: purpose.trim(), fallbackOwner: k.fallbackOwner || mgr, expiresAt: addDays(s.now, days), ...freshEnd(days), claim: "kept", claimWith: "", claimDue: "", handoverFrom: "", status: "active", pausedAt: "" }, s.viewer, `Kept. Purpose added, expires in ${days} days.`))
 }
 
 function claimNotMine(s: AppState, keyId: string): Out {
@@ -335,7 +315,7 @@ function claimNotMine(s: AppState, keyId: string): Out {
   const admins = adminsOf(k.tool)
   const to = admins.includes(s.viewer) ? securityFor("", [s.viewer]) : admins[0]
   if (!to || securityPeople.includes(s.viewer)) return "Security is the last stop. Keep the key, give it an owner or turn it off."
-  return post(setKey(s, logKey(s, { ...k, claim: "escalated", claimWith: to }, s.viewer, `Not mine. Sent to ${to}.`)), [{ to, kind: "claim", text: `${s.viewer} says ${k.id} ${k.name} is not theirs. Please keep it, find an owner, or turn it off.`, keyIds: [k.id] }])
+  return post(setKey(s, logKey(s, { ...k, claim: "escalated", claimWith: to, claimDue: "" }, s.viewer, `Not mine. Sent to ${to}.`)), [{ to, kind: "claim", text: `${s.viewer} says ${k.id} ${k.name} is not theirs. Please keep it, find an owner, or turn it off.`, keyIds: [k.id] }])
 }
 
 function markReviewed(s: AppState, id: string): Out {
@@ -362,7 +342,8 @@ export function deadline(r: AccessRequest): string {
 function expire(s: AppState): AppState {
   let out = s
   for (const k of s.keys) {
-    if (k.status === "active" && k.expiresAt && k.expiresAt <= s.now) out = setKey(out, logKey(out, { ...k, status: "expired" }, "Keybot", "Expired."))
+    // Other keys with an end date follow the renewal rules in runDates.
+    if (k.status === "active" && k.expiresAt && k.expiresAt <= s.now && isEmergency(k.tier)) out = post(setKey(out, logKey(out, { ...k, status: "expired" }, "Keybot", "Expired.")), [{ to: k.owner, kind: "emergency_notice", text: `Your emergency key ${k.id} ${k.name} ended.`, keyIds: [k.id] }])
     else if (k.status === "paused" && !k.owner && k.pausedAt && addDays(k.pausedAt, 14) <= s.now) out = setKey(out, logKey(out, { ...k, status: "off" }, "Keybot", "Paused for 14 days with no owner. Turned off."))
   }
   for (const r of s.requests) if (r.status === "emergency_live" && r.expiresAt <= s.now) out = endEmergency(out, r, `Emergency key ${r.issuedKeyId} for ${r.requester} expired.`)
@@ -393,21 +374,26 @@ function escalate(s: AppState): AppState {
   return out
 }
 
-function advance(s: AppState, to: "target_passed" | "next_working_day"): AppState {
+function advance(s: AppState, to: "target_passed" | "next_working_day" | "next_key_date"): Out {
   let now: string
   if (to === "next_working_day") now = nextWorkingDay(s.now)
-  else {
+  else if (to === "next_key_date") {
+    const date = nextKeyDate(s)
+    if (!date) return "No key has a date ahead."
+    now = date.date
+  } else {
     // The clock goes to the real target of the request that has waited longest. With nothing to wait for it moves 2 hours, under the 4 hour emergency key.
     const next = s.requests.filter((r) => WAITING.includes(r.status)).map(deadline).filter((d) => d > s.now).sort()[0]
     now = next ?? addHours(s.now, 2)
   }
-  return expire(escalate({ ...s, now }))
+  return runDates(expire(escalate(moveUse({ ...s, now }, s.now))))
 }
 
 export function step(state: AppState, action: Action): Out {
   switch (action.type) {
     case "view_as": {
       if (!personByName(action.person)) return "Choose a person from the list."
+      if (!isHere(state, action.person)) return `${action.person} left. Choose someone who still works here.`
       // A draft in someone else's name would let the new viewer send it.
       return { ...state, viewer: action.person, draft: state.draft && state.draft.requester !== action.person ? null : state.draft }
     }
@@ -433,6 +419,12 @@ export function step(state: AppState, action: Action): Out {
       return claimKeep(state, action.keyId, action.purpose, action.expiresInDays)
     case "claim_not_mine":
       return claimNotMine(state, action.keyId)
+    case "renew_key":
+      return renew(state, action.keyId, action.reason)
+    case "refuse_renewal":
+      return refuse(state, action.keyId, action.reason)
+    case "person_left":
+      return personLeft(state, action.person)
     case "mark_reviewed":
       return markReviewed(state, action.requestId)
     case "advance":

@@ -4,7 +4,9 @@ import type { Action, AppState, RequestDraft } from "../types.ts"
 import { catalog } from "./catalog.ts"
 import { peopleRows } from "./data.ts"
 import { reduce } from "./reducer.ts"
+import { isHere } from "./lifecycle.ts"
 import { presets, seedState } from "./state.ts"
+import { addDays, daysBetween } from "./time.ts"
 
 const WAITING = ["with_tool_admin", "with_security", "with_key_owner", "with_oncall_admin", "emergency_ended"]
 const active = new Set(peopleRows.filter((p) => p.status === "active").map((p) => p.name))
@@ -24,7 +26,10 @@ test("random actions keep the rules (6000 actions, fixed seed)", () => {
   const pick = <T,>(a: T[]): T => a[Math.floor(rand() * a.length)]
   const names = peopleRows.map((p) => p.name)
   const durations = ["7 days", "14 days", "30 days", "60 days", "90 days", "3650 days", "2 weeks"]
+  // Some seed keys get an end date, so renewal, grace and handover are reached in 6000 actions.
+  const ending: [string, number, string][] = [["K-001", 9, "Daniel Okafor"], ["K-006", 20, "Carlos Mendes"], ["K-013", 3, "Pooja Sharma"], ["K-029", 40, "Sofia Marchetti"], ["K-030", 15, "Oluwaseun Adeyemi"], ["K-009", 5, ""], ["K-018", 60, "Camille Dubois"], ["K-005", 12, "Zainab Ali"]]
   let s: AppState = seedState()
+  s = { ...s, keys: s.keys.map((k) => { const e = ending.find((x) => x[0] === k.id); return e ? { ...k, expiresAt: addDays(s.now, e[1]), fallbackOwner: e[2], remindersSent: e[1] <= 14 ? [14] : [] } : k }) }
   const stepsBy = new Map<string, Map<string, string>>() // request id, person, the status they decided in
   let accepted = 0
 
@@ -38,7 +43,7 @@ test("random actions keep the rules (6000 actions, fixed seed)", () => {
   const actionFor = (): Action => {
     const key = pick(s.keys).id
     const reqId = s.requests.length ? pick(s.requests).id : "R-001"
-    switch (Math.floor(rand() * 16)) {
+    switch (Math.floor(rand() * 24)) {
       case 0: case 1: return { type: "submit", draft: draftFor(s.viewer) }
       case 2: return { type: "ask_owner_to_reuse", draft: draftFor(s.viewer) }
       case 3: return { type: "owner_reply", requestId: reqId, accept: rand() < 0.5 }
@@ -51,11 +56,21 @@ test("random actions keep the rules (6000 actions, fixed seed)", () => {
       case 11: return { type: "claim_not_mine", keyId: key }
       case 12: return { type: "mark_reviewed", requestId: reqId }
       case 13: return { type: "advance", to: pick(["target_passed", "next_working_day"] as const) }
+      case 16: case 17: case 18: return { type: "advance", to: "next_key_date" }
+      case 19: { // look at an open renewal as one of the people who may answer it
+        const o = s.keys.filter((k) => k.renewal)
+        return o.length ? { type: "view_as", person: (rand() < 0.5 ? pick(o).renewalWith : "") || pick(o).owner } : { type: "view_as", person: pick(names) }
+      }
+      case 20: { const o = s.keys.filter((k) => k.renewal); return { type: "renew_key", keyId: o.length ? pick(o).id : key, reason: rand() < 0.7 ? "Still needed." : "" } }
+      case 21: { const o = s.keys.filter((k) => k.renewal === "with_admin"); return { type: "refuse_renewal", keyId: o.length ? pick(o).id : key, reason: rand() < 0.8 ? "Not needed." : "" } }
+      case 22: return { type: "person_left", person: rand() < 0.5 ? "Yuki Tanaka" : pick(names) }
       case 14: return { type: "set_draft", draft: rand() < 0.5 ? draftFor(s.viewer) : null }
       default: return { type: "view_as", person: pick(names) }
     }
   }
 
+  const inUse = (st: AppState, k: AppState["keys"][number]) => (k.lastUsedAt !== "" && daysBetween(st.now, k.lastUsedAt) <= 7) || k.dependsOn !== ""
+  const seen = { renewed: 0, grace: 0, handed: 0, ended: 0 }
   for (let i = 0; i < 6000; i++) {
     const a = actionFor()
     const before = s
@@ -71,10 +86,34 @@ test("random actions keep the rules (6000 actions, fixed seed)", () => {
       m.set(before.viewer, r.status)
       stepsBy.set(r.id, m)
     }
+    // Wave 13 rules.
+    if (a.type === "renew_key") {
+      const k = before.keys.find((x) => x.id === a.keyId)!
+      if (k.tier === "3" && k.renewal === "with_admin") assert.ok(before.viewer !== k.owner && before.viewer !== k.renewalBy, `${k.id}: ${before.viewer} confirmed their own Tier 3 renewal`)
+      if (s.keys.find((x) => x.id === a.keyId)!.expiresAt !== k.expiresAt) seen.renewed++
+    }
+    for (const k of s.keys) {
+      if (k.status === "active") {
+        assert.ok(!s.left.includes(k.owner) && !s.left.includes(k.fallbackOwner), `${k.id} stays with ${k.owner} / ${k.fallbackOwner}, who left`)
+        if (k.renewal === "with_admin") {
+          assert.ok(isHere(s, k.renewalWith), `${k.id} renewal waits on ${k.renewalWith}, who is not here`)
+          assert.ok(k.renewalWith !== k.owner && k.renewalWith !== k.renewalBy, `${k.id} renewal waits on its own owner or asker`)
+        }
+        if (k.claim === "waiting" || k.claim === "escalated") assert.ok(!s.left.includes(k.claimWith), `${k.id} claim waits on ${k.claimWith}, who left`)
+        if (k.graceUntil) seen.grace++
+        if (k.handoverFrom) seen.handed++
+      }
+      const was = before.keys.find((x) => x.id === k.id)
+      if (was && was.status === "active" && k.status === "expired" && !k.tier.startsWith("Emergency")) {
+        seen.ended++
+        assert.ok(s.messages.slice(before.messages.length).some((m) => m.to === k.owner && m.keyIds?.includes(k.id)), `${k.id} ended with no message to ${k.owner}`)
+        if (inUse(s, k) && !k.renewalRefused) assert.ok(k.graceUntil, `${k.id} was in use and ended with no grace`)
+      }
+    }
     for (const r of s.requests) {
       if (WAITING.includes(r.status)) {
         assert.ok(r.waitingOn, `${r.id} waits on nobody`)
-        assert.ok(active.has(r.waitingOn), `${r.id} waits on ${r.waitingOn}, who left`)
+        assert.ok(active.has(r.waitingOn) && !s.left.includes(r.waitingOn), `${r.id} waits on ${r.waitingOn}, who left`)
         assert.notEqual(r.waitingOn, r.requester, `${r.id} waits on its requester`)
       }
       // Rule: a Tier 1 request with a live duplicate is never issued without a person deciding.
@@ -89,6 +128,7 @@ test("random actions keep the rules (6000 actions, fixed seed)", () => {
     }
     for (const k of s.keys.slice(32)) assert.ok(k.owner && k.expiresAt, `${k.id} has no owner or expiry`)
   }
+  assert.ok(seen.renewed > 5 && seen.grace > 5 && seen.ended > 5, `too few renewal events: ${JSON.stringify(seen)}`)
   assert.ok(accepted > 800, `only ${accepted} accepted`)
   assert.ok(Date.now() - started < 10000, "under 10 seconds")
 })

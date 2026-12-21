@@ -161,7 +161,7 @@ export function preview(state: AppState, draft: RequestDraft, forReuse = false):
   if (empty(draft.purpose)) errors.purpose = "Give a one-sentence purpose."
   if (!draft.productionDown && empty(draft.duration)) errors.duration = "Say how long you need it."
   const fb = personByName(draft.fallbackOwner)
-  if (!fb || fb.status !== "active") errors.fallbackOwner = "Choose an active person as fallback owner."
+  if (!fb || fb.status !== "active" || state.left.includes(fb.name)) errors.fallbackOwner = "Choose an active person as fallback owner."
   else if (fb.name === draft.requester) errors.fallbackOwner = "The fallback owner must be someone else."
   if (draft.productionDown && !incidentIdOf(draft.incidentLink)) errors.incidentLink = "Give the incident id, such as INC-1042, or a link that holds it."
 
