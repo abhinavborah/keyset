@@ -27,7 +27,7 @@ const AT_RISK = ["K-020", "K-024", "K-027"].map((id) => start.keys.find((k) => k
 /** On the painting the button is light. */
 function OpenApp({ className }: { className?: string }) {
   return (
-    <Button asChild size="lg" variant="outline" className={cn("border-white h-11 gap-2 rounded-[7px] px-5 text-[15px] group", className)}>
+    <Button asChild size="lg" variant="sun" className={cn("h-11 gap-2 rounded-[7px] px-5 text-[15px] group", className)}>
       <Link href="/home">Open the app<ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-0.5" strokeWidth={1.75} /></Link>
     </Button>
   )
