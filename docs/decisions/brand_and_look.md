@@ -27,3 +27,7 @@ Decided 2026-12-21. This builds on visual direction A in [app architecture](app_
 
 ## Not changed
 Product rules stay as in [v1 scope](v1_scope.md), [decision roles](decision_roles.md) and [emergency path](emergency_path.md). The look does not change how a request moves.
+
+## Addendum 2026-12-21: hero and footer, chosen by the user
+- Hero painting: full width, clean end with large round bottom corners. A 280 px fade to white was built and rejected.
+- Footer name: transparent letters with a hairline outline and a fine grid inside, upper part only. This replaces the painting inside the name.
