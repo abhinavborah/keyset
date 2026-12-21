@@ -179,6 +179,8 @@
   }
   /* Option B: the landing page draws its own overlay thumb (smooth-scroll.tsx), so the native bar takes no room. */
   html.overlay-scroll { scrollbar-width: none; }
+  /* The app: the inner scrollers get an overlay thumb from app-shell.tsx. */
+  html.overlay-app [class*="overflow-y-auto"] { scrollbar-width: none; }
   body {
     @apply bg-background text-foreground antialiased;
     font-size: var(--size-body);
