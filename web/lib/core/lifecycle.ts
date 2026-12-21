@@ -167,7 +167,7 @@ function remind(s: AppState, k: KeyRecord, days: 14 | 1): AppState {
 /** The end date has passed. */
 function ended(s: AppState, k: KeyRecord): AppState {
   const graceEnd = k.graceUntil || addDays(k.expiresAt, GRACE_DAYS)
-  const date = day(k.expiresAt)
+  const date = show(s, k.expiresAt)
   if (k.renewalRefused) return endKey(s, k, "Keybot", `Ended on ${date}. ${k.renewalWith} did not renew it.`, ownerSide(s, k), `${k.id} ${k.name} ended on ${date}. ${k.renewalWith} did not renew it.`)
   if (!k.graceUntil && !inUse(s, k)) return endKey(s, k, "Keybot", `Ended on ${date}. Nothing used it in the last 7 days.`, ownerSide(s, k), `${k.id} ${k.name} ended on ${date}. Nothing used it in the last 7 days, so it stopped.`)
   if (graceEnd <= s.now) {
