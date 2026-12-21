@@ -98,7 +98,7 @@ function RowMenu({ k, onOwner, onOff }: { k: KeyRecord; onOwner: () => void; onO
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label={`Actions for ${k.name}`} onClick={(e) => e.stopPropagation()}><MoreHorizontal aria-hidden /></Button>
+        <Button variant="ghost" size="icon" className="max-md:min-w-11" aria-label={`Actions for ${k.name}`} onClick={(e) => e.stopPropagation()}><MoreHorizontal aria-hidden /></Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
         <DropdownMenuItem onSelect={() => router.push(`/keys/record?id=${k.id}`)}>Open key</DropdownMenuItem>
@@ -161,7 +161,7 @@ export function KeysView() {
     <PageBody>
       <div data-tour="keys-head">
         {gaps === 0 ? (
-          <PageHeader title={`All ${live.length} live keys have an owner and a purpose on record`} description="Every key can be reviewed, renewed or switched off by someone who knows it." className="mb-5" />
+          <PageHeader title={`All ${live.length} live keys have an owner and a purpose on record`} description="Every key can be reviewed, renewed or switched off by someone who knows it." className="mb-5 pt-3" />
         ) : (
           <PageHeader
             figure={gaps}
@@ -169,7 +169,7 @@ export function KeysView() {
             figureOf={live.length}
             title="keys have no owner or no purpose on record"
             below={<GapSummary keys={live} />}
-            className="mb-5 xl:[&_h1]:max-w-none"
+            className="mb-5 pt-3 xl:[&_h1]:max-w-none"
           />
         )}
       </div>

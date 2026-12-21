@@ -191,7 +191,7 @@ function Claims() {
                     <TableCell><PersonName name={k.claimWith} avatar /></TableCell>
                     <TableCell className="max-md:hidden">{lastUsedText(state, k)}</TableCell>
                     <TableCell className="whitespace-normal max-[1359px]:hidden"><span className="line-clamp-2">{k.dependsOn ? ifOffText(k.dependsOn) : "Nothing on record"}</span></TableCell>
-                    <TableCell className="text-right"><Button variant="ghost" size="icon-sm" aria-label={`View as ${k.claimWith}`} title={`View as ${k.claimWith}`} onClick={() => dispatch({ type: "view_as", person: k.claimWith })}><Eye aria-hidden /></Button></TableCell>
+                    <TableCell className="text-right"><Button variant="ghost" size="icon-sm" className="max-md:min-h-11 max-md:min-w-11" aria-label={`View as ${k.claimWith}`} title={`View as ${k.claimWith}`} onClick={() => dispatch({ type: "view_as", person: k.claimWith })}><Eye aria-hidden /></Button></TableCell>
                   </TableRow>
                 ))}
               </TableBody>

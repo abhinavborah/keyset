@@ -81,6 +81,7 @@ export function RecordView() {
       <PageBody>
         <EmptyState
           art="key"
+          level="h1"
           title={id ? `No key with the id ${id}` : "No key id given"}
           description="The id may be mistyped, or the key is not in this list."
           action={<Button asChild variant="outline"><Link href="/keys">Back to all keys</Link></Button>}

@@ -46,7 +46,7 @@ export function HeroCopy() {
           </p>
           <div className="enter [animation-delay:620ms] mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
             <OpenApp />
-            <a href="#walkthrough" className="group motion-state inline-flex items-center gap-1.5 text-[14.5px] text-white/90 underline-offset-4 hover:text-white hover:underline">
+            <a href="#walkthrough" className="group motion-state inline-flex min-h-11 items-center gap-1.5 text-[14.5px] text-white/90 underline-offset-4 hover:text-white hover:underline">
               See how a request moves<ArrowDown className="size-4 transition-transform duration-200 group-hover:translate-y-0.5" strokeWidth={1.75} />
             </a>
           </div>
