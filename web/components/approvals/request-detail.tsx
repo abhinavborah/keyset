@@ -74,7 +74,7 @@ export function RequestDetail({ r }: { r: AccessRequest }) {
       <p className="type-id flex flex-wrap items-baseline gap-x-3 text-muted-foreground">
         {r.id} <StatusBadge status={r.status} who={r.waitingOn || undefined} />
       </p>
-      <h2 className="type-title mt-1">
+      <h2 className="type-section mt-1">
         <PersonName name={r.requester} /> asks for {what}
       </h2>
       <p className="type-read mt-2 text-muted-foreground">

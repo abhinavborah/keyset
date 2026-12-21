@@ -14,7 +14,7 @@ import type { AccessRequest } from "@/lib/types"
 
 const Bar = ({ children, note }: { children?: React.ReactNode; note?: React.ReactNode }) => (
   <div className="sticky bottom-0 z-10 -mx-4 mt-8 border-t bg-background px-4 py-3 md:-mx-0 md:px-0" role="group" aria-label="Decision">
-    {note && <p className="mb-2">{note}</p>}
+    {note && <p className="type-meta mb-2">{note}</p>}
     {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
   </div>
 )
@@ -108,7 +108,7 @@ export function DecisionBar({ r }: { r: AccessRequest }) {
         wider ? (
           <>{r.toolAdmin} approved the narrower grant. A wider grant must go back to {r.toolAdmin}, so Approve as asked is not offered.</>
         ) : r.tier === "3" ? (
-          <>Approve as asked allows: {r.asked.sentence}</>
+          <>Approve as asked allows {r.asked.can.map((c) => c.text).join("; ")}. Time: {r.asked.duration}.</>
         ) : undefined
       }
     >
