@@ -12,7 +12,7 @@ const links = [["Chat", "/chat"], ["Approvals", "/approvals"], ["Keys", "/keys"]
 export function SiteFooter() {
   return (
     <footer className="nightfall text-white [--ring:#ffffff]">
-      <div className="mx-auto max-w-[1200px] px-5 pt-20 sm:px-8 sm:pt-28">
+      <div className="mx-auto max-w-[1320px] px-5 pt-20 sm:px-8 sm:pt-28">
         <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-8">
           <p className="font-display text-[clamp(38px,5vw,60px)] leading-[1.06] tracking-[-0.02em]">Every key<br />has a sunset</p>
           <div className="flex items-center gap-6 sm:pb-1.5">
