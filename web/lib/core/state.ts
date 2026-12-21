@@ -21,10 +21,10 @@ const presetOf = (id: Preset["id"], title: string, summary: string, actionIds: s
   }
 }
 export const presets: Preset[] = [
-  presetOf("R-001", "Routine read-only key", "Low risk. It is approved at once, and your own unused key is shown.", ["salesforce-opportunities"]),
-  presetOf("R-002", "Broad access", "Org admin to move 6 repos. The tool admin and then security decide, and the grant comes back narrower.", ["github-org-admin"], "14 days"),
-  presetOf("R-003", "A key already does this", "Two keys already post to #deploys. Ask the owner to add the service, with no new key.", ["slack-post", "slack-channels"]),
-  presetOf("R-004", "Production is down", "An incident key at once for 4 hours. Security reviews it the next working day.", ["stripe-webhooks"]),
+  presetOf("R-001", "Read sales numbers", "Low risk, so the key is ready at once. The form also shows a key you own and do not use.", ["salesforce-opportunities"]),
+  presetOf("R-002", "Admin on the whole org", "Too broad to move 6 repos. The people who decide get a narrower choice.", ["github-org-admin"], "14 days"),
+  presetOf("R-003", "Post to #deploys", "Two keys already do this. Ask the owner to add your service, with no new key.", ["slack-post", "slack-channels"]),
+  presetOf("R-004", "Production is down", "A key for 4 hours, now. Security reviews it the next working day.", ["stripe-webhooks"]),
 ]
 
 /** Seed keys. Claims go to the creator, or to the first tool admin when the creator left. */

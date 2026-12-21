@@ -20,8 +20,10 @@ function useDeciders(p: Preset) {
   const tier = pv.tier
   if (pv.decider === "Auto-approve") return { icon: <Zap aria-hidden size={15} strokeWidth={1.75} />, label: "Approved at once", names: [] as string[] }
   if (tier?.startsWith("Emergency")) return { icon: <Clock aria-hidden size={15} strokeWidth={1.75} />, label: `Live for ${p.draft.duration}`, names: [] as string[] }
+  const keyOwner = pv.duplicates.find((k) => k.owner)?.owner
+  if (keyOwner) return { icon: null, label: `${keyOwner} answers`, names: [keyOwner], tier }
   const names = [pv.decider, pv.thenSecurity].filter(isPerson)
-  const label = names.length > 1 ? "Two people decide" : pv.relatedKey ? "Key owner answers" : `${names[0] ?? "A named person"} decides`
+  const label = names.length > 1 ? "Two people decide" : `${names[0] ?? "A named person"} decides`
   return { icon: null, label, names, tier }
 }
 

@@ -121,7 +121,7 @@ export function HomeView() {
       <PageHeader
         title={first ? "Ask for an API key. See who decides, and by when." : head.title}
         lead={first ? undefined : head.lead}
-        description={first ? "Say what you need. You see what the key could do, who decides and by when." : "Requests that wait on you, what you asked for, and the keys you own."}
+        description={first ? "Try one of these four requests, or write your own." : "Requests that wait on you, what you asked for, and the keys you own."}
         actions={<Button asChild variant={handoffOpen ? "secondary" : "default"}><Link href="/chat"><Plus aria-hidden />Request a key</Link></Button>}
       />
       {first ? (

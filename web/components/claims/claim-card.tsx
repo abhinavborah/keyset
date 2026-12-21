@@ -22,7 +22,7 @@ function suggest(state: AppState, k: KeyRecord): string {
   if (k.flag.startsWith("OVER-PRIVILEGED")) return "It has admin power, but its purpose needs less. Keep it and ask the tool admin for a narrower scope."
   if (dup) return `${dup.name} already does the same job. Ask its owner to add your service, then turn this key off.`
   const d = unusedDays(state, k)
-  if (d > UNUSED_DAYS) return `Nobody used it for ${Number.isFinite(d) ? `${d} days` : "its whole life"}. Turn it off unless it is yours.`
+  if (d > UNUSED_DAYS) return "Turn it off unless you still need it."
   if (k.dependsOn) return `Something depends on it: ${k.dependsOn}. Keep it if it is yours.`
   return "It is in use. Keep it if it is yours, and say what it is for."
 }

@@ -42,6 +42,7 @@
   /* Risk and status families: each has a pale fill, a strong text colour and a dot. */
   --color-t1: var(--t1);
   --color-t1-bg: var(--t1-bg);
+  --color-wait: var(--wait);
   --color-t2: var(--t2);
   --color-t2-bg: var(--t2-bg);
   --color-t3: var(--t3);
@@ -111,6 +112,7 @@
 
   --t1: #3f5a47;
   --t1-bg: #e8eee4;
+  --wait: #d9a441;
   --t2: #74500f;
   --t2-bg: #f6ecd6;
   --t3: #8f2f1d;
