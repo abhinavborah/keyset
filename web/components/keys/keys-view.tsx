@@ -117,7 +117,10 @@ export function KeysView() {
     router.replace(s ? `${path}?${s}` : path, { scroll: false })
   }
 
-  const gaps = state.keys.filter((k) => !k.owner || !k.purpose.trim()).length
+  const noOwner = state.keys.filter((k) => !k.owner).length
+  const noPurpose = state.keys.filter((k) => !k.purpose.trim()).length
+  const both = state.keys.filter((k) => !k.owner && !k.purpose.trim()).length
+  const gaps = noOwner + noPurpose - both
   const counts = Object.fromEntries(QUICK.map((f) => [f.id, state.keys.filter((k) => f.test(state, k)).length])) as Record<QuickId, number>
 
   const rows = (() => {
@@ -148,7 +151,7 @@ export function KeysView() {
     <PageBody>
       <PageHeader
         title={`${gaps} of ${state.keys.length} keys have no owner or no purpose on record`}
-        description="A key nobody owns cannot be reviewed, renewed or switched off safely. Open a key to set an owner or turn it off."
+        description={`${noOwner} have no owner and ${noPurpose} have no purpose${both ? `, ${both} lack both` : ""}. A key nobody owns cannot be reviewed, renewed or switched off safely.`}
         className="mb-5"
       />
       <div className="mb-3 flex flex-wrap items-center gap-2">
@@ -185,7 +188,7 @@ export function KeysView() {
                       key={c.id}
                       scope="col"
                       aria-sort={sort === c.id ? (desc ? "descending" : "ascending") : "none"}
-                      className={cn("type-meta sticky top-0 z-10 h-11 border-b bg-paper px-4 font-normal text-muted-foreground", i === 0 && "rounded-tl-xl", c.id === "expires" && "hidden lg:table-cell")}
+                      className={cn("type-meta sticky top-0 z-10 h-11 border-b bg-paper px-3 xl:px-4 font-normal text-muted-foreground", i === 0 && "rounded-tl-xl", c.id === "expires" && "hidden xl:table-cell")}
                     >
                       <button type="button" className={cn("motion-state inline-flex items-center gap-1 rounded-chip hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring", sort === c.id && "text-foreground")} onClick={() => sortBy(c.id)}>
                         {c.label}
@@ -199,16 +202,16 @@ export function KeysView() {
               <tbody>
                 {rows.map((k) => (
                   <tr key={k.id} onClick={() => router.push(`/keys/record?id=${k.id}`)} className="motion-state group cursor-pointer hover:bg-muted">
-                    <td className="max-w-[22rem] border-b px-4 py-3 group-last:border-b-0">
+                    <td className="max-w-[22rem] border-b px-3 py-3 xl:px-4 group-last:border-b-0">
                       <div className="flex items-center gap-2">
                         <KeyIdentity keyRecord={k} href={`/keys/record?id=${k.id}`} />
                         {k.status !== "active" && <StatusBadge status={k.status} />}
                       </div>
                     </td>
-                    <td className="max-w-[12rem] border-b px-4 py-3 group-last:border-b-0"><PersonName name={k.owner} avatar empty="No owner" emptyAlert /></td>
-                    <td className="border-b px-4 py-3 group-last:border-b-0"><TierBadge tier={k.tier} /></td>
-                    <td className="border-b px-4 py-3 group-last:border-b-0"><DateCell iso={k.lastUsedAt} empty="Never" /></td>
-                    <td className="hidden border-b px-4 py-3 group-last:border-b-0 lg:table-cell"><DateCell iso={k.status === "expired" ? "" : k.expiresAt} empty={k.status === "expired" ? "Expired" : "No end date"} /></td>
+                    <td className="max-w-[12rem] border-b px-3 py-3 xl:px-4 group-last:border-b-0"><PersonName name={k.owner} avatar empty="No owner" emptyAlert /></td>
+                    <td className="border-b px-3 py-3 xl:px-4 group-last:border-b-0"><TierBadge tier={k.tier} /></td>
+                    <td className="border-b px-3 py-3 xl:px-4 whitespace-nowrap group-last:border-b-0"><DateCell iso={k.lastUsedAt} empty="Not used yet" /></td>
+                    <td className="hidden border-b px-3 py-3 xl:px-4 whitespace-nowrap group-last:border-b-0 xl:table-cell"><DateCell iso={k.status === "expired" ? "" : k.expiresAt} empty={k.status === "expired" ? "Expired" : "No end date"} /></td>
                     <td className="border-b px-2 py-3 text-right group-last:border-b-0"><RowMenu k={k} onOwner={() => setOwnerFor(k.id)} onOff={() => setOffFor(k.id)} /></td>
                   </tr>
                 ))}
@@ -225,7 +228,7 @@ export function KeysView() {
                     <TierBadge tier={k.tier} />
                     {k.status !== "active" && <StatusBadge status={k.status} />}
                     <PersonName name={k.owner} avatar size={16} empty="No owner" emptyAlert />
-                    <span>Used <DateCell iso={k.lastUsedAt} empty="never" /></span>
+                    <span>{k.lastUsedAt ? <>Used <DateCell iso={k.lastUsedAt} empty="" /></> : "Not used yet"}</span>
                   </span>
                 </Link>
                 <RowMenu k={k} onOwner={() => setOwnerFor(k.id)} onOff={() => setOffFor(k.id)} />

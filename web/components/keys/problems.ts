@@ -5,16 +5,19 @@ export type Problem = { id: "owner" | "left" | "depends" | "paused"; text: strin
 const IF_OFF = /\s+(goes empty\s+)?if turned off\.?$/i
 
 /** What breaks, as one sentence. The seed text is either "X if turned off" or a plain statement of use. */
-export function dependsSentence(text: string): string {
+export function dependsSentence(text: string, lead = "If you turn it off, "): string {
   const t = text.trim().replace(/\.$/, "")
   if (IF_OFF.test(t)) {
     const rest = t.replace(/\s+if turned off$/i, "")
     // The seed text starts a sentence, so its first letter goes down, unless the word is a name such as "CI".
     const low = /^[A-Z][a-z]/.test(rest) ? rest.charAt(0).toLowerCase() + rest.slice(1) : rest
-    return `If you turn it off, ${low.replace(/^revenue dashboard/, "the revenue dashboard")}.`
+    return `${lead}${low.replace(/^revenue dashboard/, "the revenue dashboard")}.`
   }
   return `In use: ${t}.`
 }
+
+/** The same fact for a table cell: "If turned off, orders stay unpaid". No full stop. */
+export const ifOffText = (text: string) => dependsSentence(text, "If turned off, ").replace(/\.$/, "")
 
 /** Short title for the warning card. Never repeats the lines under it. */
 export function problemTitle(k: KeyRecord): string {

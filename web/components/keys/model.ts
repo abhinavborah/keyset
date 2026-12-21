@@ -2,6 +2,7 @@ import { reduce } from "@/lib/core/reducer.ts"
 import { daysBetween } from "@/lib/core/time.ts"
 import { isEmergency, tierReason } from "@/lib/core/rules.ts"
 import { splitScopes } from "@/lib/core/catalog.ts"
+import { ago } from "@/lib/core/state.ts"
 import type { Action, AppState, KeyRecord } from "@/lib/types"
 
 export const UNUSED_DAYS = 180
@@ -10,10 +11,21 @@ export const UNUSED_DAYS = 180
 export const allowed = (state: AppState, action: Action) => reduce(state, action) !== state
 
 export const unusedDays = (state: AppState, k: KeyRecord) => (k.lastUsedAt ? daysBetween(state.now, k.lastUsedAt) : Infinity)
+/** When the key was last used, in words. A key nobody has used yet says so. */
+export const lastUsedText = (state: AppState, k: KeyRecord) => (k.lastUsedAt ? ago(state, k.lastUsedAt) : "Not used yet")
+
+/** "Used yesterday", "Unused for 40 days" or "Not used yet". */
+export function usedSentence(state: AppState, k: KeyRecord): string {
+  if (!k.lastUsedAt) return "Not used yet"
+  const d = unusedDays(state, k)
+  return d <= 1 ? `Used ${ago(state, k.lastUsedAt)}` : `Unused for ${d} days`
+}
+
 export const isDuplicate = (state: AppState, k: KeyRecord) => !!k.duplicateOf || state.keys.some((o) => o.duplicateOf === k.id)
 
 export const QUICK = [
   { id: "noowner", label: "No owner", test: (_s: AppState, k: KeyRecord) => !k.owner },
+  { id: "nopurpose", label: "No purpose", test: (_s: AppState, k: KeyRecord) => !k.purpose.trim() },
   { id: "left", label: "Creator left", test: (_s: AppState, k: KeyRecord) => k.creatorStatus === "left" },
   { id: "unused", label: `Unused over ${UNUSED_DAYS} days`, test: (s: AppState, k: KeyRecord) => unusedDays(s, k) > UNUSED_DAYS },
   { id: "depends", label: "Something depends on it", test: (_s: AppState, k: KeyRecord) => !!k.dependsOn },
