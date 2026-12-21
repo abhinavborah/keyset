@@ -42,3 +42,11 @@ Metrics dashboard, bulk approve, discovery scanning, dark mode, expiry reminder 
 
 ## Fallback
 prototype/dist/index.html stays until the app passes its review.
+
+## Addendum 2026-12-21: look and routes
+
+- The user chose type option A3 (Newsreader headings, Switzer, warm paper tones) in an improved version. It replaces the teal accent and the A2 fonts.
+- The user rejected the first build because it was text between lines without real components. The app now uses cards, tabs, tables, avatars, tool logos and icons, after four screens the user approved.
+- `/` is a landing page with one button that opens the app. The app Home moved to `/home`.
+- Radix Themes was checked and rejected: closed styling, 812 KB of CSS without layers. Radix Primitives are already in use through shadcn.
+- Illustrations on empty pages come from thiings.co. Their free licence allows non-commercial use with a visible credit, so the landing footer names them.

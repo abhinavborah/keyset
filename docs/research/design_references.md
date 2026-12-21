@@ -37,8 +37,8 @@ The Technology category shows mostly marketing pages led by artwork. It gave lit
 | Option | Fonts | Result |
 |---|---|---|
 | A1 | Schibsted Grotesk, Spline Sans Mono | Rejected: wide gaps around full stops with tabular figures |
-| A2 | Mona Sans with semi-condensed headings, Sometype Mono | Chosen by the orchestrator, open for the user to change |
-| A3 | Newsreader headings, Switzer, Fragment Mono | Warm, but reads as a magazine |
+| A2 | Mona Sans with semi-condensed headings, Sometype Mono | Used for the first build, then replaced |
+| A3 | Newsreader headings, Switzer, Fragment Mono | Chosen by the user on 2026-12-21, then improved: statement titles, warmer tones, mono only for permission names |
 | A4 | Special Gothic, Reddit Mono | Good second choice |
 
 Mona Sans, Sometype Mono, Special Gothic and Reddit Mono are served by Google Fonts and can be self-hosted by next/font at build time.
