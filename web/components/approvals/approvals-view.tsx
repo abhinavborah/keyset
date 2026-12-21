@@ -2,13 +2,14 @@
 import { Clock, Undo2 } from "lucide-react"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
-import { useState } from "react"
+import { useRef, useState } from "react"
 
 import { atText, DONE, dueAt, leftLabel } from "./helpers"
 import { RequestDetail } from "./request-detail"
 import { rowTitle } from "./title"
 import { StatusBadge, TierBadge } from "@/components/domain/badges"
 import { CountTabs, EmptyState, SplitPage } from "@/components/domain/page"
+import { Pager, PAGER_H, useFit, usePager } from "@/components/domain/pager"
 import { PersonAvatar } from "@/components/domain/person"
 import { ToolLogo } from "@/components/domain/tool-logo"
 import { Button } from "@/components/ui/button"
@@ -16,6 +17,12 @@ import { useStore, waitingOn } from "@/lib/store"
 import type { AccessRequest } from "@/lib/types"
 
 type Tab = "mine" | "waiting" | "decided"
+
+/** Row height to use before a row exists, the gap between rows, and the space around the list (mt-3 and pb-3). */
+const ROW_GUESS = 68
+const ROW_GAP = 4
+const LIST_PAD = 24
+const MIN_ROWS = 3
 
 function Row({ r, selected, waiting }: { r: AccessRequest; selected: boolean; waiting: boolean }) {
   const { state } = useStore()
@@ -76,6 +83,17 @@ export function ApprovalsView() {
   const shown = id ? open : (open ?? items[0])
   if (!id && shown && (pin.id !== shown.id || pin.viewer !== state.viewer)) setPin({ viewer: state.viewer, id: shown.id })
 
+  // The list pages only when it is longer than its panel. The page holding the open request shows, unless the address names one.
+  const boxRef = useRef<HTMLDivElement>(null)
+  const fit = useFit(boxRef, "self", (room, el) => {
+    const step = (el.querySelector<HTMLElement>('a[href^="/approvals?id"]')?.getBoundingClientRect().height ?? ROW_GUESS) + ROW_GAP
+    const free = room - LIST_PAD + ROW_GAP
+    return { all: Math.floor(free / step), paged: Math.max(MIN_ROWS, Math.floor((free - PAGER_H) / step)) }
+  }, items.length > 0)
+  const size = fit && (items.length <= fit.all ? Math.max(1, items.length) : fit.paged)
+  const at = shown ? items.findIndex((r) => r.id === shown.id) : -1
+  const pg = usePager({ total: items.length, size, fallback: at >= 0 ? Math.floor(at / Math.max(1, size ?? 6)) + 1 : 1 })
+
   const empties: Record<Tab, { art: "stamp" | "hourglass" | "mailbox"; title: string; description: string; action?: React.ReactNode }> = {
     mine: { art: "stamp", title: "Nothing waits on you", description: "Requests and emergency reviews that need you show up here.", action: <Button asChild variant="outline"><Link href="/home">Try a request from Home</Link></Button> },
     waiting: { art: "hourglass", title: "Nothing waits on others", description: "Requests that wait on someone else show up here, with the time left.", action: <Button asChild variant="outline"><Link href="/home">Try a request from Home</Link></Button> },
@@ -89,7 +107,7 @@ export function ApprovalsView() {
         <h1 className="type-title mb-4">Approvals</h1>
         <CountTabs
           value={tab}
-          onChange={(v) => { setChosen(v as Tab); setPin({ viewer: "", id: "" }); if (id) router.push("/approvals") }}
+          onChange={(v) => { setChosen(v as Tab); setPin({ viewer: "", id: "" }); if (id) router.push("/approvals"); else pg.go(1) }}
           items={[
             { value: "mine", label: "For you", count: lists.mine.length },
             { value: "waiting", label: "Waiting", count: lists.waiting.length },
@@ -97,15 +115,18 @@ export function ApprovalsView() {
           ]}
         />
       </div>
-      <nav aria-label="Requests" className="mt-3 min-h-0 flex-1 overflow-y-auto px-3 pb-3">
-        {items.length ? (
-          <div className="grid gap-1">
-            {items.map((r) => <Row key={r.id} r={r} selected={r.id === shown?.id} waiting={tab !== "decided"} />)}
-          </div>
-        ) : (
-          <EmptyState art={e.art} title={e.title} description={e.description} action={e.action} />
-        )}
-      </nav>
+      <div ref={boxRef} className="flex min-h-0 flex-1 flex-col">
+        <nav aria-label="Requests" className="mt-3 min-h-0 flex-1 overflow-y-auto px-3 pb-3">
+          {items.length ? (
+            <div className="grid gap-1">
+              {items.slice(pg.start, pg.end).map((r) => <Row key={r.id} r={r} selected={r.id === shown?.id} waiting={tab !== "decided"} />)}
+            </div>
+          ) : (
+            <EmptyState art={e.art} title={e.title} description={e.description} action={e.action} />
+          )}
+        </nav>
+        {pg.pages > 1 && <Pager {...pg} total={items.length} onPage={pg.go} noun="Requests" compact className="px-5" />}
+      </div>
       <p className="type-meta flex items-start gap-2.5 border-t px-5 py-4 pb-4 text-muted-foreground">
         <Undo2 aria-hidden size={15} strokeWidth={1.75} className="mt-0.5 shrink-0" />
         <span>If nobody answers by the target, the request moves to the backup.</span>
