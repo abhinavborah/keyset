@@ -9,10 +9,13 @@ import { EmptyState, PageBody, PageHeader, SearchInput } from "@/components/doma
 import { PersonName } from "@/components/domain/people"
 import { Pager, PAGER_GAP, PAGER_H, rowsFit, useFit, usePager } from "@/components/domain/pager"
 import { Button } from "@/components/ui/button"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { lastUsedText } from "@/components/keys/model"
+import { SortHead, SortMenu, SortStatus, useSortParams, type SortCol } from "@/components/domain/sort-head"
+import { Table, TableBody, TableCell, TableHeader, TableRow } from "@/components/ui/table"
+import { lastUsedText, tierRank } from "@/components/keys/model"
 import { ifOffText } from "@/components/keys/problems"
 import { score } from "@/lib/search"
+import { sortRows, type Cell } from "@/lib/sort"
+import { parseIso } from "@/lib/core/time.ts"
 import { useStore } from "@/lib/store"
 import type { KeyRecord } from "@/lib/types"
 import { cn } from "@/lib/utils"
@@ -42,6 +45,24 @@ const MIN_CARDS = 3
 const HEAD_H = 44
 const ROW_H = 63
 
+/** Not set is the order the list has today. Ascending for "Last used" is oldest first. Empty values go last. */
+const COLS: SortCol[] = [
+  { id: "name", label: "Key", asc: "A to Z", desc: "Z to A" },
+  { id: "tier", label: "Risk", asc: "lowest first", desc: "highest first" },
+  { id: "asked", label: "Asked", asc: "A to Z", desc: "Z to A" },
+  { id: "used", label: "Last used", asc: "oldest first", desc: "newest first" },
+  { id: "off", label: "If turned off", asc: "A to Z, none last", desc: "Z to A, none last" },
+]
+const sortValue = (k: KeyRecord, c: string): Cell => {
+  switch (c) {
+    case "name": return k.name
+    case "tier": return tierRank(k)
+    case "asked": return k.claimWith
+    case "used": return k.lastUsedAt ? parseIso(k.lastUsedAt).getTime() : null
+    case "off": return k.dependsOn ? ifOffText(k.dependsOn) : null
+  }
+}
+
 /** useSearchParams needs a boundary in a static export, and the page file is not ours. */
 export function ClaimsView() {
   return (
@@ -56,6 +77,8 @@ function Claims() {
   const me = state.viewer
   const [done, setDone] = useState<string[]>([])
   const [q, setQ] = useState("")
+  // The table pages on `waiting`, the cards on `page`. A new sort goes back to page 1 of the table only.
+  const [sort, sortBy] = useSortParams(COLS, ["waiting"])
   const open = state.keys.filter((k) => k.claimWith === me && pending(k) && !done.includes(k.id))
   const doneMine = state.keys.filter((k) => done.includes(k.id))
   const others = state.keys.filter((k) => pending(k) && k.claimWith && k.claimWith !== me)
@@ -65,7 +88,7 @@ function Claims() {
     ...open.map(() => "mine" as const),
     ...round.filter((k) => pending(k) && !open.includes(k)).map(() => "other" as const),
   ]
-  const rows = others.filter((k) => score(`${k.name} ${k.tool} ${k.id} ${k.claimWith}`, q) > 0)
+  const rows = sortRows(others.filter((k) => score(`${k.name} ${k.tool} ${k.id} ${k.claimWith}`, q) > 0), sort, sortValue)
   // One stable order: an answered card keeps its place, so an answer never moves the list to another page.
   const mine = state.keys.filter((k) => done.includes(k.id) || open.includes(k))
   const total = mine.length
@@ -112,8 +135,12 @@ function Claims() {
       <section className="mt-9" aria-labelledby="others-h">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <h2 id="others-h" className="type-label text-[15px]">Waiting on others <span className="type-id type-regular text-muted-foreground">{others.length}</span></h2>
-          <SearchInput className="w-full sm:w-[310px]" value={q} onChange={(v) => { setQ(v); pgO.go(1) }} placeholder="Find a key or person" />
+          <div className="flex w-full items-center gap-2 sm:w-auto">
+            <SearchInput className="w-full sm:w-[310px]" value={q} onChange={(v) => { setQ(v); pgO.go(1) }} placeholder="Find a key or person" />
+            <div className="md:hidden"><SortMenu cols={COLS} sort={sort} onSort={sortBy} /></div>
+          </div>
         </div>
+        <SortStatus cols={COLS} sort={sort} />
         {rows.length === 0 ? (
           <EmptyState title={others.length ? "No key matches" : "No other claims are open"} />
         ) : (
@@ -122,8 +149,10 @@ function Claims() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Key</TableHead><TableHead>Risk</TableHead><TableHead>Asked</TableHead>
-                  <TableHead className="max-md:hidden">Last used</TableHead><TableHead className="max-[1359px]:hidden">If turned off</TableHead><TableHead><span className="sr-only">Action</span></TableHead>
+                  {COLS.map((c) => (
+                    <SortHead key={c.id} col={c} sort={sort} onSort={sortBy} className={cn("px-4", c.id === "used" && "max-md:hidden", c.id === "off" && "max-[1359px]:hidden")} />
+                  ))}
+                  <th scope="col" className="type-meta h-11 bg-paper px-4 last:rounded-tr-xl"><span className="sr-only">Action</span></th>
                 </TableRow>
               </TableHeader>
               <TableBody>

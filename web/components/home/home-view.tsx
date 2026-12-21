@@ -3,7 +3,7 @@ import { targetText } from "@/components/chat/rules"
 import { Plus } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
 
 import { TryCards } from "./try-cards"
 import { StatusBadge, TierBadge } from "@/components/domain/badges"
@@ -14,10 +14,34 @@ import { PersonName } from "@/components/domain/people"
 import { Stepper } from "@/components/domain/stepper"
 import { ToolLogo } from "@/components/domain/tool-logo"
 import { Button } from "@/components/ui/button"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { lastUsedText } from "@/components/keys/model"
+import { SortHead, SortStatus, type SortCol } from "@/components/domain/sort-head"
+import { Table, TableBody, TableCell, TableHeader, TableRow } from "@/components/ui/table"
+import { lastUsedText, tierRank } from "@/components/keys/model"
 import { startTour, tourSeen } from "@/components/shell/tour"
+import { cn } from "@/lib/utils"
 import { ago, emptyDraft, useStore, waitingOn } from "@/lib/store"
+import { nextSort, sortRows, type Cell, type SortState } from "@/lib/sort"
+import { parseIso } from "@/lib/core/time.ts"
+import type { KeyRecord } from "@/lib/types"
+
+/** Not set is the order the list has today. Ascending for dates: oldest first, soonest first. Empty values go last. */
+const COLS: SortCol[] = [
+  { id: "name", label: "Key", asc: "A to Z", desc: "Z to A" },
+  { id: "tier", label: "Risk", asc: "lowest first", desc: "highest first" },
+  { id: "status", label: "Status", asc: "A to Z", desc: "Z to A" },
+  { id: "used", label: "Last used", asc: "oldest first", desc: "newest first" },
+  { id: "expires", label: "Expires", asc: "soonest first", desc: "latest first" },
+]
+const time = (iso: string): Cell => (iso ? parseIso(iso).getTime() : null)
+const sortValue = (k: KeyRecord, c: string): Cell => {
+  switch (c) {
+    case "name": return k.name
+    case "tier": return tierRank(k)
+    case "status": return k.status
+    case "used": return time(k.lastUsedAt)
+    case "expires": return time(k.expiresAt)
+  }
+}
 
 function Section({ title, count, children }: { title: string; count?: number; children: React.ReactNode }) {
   return (
@@ -56,7 +80,9 @@ export function HomeView() {
   const me = state.viewer
   const w = waitingOn(state, me)
   const mine = state.requests.filter((r) => r.requester === me)
-  const keys = state.keys.filter((k) => k.owner === me)
+  // The sort lives in this page, not in the address: Home has no list that is worth a link to a sort, and the page file is not ours.
+  const [sort, setSort] = useState<SortState>(null)
+  const keys = sortRows(state.keys.filter((k) => k.owner === me), sort, sortValue)
   const decisions = [...w.requests, ...w.reviews]
   const waiting = decisions.length + w.claims.length
   const first = state.requests.length === 0
@@ -104,12 +130,14 @@ export function HomeView() {
   )
   const keysSection = keys.length > 0 && (
     <Section title="Your keys" count={keys.length}>
+      <SortStatus cols={COLS} sort={sort} />
       <div className="overflow-hidden rounded-xl border bg-card shadow-card">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Key</TableHead><TableHead>Risk</TableHead><TableHead>Status</TableHead>
-              <TableHead className="max-md:hidden">Last used</TableHead><TableHead className="max-md:hidden">Expires</TableHead>
+              {COLS.map((c) => (
+                <SortHead key={c.id} col={c} sort={sort} onSort={(id) => setSort((s) => nextSort(s, id))} className={cn("px-4", (c.id === "used" || c.id === "expires") && "max-md:hidden")} />
+              ))}
             </TableRow>
           </TableHeader>
           <TableBody>
