@@ -74,3 +74,4 @@ All pictures are WebP. Each painting has a small file for phones (`_sm`). Logos 
 - `SiteHeader`: no box over the painting. After 24 px of scroll it becomes a narrower white bar that floats. "Product" opens a menu with the five app pages and one painting. Radix NavigationMenu, so it works with the keyboard. No gold and no filled navy bar.
 - `SiteFooter`: one closing line with a button, real links only, then the name from edge to edge (`WideWordmark` measures the letters, so any name fits). Picture credits are on `/credits`.
 - The product name comes from `lib/brand.ts` only.
+- Name: Keyset (key + sunset). Set only in Gloock (Google Fonts, OFL, `type-wordmark`), never in Newsreader. Melodrama was tried and dropped: its thin "t" read as an "l". Line: "Every key has a sunset."

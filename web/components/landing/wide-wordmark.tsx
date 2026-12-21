@@ -6,13 +6,16 @@ import { BRAND } from "@/lib/brand"
 /** The name from edge to edge. The box is measured from the drawn letters, so any name fits. */
 export function WideWordmark() {
   const text = useRef<SVGTextElement>(null)
-  const [box, setBox] = useState(`0 -72 ${BRAND.length * 46} 96`)
+  const [box, setBox] = useState(`0 -76 ${BRAND.length * 46} 104`)
   useLayoutEffect(() => {
     let on = true
     const fit = () => {
-      const b = text.current?.getBBox()
-      // The box of a font has empty space above the capitals. Cut it to the letters: 72 above the line, 24 below.
-      if (on && b?.width) setBox(`${b.x} -72 ${b.width} 96`)
+      const pen = document.createElement("canvas").getContext("2d")
+      if (!on || !text.current || !pen) return
+      const css = getComputedStyle(text.current)
+      pen.font = `${css.fontWeight} 100px ${css.fontFamily}`
+      const m = pen.measureText(BRAND)
+      setBox(`${-m.actualBoundingBoxLeft} ${-m.actualBoundingBoxAscent - 1} ${m.actualBoundingBoxLeft + m.actualBoundingBoxRight} ${m.actualBoundingBoxAscent + m.actualBoundingBoxDescent + 2}`)
     }
     fit()
     document.fonts.ready.then(fit)
@@ -20,7 +23,7 @@ export function WideWordmark() {
   }, [])
   return (
     <svg aria-hidden viewBox={box} className="block w-full">
-      <text ref={text} x="0" y="0" fontSize="100" letterSpacing="-3.5" fill="currentColor" className="font-display">{BRAND}</text>
+      <text ref={text} x="0" y="0" className="type-wordmark" style={{ fontSize: 100, letterSpacing: 0 }} fill="currentColor">{BRAND}</text>
     </svg>
   )
 }

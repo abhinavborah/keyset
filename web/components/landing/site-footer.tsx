@@ -17,7 +17,7 @@ export function SiteFooter() {
     <footer className="bg-[#101218] text-white [--ring:#ffffff]">
       <div className="mx-auto max-w-[1200px] px-5 pt-16 sm:px-8 sm:pt-24">
         <Link href="/home" className="group flex items-center justify-between gap-6 rounded-control">
-          <span className="font-display text-[clamp(30px,5vw,56px)] leading-[1.06] tracking-[-0.02em] text-balance">Give your next key an end date</span>
+          <span className="font-display text-[clamp(30px,5vw,56px)] leading-[1.06] tracking-[-0.02em] text-balance">Every key has a sunset</span>
           <span className="grid size-16 shrink-0 place-items-center rounded-full bg-white text-[#101218] transition-transform duration-300 ease-(--ease) group-hover:scale-105 sm:size-20">
             <ArrowUpRight aria-hidden className="size-6 transition-transform duration-300 ease-(--ease) group-hover:translate-x-0.5 group-hover:-translate-y-0.5 sm:size-7" strokeWidth={1.5} />
             <span className="sr-only">Open the app</span>
