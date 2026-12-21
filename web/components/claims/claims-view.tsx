@@ -95,6 +95,7 @@ function Claims() {
     ...round.filter(answered).map(() => "done" as const),
     ...open.map(() => "mine" as const),
     ...round.filter((k) => pending(k) && !open.includes(k)).map(() => "other" as const),
+    ...round.filter((k) => k.claim === "no_answer").map(() => "other" as const),
   ]
   const rows = sortRows(others.filter((k) => score(`${k.name} ${k.tool} ${k.id} ${k.claimWith}`, q) > 0), sort, sortValue)
   // One stable order: an answered card keeps its place, so an answer never moves the list to another page.
