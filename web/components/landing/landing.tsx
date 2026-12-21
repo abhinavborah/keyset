@@ -19,13 +19,14 @@ export function Landing() {
       <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-[820px] overflow-hidden sm:h-[1080px]">
         <Painting name="seaport" living eager y={1} className="sink absolute inset-x-0 -top-[110px] bottom-0" />
         <div className="absolute inset-0 bg-[#0f1a30]/56 sm:hidden" />
-        <div className="absolute inset-0 bg-[linear-gradient(100deg,#0f1a30e6_0%,#0f1a30d0_40%,#0f1a3085_62%,#0f1a3026_78%,#0f1a3000_92%),linear-gradient(180deg,#0f1a3059_0%,#0f1a3000_30%)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(100deg,#0f1a30e6_0%,#0f1a30d0_40%,#0f1a3085_62%,#0f1a3026_78%,#0f1a3000_92%),linear-gradient(180deg,#0f1a30a6_0%,#0f1a3073_14%,#0f1a3000_32%)]" />
         <div className="film absolute inset-0" />
       </div>
       <SmoothScroll />
+      <a href="#content" className="sr-only z-50 rounded-control bg-background px-3 py-2 focus:not-sr-only focus:fixed focus:top-2 focus:left-2">Skip to content</a>
       <SiteHeader />
 
-      <main>
+      <main id="content" tabIndex={-1} className="outline-none">
         <section className="mx-auto max-w-[1320px] px-5 pb-14 pt-[108px] sm:px-8 sm:pt-[132px]">
           <HeroCopy />
 
