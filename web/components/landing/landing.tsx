@@ -1,25 +1,23 @@
 import { ArrowDown, ArrowRight, KeyRound } from "lucide-react"
-import Image from "next/image"
 import Link from "next/link"
 
+import { KeyIdentity } from "@/components/domain/key-identity"
+import { StepperView } from "@/components/domain/stepper"
 import { Button } from "@/components/ui/button"
+import { reduce } from "@/lib/core/reducer.ts"
+import { presets, seedState } from "@/lib/core/state.ts"
 import { cn } from "@/lib/utils"
 
 import { ProductPicture } from "./product-picture"
 
-// The landing page does not load the store or the seed. These numbers are copied from lib/seed.json (stats, as of 2026-12-21).
-const KEYS_TOTAL = 32 // stats.keys_total
-const NO_OWNER = ["K-003", "K-004", "K-007", "K-008", "K-010", "K-012", "K-014", "K-017", "K-020", "K-021", "K-023", "K-024", "K-026", "K-027", "K-032"] // table_a rows with an empty owner: 15
-const CREATOR_LEFT = 10 // stats.creator_left.count
-const UNUSED_180 = 6 // stats.unused_over_180d.count
-const DEPENDED_NO_OWNER = 3 // stats.depends_no_owner.count
-
-const LEVELS = [
-  { name: "Tier 1", tone: "bg-t1-bg text-t1", title: "Approved at once", body: "Low risk. The key is ready at once and the log keeps a record.", example: "Read sales numbers in Salesforce" },
-  { name: "Tier 2", tone: "bg-t2-bg text-t2", title: "One person decides", body: "The tool admin decides, or the owner of a key that already does the job.", example: "Post to #deploys in Slack" },
-  { name: "Tier 3", tone: "bg-t3-bg text-t3", title: "Two people decide", body: "The tool admin, then a security person. The first can give a narrower grant.", example: "Admin on the whole GitHub org" },
-  { name: "Emergency", tone: "bg-em-bg text-em", title: "Live for 4 hours", body: "Production is down. The key works now. Security reviews it the next working day.", example: "Production is down, in Stripe" },
-]
+// The landing page builds its examples from the same seed and rules as the app, once, when the site is built.
+const start = seedState()
+const KEYS_TOTAL = start.keys.length
+const NO_OWNER_OR_PURPOSE = start.keys.filter((k) => !k.owner || !k.purpose).length // the same count as the Keys page
+const LUCAS = "Lucas Ferreira"
+const R002 = reduce({ ...start, viewer: LUCAS }, { type: "submit", draft: presets.find((x) => x.id === "R-002")!.draft }).requests[0]
+// The three keys that something depends on and nobody owns.
+const AT_RISK = ["K-020", "K-024", "K-027"].map((id) => start.keys.find((k) => k.id === id)!)
 
 function OpenApp({ className }: { className?: string }) {
   return (
@@ -58,67 +56,35 @@ export function Landing() {
           <div className="mt-10 sm:mt-12"><ProductPicture /></div>
         </section>
 
-        <section id="walkthrough" className="mx-auto grid max-w-[1200px] scroll-mt-6 gap-10 px-5 py-16 sm:px-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
-          <div className="lg:sticky lg:top-10 lg:self-start">
-            <h2 className="max-w-[12em] text-balance font-display text-[clamp(28px,3.6vw,40px)] leading-[1.1] tracking-[-0.02em]">The risk sets who decides</h2>
-            <p className="type-read mt-4 max-w-[28em] text-muted-foreground">The requester never picks a risk level. The app reads what the key could do and sets it.</p>
-          </div>
-          <ol className="m-0 list-none border-t p-0">
-            {LEVELS.map((l) => (
-              <li key={l.name} className="grid gap-x-6 gap-y-2 border-b py-6 sm:grid-cols-[112px_minmax(0,1fr)]">
-                <div><span className={cn("type-tag inline-block rounded-full px-2.5 py-1.5", l.tone)}>{l.name}</span></div>
-                <div>
-                  <h3 className="font-display text-[23px] leading-tight tracking-[-0.012em]">{l.title}</h3>
-                  <p className="type-read mt-1.5 max-w-[34em] text-muted-foreground">{l.body}</p>
-                  <p className="type-meta mt-2 text-muted-foreground">In the app: {l.example}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        <section className="border-y bg-paper">
-          <div className="mx-auto grid max-w-[1200px] items-center gap-10 px-5 py-16 sm:px-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
-            <div>
-              <div className="font-display whitespace-nowrap text-[clamp(64px,8.5vw,112px)] leading-[0.95] tracking-[-0.035em]">{NO_OWNER.length} of {KEYS_TOTAL}</div>
-              <h2 className="mt-3 max-w-[14em] text-balance font-display text-[clamp(24px,3vw,32px)] leading-[1.15] tracking-[-0.015em]">old keys have no owner</h2>
-              <p className="type-read mt-4 max-w-[30em] text-muted-foreground">
-                The app lists them as claims. The person who made the key, or a tool admin, turns each one off, keeps it, or says it is not theirs.
-              </p>
-            </div>
-            <div>
-              <div role="img" aria-label={`${KEYS_TOTAL} keys. ${NO_OWNER.length} have no owner.`} className="grid grid-cols-8 gap-2">
-                {Array.from({ length: KEYS_TOTAL }, (_, i) => {
-                  const id = `K-${String(i + 1).padStart(3, "0")}`
-                  const orphan = NO_OWNER.includes(id)
-                  return <span key={id} className={cn("grid aspect-square place-items-center rounded-[8px] border", orphan ? "border-transparent bg-t3-bg text-t3" : "bg-card text-muted-foreground")}><KeyRound className="size-[45%]" strokeWidth={1.5} /></span>
-                })}
-              </div>
-              <div className="type-meta mt-3 flex flex-wrap gap-x-5 gap-y-1 text-muted-foreground">
-                <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-[3px] bg-t3-bg ring-1 ring-t3/30" />No owner</span>
-                <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-[3px] border bg-card" />Has an owner</span>
-              </div>
-              <ul className="type-read mt-6 grid gap-2 p-0 text-[15px]">
-                <li className="list-none"><span className="type-strong">{CREATOR_LEFT}</span> were made by someone who left the company.</li>
-                <li className="list-none"><span className="type-strong">{UNUSED_180}</span> were not used for over 180 days.</li>
-                <li className="list-none"><span className="type-strong">{DEPENDED_NO_OWNER}</span> have no owner and something depends on them.</li>
-              </ul>
+        <section id="walkthrough" className="mx-auto grid max-w-[1200px] scroll-mt-6 gap-12 px-5 py-16 sm:px-8 lg:grid-cols-2 lg:gap-16">
+          <div className="min-w-0">
+            <h2 className="max-w-[16em] text-balance font-display text-[clamp(26px,3.2vw,36px)] leading-[1.12] tracking-[-0.02em]">Every request names who answers, and by when</h2>
+            <p className="type-read mt-3 max-w-[32em] text-muted-foreground">
+              Lucas asked for admin on the whole GitHub org. The risk is high, so two people decide. If Daniel Okafor does not answer in time, the request moves to the next person.
+            </p>
+            <div className="mt-7 rounded-xl border bg-card p-5 shadow-card">
+              <StepperView request={R002} viewer={LUCAS} now={start.now} />
             </div>
           </div>
-        </section>
-
-        <section className="mx-auto flex max-w-[1200px] flex-col items-start gap-8 px-5 py-20 sm:flex-row sm:items-center sm:justify-between sm:px-8">
-          <div>
-            <h2 className="max-w-[14em] text-balance font-display text-[clamp(28px,3.6vw,40px)] leading-[1.1] tracking-[-0.02em]">Four requests are ready to try</h2>
-            <p className="type-read mt-3 max-w-[30em] text-muted-foreground">Pick a person, make a request, and decide it as the approver.</p>
-            <div className="mt-6"><OpenApp /></div>
+          <div className="min-w-0">
+            <h2 className="max-w-[16em] text-balance font-display text-[clamp(26px,3.2vw,36px)] leading-[1.12] tracking-[-0.02em]">{NO_OWNER_OR_PURPOSE} of {KEYS_TOTAL} old keys have no owner or no purpose</h2>
+            <p className="type-read mt-3 max-w-[32em] text-muted-foreground">
+              Three of them keep something running. Each one is sent to the person who made it, or to a tool admin if they left.
+            </p>
+            <ul className="mt-7 divide-y border-y p-0">
+              {AT_RISK.map((k) => (
+                <li key={k.id} className="list-none py-3.5">
+                  <KeyIdentity keyRecord={k} />
+                  <p className="type-meta mt-1.5 pl-11 text-muted-foreground [overflow-wrap:anywhere]">No owner. {k.createdBy} left. {k.dependsOn}.</p>
+                </li>
+              ))}
+            </ul>
           </div>
-          <Image src="/landing/antique-key.png" alt="" width={320} height={320} className="size-[160px] flex-none sm:size-[200px]" />
         </section>
       </main>
 
       <footer className="mx-auto max-w-[1200px] border-t px-5 py-6 text-[13px] text-muted-foreground sm:px-8">
-        Illustrations: <a href="https://www.thiings.co" className="underline underline-offset-4 hover:text-foreground">thiings.co</a>
+        A prototype with made-up data. Illustrations in the app: <a href="https://www.thiings.co" className="underline underline-offset-4 hover:text-foreground">thiings.co</a>
       </footer>
     </div>
   )

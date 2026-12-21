@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils"
 export function PageHeader({ title, lead, description, actions, back, className }: { title: string; lead?: string; description?: string; actions?: React.ReactNode; back?: { label: string; href: string }; className?: string }) {
   return (
     <header className={cn("mb-7 flex flex-wrap items-start justify-between gap-x-6 gap-y-3", className)}>
-      <div className="min-w-0">
+      <div className="min-w-0 [overflow-wrap:anywhere]">
         {back && (
           <Link href={back.href} className="motion-state type-meta -ml-2 mb-1 inline-flex min-h-11 items-center gap-0.5 rounded-control px-2 text-muted-foreground hover:text-primary md:min-h-8">
             <ChevronLeft aria-hidden size={15} strokeWidth={1.75} />{back.label}

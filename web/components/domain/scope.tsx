@@ -8,7 +8,7 @@ function CanList({ items }: { items: { text: string; risk?: string }[] }) {
     <ul className="space-y-1.5">
       {items.map((c) => (
         <li key={c.text} className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span>{c.text}</span>
+          <span className="min-w-0 [overflow-wrap:anywhere]">{c.text}</span>
           {c.risk && <RiskMark risk={c.risk} />}
         </li>
       ))}
@@ -38,7 +38,7 @@ function GrantColumn({ label, grant, tone, actions }: { label: string; grant: Gr
   // The list never repeats the title.
   const can = grant.can.filter((c) => c.text.toLowerCase() !== title.toLowerCase())
   return (
-    <section aria-label={label} className={cn("min-w-0 space-y-3 py-4 md:pr-6", tone)}>
+    <section aria-label={label} className={cn("min-w-0 [overflow-wrap:anywhere] space-y-3 py-4 md:pr-6", tone)}>
       <div>
         <p className="type-meta text-muted-foreground">{label}</p>
         <h4 className="type-section">{title}</h4>

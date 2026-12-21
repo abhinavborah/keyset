@@ -30,7 +30,7 @@ export function GrantCard({ grant, label, selected, onSelect, name = "grant", cl
       {codes.length > 0 && <p className="mt-3.5 flex flex-wrap gap-1.5 border-t pt-3 text-muted-foreground">{codes.map((c) => <span key={c} className="type-code rounded-chip bg-muted px-[5px] py-[1.5px] break-all">{c}</span>)}</p>}
     </>
   )
-  const box = cn("motion-state block min-w-0 rounded-xl border bg-card p-4 shadow-card", selected && "border-primary shadow-[0_0_0_1px_var(--primary),0_2px_6px_#0d544614]", className)
+  const box = cn("motion-state block min-w-0 [overflow-wrap:anywhere] rounded-xl border bg-card p-4 shadow-card", selected && "border-primary shadow-[0_0_0_1px_var(--primary),0_2px_6px_#0d544614]", className)
   if (!onSelect) return <section aria-label={label} className={box}>{body}</section>
   return (
     <label className={cn(box, "relative cursor-pointer hover:border-input has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring has-[:disabled]:opacity-50", selected && "hover:border-primary")}>
