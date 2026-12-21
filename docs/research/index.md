@@ -14,4 +14,5 @@ timestamp: 2026-12-20T21:34:07Z
 * [Industry data on key sprawl and leaks](nhi_sprawl_data.md) - Dated, sourced numbers on leaked, stale and unowned machine credentials, with five documented incidents, for framing an API key lifecycle design.
 * [Oleria company context and vocabulary](oleria_company_context.md) - What Oleria builds, who buys it, how it talks about non-human identities and access, and what that means for the API key assignment.
 * [Prototype and brief tooling options](prototype_tooling.md) - Fastest ways for one person to ship a clickable prototype behind a public no-sign-in link and a 2 page PDF brief, with current behaviour checked on 2026-12-21.
+* [Tour libraries and landing navbars](tour_libraries_and_navbars.md) - Which product tour libraries exist on npm, their licences and upkeep, and what a sample of 2026 landing bars look like.
 <!-- okf-index:end -->
