@@ -8,8 +8,8 @@ import { cn } from "@/lib/utils"
 /** A word set apart like a selection: a green band is wiped in behind it, once, left to right. */
 function Marked({ children, delay }: { children: React.ReactNode; delay: number }) {
   return (
-    <span className="relative isolate whitespace-nowrap text-[#14161b]">
-      <span aria-hidden className="absolute -inset-x-[0.1em] inset-y-[0.04em] -z-10 origin-left rounded-[0.1em] bg-[color-mix(in_oklch,var(--approve)_22%,white)] ring-approve/35 ring-1 ring-inset" style={{ animation: "draw 620ms var(--ease) backwards", animationDelay: `${delay}ms` }} />
+    <span className="relative isolate whitespace-nowrap text-white">
+      <span aria-hidden className="absolute -inset-x-[0.1em] inset-y-[0.04em] -z-10 origin-left rounded-[0.1em] bg-[#124d33]/85 ring-[#7fe0b0]/30 ring-1 ring-inset" style={{ animation: "draw 620ms var(--ease) backwards", animationDelay: `${delay}ms` }} />
       {children}
     </span>
   )
@@ -31,7 +31,7 @@ function OpenApp({ className }: { className?: string }) {
 export function HeroCopy() {
   return (
     <>
-          <h1 className="text-white max-w-[15em] text-balance font-display text-[clamp(34px,5.6vw,64px)] font-normal leading-[1.06] tracking-[-0.025em]">
+          <h1 className="text-[#f3ece0]/84 max-w-[15em] text-balance font-display text-[clamp(34px,5.6vw,64px)] font-normal leading-[1.06] tracking-[-0.025em]">
             {TITLE.map((t, i) => (
               <Fragment key={i}>
                 <span className="word" style={{ animationDelay: `${120 + i * 45}ms` }}>
@@ -41,7 +41,7 @@ export function HeroCopy() {
               </Fragment>
             ))}
           </h1>
-          <p className="enter [animation-delay:520ms] type-read mt-5 max-w-[38em] text-pretty text-[17px] text-white/88">
+          <p className="enter [animation-delay:520ms] type-read mt-5 max-w-[38em] text-pretty text-[17px] text-[#f3ece0]/70">
             Say what you need. You see what the key could do, who decides and by when.
           </p>
           <div className="enter [animation-delay:620ms] mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
