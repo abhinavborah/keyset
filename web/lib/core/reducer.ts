@@ -1,7 +1,7 @@
 import type { AccessRequest, Action, AppState, Grant, KeyRecord, Message, RequestDraft } from "../types.ts"
 import { actionsForScopes, traitsOf, verbPhrase } from "./catalog.ts"
 import { adminsOf, claimantOf, decidersFor, isProdTool, managerOf, personByName, securityFor, securityPeople } from "./data.ts"
-import { TARGET_HOURS, askedGrant, durationsFor, inputOf, isEmergency, narrowerGrant, narrowerReason, preview } from "./rules.ts"
+import { TARGET_HOURS, askedGrant, durationsFor, incidentIdOf, inputOf, isEmergency, narrowerGrant, narrowerReason, preview, tier1Review } from "./rules.ts"
 import { seedState } from "./state.ts"
 import { addDays, addHours, daysBetween, lengthOf, nextWorkingDay } from "./time.ts"
 
@@ -52,7 +52,7 @@ function issueKey(s: AppState, r: AccessRequest, grant: Grant): { state: AppStat
     owner: r.requester,
     fallbackOwner: r.fallbackOwner,
     createdAt: s.now.slice(0, 10),
-    lastUsedAt: s.now.slice(0, 10),
+    lastUsedAt: "", // a new key has not been used
     dependsOn: "",
     duplicateOf: r.duplicateOf[0] ?? "",
     tier: r.tier,
@@ -69,18 +69,21 @@ function issueKey(s: AppState, r: AccessRequest, grant: Grant): { state: AppStat
 }
 
 const emergencyNotices = (r: AccessRequest, keyId: string): Note[] => [
-  ...adminsOf(r.tool).map((to) => ({ to, kind: "emergency_notice" as const, text: `Emergency ${r.tool} key ${keyId} for ${r.requester}, incident ${r.incidentLink}. It ends in 4 hours. You can turn it off now.`, requestId: r.id, keyIds: [keyId] })),
-  { to: "#security-review", kind: "emergency_notice", text: `Emergency ${r.tool} key ${keyId} for ${r.requester}, incident ${r.incidentLink}. ${r.security} reviews it the next working day.`, requestId: r.id, keyIds: [keyId] },
+  ...adminsOf(r.tool).map((to) => ({ to, kind: "emergency_notice" as const, text: `Emergency ${r.tool} key ${keyId} for ${r.requester}, incident ${incidentIdOf(r.incidentLink)}. It ends in 4 hours. You can turn it off now.`, requestId: r.id, keyIds: [keyId] })),
+  { to: "#security-review", kind: "emergency_notice", text: `Emergency ${r.tool} key ${keyId} for ${r.requester}, incident ${incidentIdOf(r.incidentLink)}. ${r.security} reviews it the next working day.`, requestId: r.id, keyIds: [keyId] },
 ]
 
 /** Issue the key and finish a request. */
+/** Tier 3 was announced in #security-review, so the channel also hears how it ended. */
+const closing = (r: AccessRequest, result: string): Note[] => (r.tier === "3" ? [{ to: "#security-review", kind: "info", text: `${r.id} (${r.tool}, Tier 3) ${result}.`, requestId: r.id }] : [])
+
 function finish(s: AppState, r: AccessRequest, grant: Grant, actor: string, text: string): AppState {
   const { state, key } = issueKey(s, r, grant)
   const live = isEmergency(r.tier)
-  const next: AccessRequest = logReq(state, { ...r, status: live ? "emergency_live" : "ready", waitingOn: "", stageSince: state.now, granted: grant, issuedKeyId: key.id, expiresAt: key.expiresAt }, actor, `${text} Key ${key.id} issued.`)
+  const next: AccessRequest = logReq(state, { ...r, status: live ? "emergency_live" : "ready", waitingOn: "", stageSince: state.now, granted: grant, issuedKeyId: key.id, expiresAt: key.expiresAt, reviewDueAt: live ? nextWorkingDay(state.now) : "" }, actor, `${text} Key ${key.id} issued.`)
   const notes: Note[] = live
     ? [{ to: r.requester, kind: "emergency_granted", text: `Your emergency ${r.tool} key ${key.id} is ready.`, requestId: r.id, keyIds: [key.id] }, ...emergencyNotices(next, key.id)]
-    : [{ to: r.requester, kind: "outcome", text: `Your ${r.tool} request ${r.id} is approved. ${grant === r.asked ? "You got what you asked for." : `You got less than you asked for: ${grant.sentence}`} Key ${key.id} is ready and you own it.`, requestId: r.id, keyIds: [key.id] }]
+    : [{ to: r.requester, kind: "outcome", text: `Your ${r.tool} request ${r.id} is approved. ${grant === r.asked ? "You got what you asked for." : `You got less than you asked for: ${grant.sentence}`} Key ${key.id} is ready and you own it.`, requestId: r.id, keyIds: [key.id] }, ...closing(r, `approved by ${actor}. Key ${key.id} issued`)]
   return post(setReq(state, next), notes)
 }
 
@@ -108,7 +111,7 @@ function buildRequest(s: AppState, draft: RequestDraft, forReuse: boolean): Acce
     tierReason: p.tierReason,
     status: "with_tool_admin",
     waitingOn: "",
-    toolAdmin: p.tier === "1" ? "" : p.decider === "Self-serve, 4 hours" ? decidersFor(draft.tool, draft.requester).decider : p.decider,
+    toolAdmin: p.decider === "Auto-approve" ? "" : p.decider === "Self-serve, 4 hours" ? decidersFor(draft.tool, draft.requester).decider : p.decider,
     backupToolAdmin: p.backup,
     security: p.thenSecurity,
     duplicateOf: p.duplicates.map((k) => k.id),
@@ -127,6 +130,8 @@ function buildRequest(s: AppState, draft: RequestDraft, forReuse: boolean): Acce
     declineNextStep: "",
     issuedKeyId: "",
     expiresAt: "",
+    reviewDueAt: "",
+    movedFrom: "",
     history: [{ at: s.now, actor: draft.requester, text: `Asked to ${asked.can.map((c) => verbPhrase(c.text)).join("; ")} on ${draft.tool}.` }],
   }
 }
@@ -147,8 +152,8 @@ function submit(s: AppState, draft: RequestDraft): Out {
   if (!r) return BAD_FORM
   const base = { ...s, requests: [...s.requests, r] }
   const card = (to: string, text: string): Note => ({ to, kind: "decision_card", text, requestId: r.id })
-  if (r.tier === "1") return post(finish(base, logReq(base, r, "Keybot", "Tier 1: approved at once, no person needed."), r.asked, "Keybot", "Approved at once."), fyi(r))
-  if (r.tier === "Emergency") return post(finish(base, r, r.asked, "Keybot", `Emergency: granted at once on incident ${r.incidentLink}.`), fyi(r))
+  if (r.tier === "1" && !r.toolAdmin) return post(finish(base, logReq(base, r, "Keybot", "Tier 1: approved at once, no person needed."), r.asked, "Keybot", "Approved at once."), fyi(r))
+  if (r.tier === "Emergency") return post(finish(base, r, r.asked, "Keybot", `Emergency: granted at once on incident ${incidentIdOf(r.incidentLink)}.`), fyi(r))
   const waiting = r.tier === "Emergency plus admin approval" ? "with_oncall_admin" : "with_tool_admin"
   const next = logReq(base, { ...r, status: waiting, waitingOn: r.toolAdmin }, "Keybot", `Sent to ${r.toolAdmin}. Target: ${r.targetTime}.`)
   return post(setReq(base, next), [
@@ -177,7 +182,7 @@ function askOwner(s: AppState, draft: RequestDraft): Out {
 /** A new-key request for the tool admin, after the owner of the existing key said no or can no longer help. */
 function toToolAdmin(s: AppState, r: AccessRequest, actor: string, log: string, reason: string, toRequester: string): AppState {
   const { decider, backup } = decidersFor(r.tool, r.requester)
-  const next = logReq(s, { ...r, status: "with_tool_admin", waitingOn: decider, toolAdmin: decider, backupToolAdmin: backup, newKeyReason: reason, stageSince: s.now }, actor, log.replace("{to}", decider))
+  const next = logReq(s, { ...r, status: "with_tool_admin", waitingOn: decider, toolAdmin: decider, backupToolAdmin: backup, newKeyReason: reason, movedFrom: "", stageSince: s.now }, actor, log.replace("{to}", decider))
   return post(setReq(s, next), [
     { to: decider, kind: "decision_card", text: `${r.requester} asks for a new ${r.tool} key. A key already does this (${r.duplicateOf.join(", ")}) and ${reason.toLowerCase().replace(/\.$/, "")}.`, requestId: r.id },
     { to: r.requester, kind: "status", text: toRequester.replace("{to}", decider), requestId: r.id },
@@ -226,7 +231,7 @@ function approve(s: AppState, id: string, which: "asked" | "narrower"): Out {
   if (r.status === "with_security") {
     if (r.toolAdminApproved === "narrower" && which === "asked") {
       // Security may approve what the tool admin approved or less. More goes back, and the tool admin decides that step again.
-      const back = logReq(s, { ...r, status: "with_tool_admin", waitingOn: r.toolAdmin, toolAdminApproved: null, decidedBy: r.decidedBy.filter((n) => n !== r.toolAdmin), stageSince: s.now }, actor, `${actor} wanted a wider grant than ${r.toolAdmin} approved. Back to ${r.toolAdmin}.`)
+      const back = logReq(s, { ...r, status: "with_tool_admin", waitingOn: r.toolAdmin, toolAdminApproved: null, movedFrom: "", decidedBy: r.decidedBy.filter((n) => n !== r.toolAdmin), stageSince: s.now }, actor, `${actor} wanted a wider grant than ${r.toolAdmin} approved. Back to ${r.toolAdmin}.`)
       return post(setReq(s, back), [{ to: r.toolAdmin, kind: "decision_card", text: `${actor} (security) wants to approve more than you did for ${r.requester}. Please decide again.`, requestId: r.id }])
     }
     return finish(s, { ...r, decidedBy }, grant, actor, said)
@@ -234,9 +239,9 @@ function approve(s: AppState, id: string, which: "asked" | "narrower"): Out {
   // The tool admin step. The person who really decided is stored, and security is somebody else.
   const nextSecurity = r.tier === "3" ? securityFor(r.requester, decidedBy) : ""
   if (!nextSecurity) return finish(s, { ...r, toolAdmin: actor, decidedBy, toolAdminApproved: which }, grant, actor, said)
-  const next = logReq(s, { ...r, status: "with_security", waitingOn: nextSecurity, security: nextSecurity, toolAdmin: actor, decidedBy, toolAdminApproved: which, stageSince: s.now }, actor, `${said} Sent to ${nextSecurity} in security.`)
+  const next = logReq(s, { ...r, status: "with_security", waitingOn: nextSecurity, security: nextSecurity, toolAdmin: actor, movedFrom: "", decidedBy, toolAdminApproved: which, stageSince: s.now }, actor, `${said} Sent to ${nextSecurity} in security.`)
   return post(setReq(s, next), [
-    { to: nextSecurity, kind: "decision_card", text: `${actor} approved ${which === "narrower" ? "a narrower grant" : "as asked"} for ${r.requester}'s ${r.tool} request. Your decision is next.`, requestId: r.id },
+    { to: nextSecurity, kind: "decision_card", text: `${actor} (tool admin) approved ${which === "narrower" ? "the narrower grant" : "as asked"} for ${r.requester}'s ${r.tool} request. You decide last.`, requestId: r.id },
     { to: "#security-review", kind: "info", text: `${r.id} (${r.tool}, Tier 3) is with ${nextSecurity}.`, requestId: r.id },
     { to: r.requester, kind: "status", text: `Request ${r.id} passed ${actor} and is with ${nextSecurity} in security.`, requestId: r.id },
   ])
@@ -252,14 +257,14 @@ function decline(s: AppState, id: string, reason: string, nextStep: string): Out
   const why2 = stop(reason)
   const step = stop(nextStep)
   const next = logReq(s, { ...r, status: "declined", waitingOn: "", declineReason: why2, declineNextStep: step, stageSince: s.now }, s.viewer, `${s.viewer} declined. Reason: ${why2}.`)
-  return post(setReq(s, next), [{ to: r.requester, kind: "outcome", text: `Your ${r.tool} request ${r.id} was declined. Reason: ${why2}. Next step: ${step}.`, requestId: r.id }])
+  return post(setReq(s, next), [{ to: r.requester, kind: "outcome", text: `Your ${r.tool} request ${r.id} was declined. Reason: ${why2}. Next step: ${step}.`, requestId: r.id }, ...closing(r, `declined by ${s.viewer}`)])
 }
 
 /** An emergency key stopped by expiry or by hand. The review waits on the reviewer. */
 function endEmergency(s: AppState, r: AccessRequest, why: string, turnedOffBy = ""): AppState {
-  const next = logReq(s, { ...r, status: "emergency_ended", waitingOn: r.security, stageSince: s.now }, "Keybot", `${why} ${r.security} reviews it.`)
+  const next = logReq(s, { ...r, status: "emergency_ended", waitingOn: r.security, stageSince: s.now, reviewDueAt: nextWorkingDay(s.now) }, "Keybot", `${why} ${r.security} reviews it.`)
   return post(setReq(s, next), [
-    { to: r.security, kind: "review_card", text: `Review the emergency ${r.tool} key of ${r.requester}, incident ${r.incidentLink}.`, requestId: r.id, keyIds: [r.issuedKeyId] },
+    { to: r.security, kind: "review_card", text: `Review the emergency ${r.tool} key of ${r.requester}, incident ${incidentIdOf(r.incidentLink)}.`, requestId: r.id, keyIds: [r.issuedKeyId] },
     { to: "#security-review", kind: "review_card", text: `${why} Review waits on ${r.security}.`, requestId: r.id, keyIds: [r.issuedKeyId] },
     ...(turnedOffBy && turnedOffBy !== r.requester ? [{ to: r.requester, kind: "emergency_notice" as const, text: `${turnedOffBy} turned off your emergency ${r.tool} key ${r.issuedKeyId}. ${r.security} reviews the grant the next working day.`, requestId: r.id, keyIds: [r.issuedKeyId] }] : []),
   ])
@@ -278,7 +283,7 @@ function turnOff(s: AppState, keyId: string): Out {
   if (!k.owner && k.status === "paused") return "This key is already paused. It turns off by itself after 14 days, or you can turn it back on."
   // A key nobody owns is only paused, and never while it is in use or something depends on it.
   const pause = !k.owner && k.status === "active"
-  if (pause && (daysBetween(s.now, k.lastUsedAt) <= 7 || k.dependsOn)) return "Something used this key in the last 7 days or depends on it, and nobody owns it. Find an owner first."
+  if (pause && ((k.lastUsedAt !== "" && daysBetween(s.now, k.lastUsedAt) <= 7) || k.dependsOn)) return "Something used this key in the last 7 days or depends on it, and nobody owns it. Find an owner first."
   const closeClaim = isOpenClaim(k) ? { claim: "turned_off" as const, claimWith: "" } : {}
   const next = logKey(s, { ...k, ...closeClaim, status: pause ? "paused" : "off", pausedAt: pause ? s.now : k.pausedAt }, s.viewer, pause ? "Paused for 14 days, then turned off. Turn it back on to keep it." : "Turned off.")
   const out = setKey(s, next)
@@ -350,7 +355,7 @@ const WAITING = ["with_tool_admin", "with_security", "with_key_owner", "with_onc
 function deadline(r: AccessRequest): string {
   if (r.status === "emergency_ended") return nextWorkingDay(r.stageSince)
   if (r.status === "with_key_owner") return addHours(r.stageSince, TARGET_HOURS["2"])
-  return addHours(r.stageSince, TARGET_HOURS[r.tier])
+  return addHours(r.stageSince, TARGET_HOURS[r.tier === "1" ? "2" : r.tier]) // a Tier 1 request only waits when it is a new-key request
 }
 
 /** Ends emergency keys, pauses that ran out, and other keys whose time is up. */
@@ -382,7 +387,7 @@ function escalate(s: AppState): AppState {
     }
     if (!to || to === r.waitingOn) continue
     const keepSecurity = r.status === "with_security" || r.status === "emergency_ended" ? { security: to } : {}
-    const next = logReq(out, { ...r, status, waitingOn: to, toolAdmin: r.status === "with_key_owner" ? to : r.toolAdmin, ...keepSecurity, stageSince: out.now }, "Keybot", `Target time passed. Moved from ${r.waitingOn} to ${to}.`)
+    const next = logReq(out, { ...r, status, waitingOn: to, movedFrom: r.waitingOn, toolAdmin: r.status === "with_key_owner" ? to : r.toolAdmin, ...keepSecurity, stageSince: out.now }, "Keybot", `Target time passed. Moved from ${r.waitingOn} to ${to}.`)
     out = post(setReq(out, next), [{ to, kind: next.status === "emergency_ended" ? "review_card" : "decision_card", text: `${r.requester}'s ${r.tool} request ${r.id} moved to you because ${r.waitingOn} did not act in time.`, requestId: r.id }])
   }
   return out

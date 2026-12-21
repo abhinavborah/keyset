@@ -96,6 +96,8 @@ export interface AccessRequest extends Omit<RequestDraft, "actionIds" | "newKeyR
   declineNextStep: string
   issuedKeyId: string
   expiresAt: string
+  reviewDueAt: string // iso, when security must review an emergency, "" for other requests
+  movedFrom: string // person the request moved on from when they did not answer in time, "" when it did not move
   decidedBy: string[] // people who finished a decision step, so nobody decides two steps
   history: HistoryEvent[]
 }

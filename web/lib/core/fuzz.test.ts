@@ -77,6 +77,10 @@ test("random actions keep the rules (6000 actions, fixed seed)", () => {
         assert.ok(active.has(r.waitingOn), `${r.id} waits on ${r.waitingOn}, who left`)
         assert.notEqual(r.waitingOn, r.requester, `${r.id} waits on its requester`)
       }
+      // Rule: a Tier 1 request with a live duplicate is never issued without a person deciding.
+      if (r.tier === "1" && r.duplicateOf.length > 0 && r.issuedKeyId) assert.ok(r.decidedBy.length > 0, `${r.id} issued with no decider`)
+      if (r.tier.startsWith("Emergency") && r.issuedKeyId) assert.ok(r.reviewDueAt, `${r.id} has no review date`)
+      if (r.movedFrom) assert.notEqual(r.movedFrom, r.waitingOn, `${r.id} moved to the same person`)
       if (r.issuedKeyId && r.tier.startsWith("Emergency")) {
         const k = s.keys.find((x) => x.id === r.issuedKeyId)!
         const issued = Date.parse(`${k.history[0].at}Z`)

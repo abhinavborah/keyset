@@ -231,3 +231,78 @@ test("saved state has a version, an old one is dropped", () => {
   assert.deepEqual(loadState(saveState(s)), s)
   assert.ok(STATE_VERSION >= 1)
 })
+
+// Fix round after the final review
+const DUP = (): RequestDraft => ({ ...preset("R-003"), actionIds: ["slack-channels"], newKeyReason: "A separate bot is needed" })
+
+test("rule: a Tier 1 request with a live duplicate goes to the tool admin", () => {
+  const s0 = seedState()
+  assert.equal(preview(s0, preset("R-001")).decider, "Auto-approve")
+  const dup = DUP()
+  const p = preview(s0, dup)
+  assert.ok(p.duplicates.length > 0)
+  assert.equal(p.tier, "1")
+  assert.notEqual(p.decider, "Auto-approve")
+  assert.ok(p.backup)
+  assert.equal(p.targetTime, "usually under 4 working hours")
+  assert.ok(p.tierReason.includes(p.duplicates[0].id))
+  const s = submit("R-003", s0, dup)
+  const r = req(s, "R-003")
+  assert.equal(r.status, "with_tool_admin")
+  assert.equal(r.waitingOn, p.decider)
+  assert.equal(r.tier, "1")
+  // No self-approval: when the requester is the tool admin, the backup decides.
+  const admin = p.decider
+  const own = preview(s0, { ...dup, requester: admin })
+  assert.notEqual(own.decider, admin)
+  // The admin approves and the key is issued, still Tier 1.
+  const done = run(as(s, admin), approve("R-003"))
+  assert.equal(req(done, "R-003").status, "ready")
+})
+
+test("rule: R-001 on a fresh start is approved at once", () => {
+  const r = req(submit("R-001"), "R-001")
+  assert.equal(r.status, "ready")
+  assert.equal(r.decidedBy.length, 0)
+})
+
+test("H6: the incident link must hold an incident id", () => {
+  const s = seedState()
+  const d = (incidentLink: string) => ({ ...preset("R-004"), incidentLink })
+  for (const bad of ["", ".", "https://x.example/status", "INC-", "INC"]) assert.ok(preview(s, d(bad)).errors.incidentLink, bad)
+  for (const ok of ["INC-2291", "inc-12", "https://x.example/incidents/Inc-77?a=1"]) assert.equal(preview(s, d(ok)).errors.incidentLink, undefined, ok)
+  assert.equal(preview(s, preset("R-004")).errors.incidentLink, undefined)
+})
+
+test("M16: a new key has no last use", () => {
+  const k = key(submit("R-001"), "K-033")
+  assert.equal(k.lastUsedAt, "")
+  assert.equal(ago(seedState(), ""), "")
+})
+
+test("M11 and M3: emergency review date, and who a request moved from", () => {
+  const e = req(submit("R-004"), "R-004")
+  assert.ok(e.reviewDueAt > "2026-12-21")
+  assert.equal(e.movedFrom, "")
+  let s = submit("R-002")
+  s = run(s, T)
+  assert.ok(req(s, "R-002").movedFrom)
+  assert.notEqual(req(s, "R-002").movedFrom, req(s, "R-002").waitingOn)
+})
+
+test("L3: security-review hears the end of a Tier 3 request", () => {
+  let s = submit("R-002")
+  const r = req(s, "R-002")
+  s = run(as(s, r.waitingOn), approve("R-002", "narrower"))
+  s = run(as(s, req(s, "R-002").waitingOn), approve("R-002", "narrower"))
+  const last = messagesFor(s, "#security-review").at(-1)!
+  assert.ok(last.text.includes("approved"), last.text)
+})
+
+test("H4: the security card says what the tool admin decided", () => {
+  let s = submit("R-002")
+  const admin = req(s, "R-002").waitingOn
+  s = run(as(s, admin), approve("R-002", "narrower"))
+  const card = messagesFor(s, req(s, "R-002").waitingOn).at(-1)!
+  assert.ok(card.text.includes(`${admin} (tool admin) approved the narrower grant`) && card.text.includes("You decide last"), card.text)
+})

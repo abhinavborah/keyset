@@ -42,6 +42,9 @@ export const TARGET_TIME: Record<Tier, string> = {
   "Emergency plus admin approval": "15 minutes",
 }
 /** Hours a request may wait with one decider before it moves on. Working hours are counted as clock hours. */
+/** Tier 1 with a live duplicate and a reason for a new key: a person decides, on the Tier 2 clock. */
+export const tier1Review = (tier: Tier, duplicates: unknown[]) => tier === "1" && duplicates.length > 0
+
 export const TARGET_HOURS: Record<Tier, number> = { "1": 0, "2": 4, "3": 24, Emergency: 0, "Emergency plus admin approval": 0.25 }
 export const isEmergency = (t: Tier) => t === "Emergency" || t === "Emergency plus admin approval"
 
@@ -67,7 +70,7 @@ export function dupMatches(keys: KeyRecord[], tool: string, target: string, scop
 
 /** The requester's own keys on this tool that nobody used for over 90 days. */
 export const ownUnused = (state: AppState, requester: string, tool: string): KeyRecord[] =>
-  state.keys.filter((k) => k.tool === tool && k.status === "active" && (k.createdBy === requester || k.owner === requester) && daysBetween(state.now, k.lastUsedAt) > 90)
+  state.keys.filter((k) => k.tool === tool && k.status === "active" && (k.createdBy === requester || k.owner === requester) && k.lastUsedAt !== "" && daysBetween(state.now, k.lastUsedAt) > 90)
 
 /** Existing key the request relates to: for an emergency, an ownerless key that shares a scope; otherwise the requester's unused key. */
 export function relatedKey(state: AppState, draft: RequestDraft, scopes: string[], emergency: boolean): string {
@@ -145,6 +148,9 @@ export function askedGrant(draft: RequestDraft, scopes: string[], tier: Tier): G
 
 const empty = (v: string) => !v.trim()
 
+/** The incident id in a link or in plain text, upper case, or "". Example: "INC-1042" or "https://x.example/incidents/inc-1042". */
+export const incidentIdOf = (link: string): string => link.match(/INC-\d+/i)?.[0].toUpperCase() ?? ""
+
 /** What the form shows live. `forReuse` skips the new-key reason, because asking the owner needs none. */
 export function preview(state: AppState, draft: RequestDraft, forReuse = false): Preview {
   const input = inputOf(draft)
@@ -157,7 +163,7 @@ export function preview(state: AppState, draft: RequestDraft, forReuse = false):
   const fb = personByName(draft.fallbackOwner)
   if (!fb || fb.status !== "active") errors.fallbackOwner = "Choose an active person as fallback owner."
   else if (fb.name === draft.requester) errors.fallbackOwner = "The fallback owner must be someone else."
-  if (draft.productionDown && empty(draft.incidentLink)) errors.incidentLink = "An emergency needs an incident link."
+  if (draft.productionDown && !incidentIdOf(draft.incidentLink)) errors.incidentLink = "Give the incident id, such as INC-1042, or a link that holds it."
 
   const base: Preview = { tier: null, tierReason: "", decider: "", backup: "", thenSecurity: "", targetTime: "", duplicates: [], ownUnused: [], errors, relatedKey: "", durations: [] }
   if (!input) return base
@@ -170,6 +176,10 @@ export function preview(state: AppState, draft: RequestDraft, forReuse = false):
   if (duplicates.length > 0 && !isEmergency(tier) && !forReuse && empty(draft.newKeyReason)) errors.newKeyReason = "A key already does this. Say why you need a new one."
   const { decider, backup } = decidersFor(draft.tool, draft.requester)
   const common = { tier, tierReason: tierReason(input, tier), targetTime: TARGET_TIME[tier], duplicates, ownUnused: ownUnused(state, draft.requester, draft.tool), errors, durations, relatedKey: relatedKey(state, draft, input.scopes, isEmergency(tier)) }
+  if (tier1Review(tier, duplicates) && !forReuse) {
+    const why = `A key already does this (${duplicates.map((k) => k.id).join(", ")}), so the tool admin decides if a new one is needed.`
+    return { ...base, ...common, tierReason: `${common.tierReason} ${why}`, targetTime: TARGET_TIME["2"], decider, backup }
+  }
   if (tier === "1") return { ...base, ...common, decider: "Auto-approve" }
   if (tier === "Emergency") return { ...base, ...common, decider: "Self-serve, 4 hours", thenSecurity: reviewerFor(draft.requester) }
   if (tier === "Emergency plus admin approval") return { ...base, ...common, decider, backup, thenSecurity: reviewerFor(draft.requester) }
