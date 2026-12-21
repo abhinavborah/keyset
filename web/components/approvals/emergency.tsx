@@ -7,6 +7,7 @@ import { ActionBar, Body, DetailHeader, first, Heading, PurposeBox } from "./par
 import { Context } from "./context"
 import { atText, minutesTo, spanMin } from "./helpers"
 import { StatusBadge } from "@/components/domain/badges"
+import { shownGrant } from "./title"
 import { GrantCard } from "@/components/domain/grant-card"
 import { KeyIdentity } from "@/components/domain/key-identity"
 import { PersonName } from "@/components/domain/people"
@@ -77,7 +78,7 @@ export function EmergencyDetail({ r }: { r: AccessRequest }) {
           )}
           <div className="grid gap-3">
             <Heading>What the key can do</Heading>
-            <GrantCard grant={r.granted ?? r.asked} label={live ? "Live now" : "Was live"} />
+            <GrantCard grant={shownGrant(r.granted ?? r.asked)} label={live ? "Live now" : "Was live"} />
           </div>
           {(review || r.status === "reviewed") && (
             <div className="grid gap-3">

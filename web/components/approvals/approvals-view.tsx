@@ -4,7 +4,7 @@ import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import { useState } from "react"
 
-import { DONE, leftLabel } from "./helpers"
+import { atText, DONE, dueAt, leftLabel } from "./helpers"
 import { RequestDetail } from "./request-detail"
 import { rowTitle } from "./title"
 import { StatusBadge, TierBadge } from "@/components/domain/badges"
@@ -37,7 +37,7 @@ function Row({ r, selected, waiting }: { r: AccessRequest; selected: boolean; wa
             <span className="truncate">{r.requester}</span>
           </span>
           {waiting ? (
-            <span className="inline-flex shrink-0 items-center gap-1" title={`Target ${r.targetTime}`}>
+            <span className="inline-flex shrink-0 items-center gap-1" title={`Due ${atText(state.now, dueAt(r))}`}>
               <Clock aria-hidden size={13} strokeWidth={1.75} />
               {leftLabel(state.now, r)}
             </span>
