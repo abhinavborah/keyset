@@ -4,12 +4,15 @@ import { Fragment } from "react"
 
 import { Painting } from "@/components/art/painting"
 import { KeyIdentity } from "@/components/domain/key-identity"
+import { problemsOf } from "@/components/keys/problems"
 import { StepperView } from "@/components/domain/stepper"
 import { Button } from "@/components/ui/button"
 import { reduce } from "@/lib/core/reducer.ts"
 import { presets, seedState } from "@/lib/core/state.ts"
 import { cn } from "@/lib/utils"
 
+import { PictureScreen } from "./picture-frame"
+import { PICTURE_STATES } from "./picture-states"
 import { ProductPicture } from "./product-picture"
 import { SiteFooter } from "./site-footer"
 import { SiteHeader } from "./site-header"
@@ -63,7 +66,7 @@ export function Landing() {
           </div>
           <p className="enter [animation-delay:700ms] type-meta mt-4 text-white/80">This is a prototype. The data is made up and stays in your browser.</p>
 
-          <div className="enter [animation-delay:780ms] mt-12 sm:mt-36"><ProductPicture /></div>
+          <div className="enter [animation-delay:780ms] mt-12 sm:mt-36"><ProductPicture wideFrames={PICTURE_STATES.map((s, i) => <PictureScreen key={i} state={s} />)} compactFrames={PICTURE_STATES.map((s, i) => <PictureScreen key={i} state={s} compact />)} /></div>
         </section>
 
         <section id="walkthrough" className="mx-auto grid max-w-[1200px] items-center gap-x-16 gap-y-8 px-5 py-14 sm:px-8 sm:py-20 lg:grid-cols-[1fr_1.35fr]">
@@ -90,7 +93,7 @@ export function Landing() {
               {AT_RISK.map((k) => (
                 <li key={k.id} className="list-none py-3.5">
                   <KeyIdentity keyRecord={k} />
-                  <p className="type-meta mt-1.5 pl-11 text-muted-foreground [overflow-wrap:anywhere]">No owner. {k.createdBy} left. {k.dependsOn}.</p>
+                  <p className="type-meta mt-1.5 pl-11 text-muted-foreground [overflow-wrap:anywhere]">{problemsOf(k).map((p) => p.text).join(" ")}</p>
                 </li>
               ))}
             </ul>
