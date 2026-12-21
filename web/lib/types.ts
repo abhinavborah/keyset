@@ -130,7 +130,15 @@ export interface KeyRecord {
   expiresAt: string // "" when no expiry is set
   claim: ClaimStatus
   claimWith: string // person asked to claim it, "" when not needed
+  claimDue: string // end of the 7 days after a handover, "" when there is no handover to answer
+  handoverFrom: string // person who left and gave up this key, "" when none
   pausedAt: string // when an ownerless key was paused, "" otherwise
+  renewal: "" | "reminded" | "with_admin" // "reminded": the owner can renew. "with_admin": a tool admin must answer.
+  renewalWith: string // tool admin who must answer, "" when nobody
+  renewalBy: string // person who asked for the renewal, "" when it went to the admin by itself (grace)
+  renewalRefused: boolean // the tool admin said no, so the key ends on its date
+  remindersSent: number[] // days before the end that were already sent: 14 and 1. A key of 14 days or less starts with 14.
+  graceUntil: string // end of the 7 days of grace, "" when the key is not in grace
   history: HistoryEvent[]
 }
 
@@ -143,6 +151,7 @@ export type MessageKind =
   | "emergency_notice"
   | "review_card"
   | "claim"
+  | "renewal" // reminder card for the owner, and the renewal card for the tool admin
   | "info"
 
 /** A chat message. Screens render it live from the request or key it points to. */
@@ -162,6 +171,7 @@ export interface AppState {
   requests: AccessRequest[]
   keys: KeyRecord[]
   messages: Message[]
+  left: string[] // people who left in the app. They own nothing and cannot be chosen.
   draft: RequestDraft | null // prefilled form, set by the try panel
 }
 
@@ -178,8 +188,11 @@ export type Action =
   | { type: "set_owner"; keyId: string; owner: string }
   | { type: "claim_keep"; keyId: string; purpose: string; expiresInDays: 90 | 30 }
   | { type: "claim_not_mine"; keyId: string }
+  | { type: "renew_key"; keyId: string; reason: string } // owner or fallback owner, or the tool admin who confirms
+  | { type: "refuse_renewal"; keyId: string; reason: string } // tool admin only
+  | { type: "person_left"; person: string }
   | { type: "mark_reviewed"; requestId: string } // refused while the related key has no owner
-  | { type: "advance"; to: "target_passed" | "next_working_day" } // moves the mock clock
+  | { type: "advance"; to: "target_passed" | "next_working_day" | "next_key_date" } // moves the mock clock
   | { type: "reset" }
 
 export interface Preset {
