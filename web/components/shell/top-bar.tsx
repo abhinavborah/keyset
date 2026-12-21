@@ -1,9 +1,6 @@
 "use client"
-import { Clock, RotateCcw } from "lucide-react"
-import { usePathname } from "next/navigation"
 import { useState } from "react"
 
-import { pageTitles, pathKey } from "./app-sidebar"
 import { ViewerSwitcher } from "./viewer-switcher"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
@@ -22,9 +19,9 @@ function ClockMenu() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="sm" aria-label={`Mock clock, ${fmt(state.now)}`}>
-          <Clock />
-          <span className="hidden tabular-nums lg:inline">{fmt(state.now)}</span>
+        <Button variant="outline" aria-label={`Mock clock, ${fmt(state.now)}`}>
+          <span className="sm:hidden">Clock</span>
+          <span className="type-id hidden sm:inline">{fmt(state.now)}</span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-60">
@@ -45,9 +42,8 @@ function ResetButton() {
   const [open, setOpen] = useState(false)
   return (
     <>
-      <Button variant="outline" size="sm" onClick={() => setOpen(true)} aria-label="Reset">
-        <RotateCcw />
-        <span className="hidden lg:inline">Reset</span>
+      <Button variant="outline" onClick={() => setOpen(true)}>
+        Reset
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-sm">
@@ -66,11 +62,9 @@ function ResetButton() {
 }
 
 export function TopBar() {
-  const title = pageTitles[pathKey(usePathname())] ?? "Key requests"
   return (
-    <header className="sticky top-0 z-20 flex h-12 shrink-0 items-center gap-2 border-b bg-background/95 px-3 md:px-6">
-      <SidebarTrigger className="-ml-1" />
-      <span className="truncate type-strong">{title}</span>
+    <header className="sticky top-0 z-20 flex h-12 shrink-0 items-center gap-2 border-b bg-background px-3 md:px-8">
+      <SidebarTrigger className="-ml-1 md:hidden" />
       <div className="ml-auto flex min-w-0 items-center gap-2">
         <ViewerSwitcher />
         <ClockMenu />

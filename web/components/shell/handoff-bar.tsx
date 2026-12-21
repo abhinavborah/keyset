@@ -1,5 +1,4 @@
 "use client"
-import { ArrowRight, X } from "lucide-react"
 import { useState } from "react"
 
 import { Button } from "@/components/ui/button"
@@ -32,13 +31,12 @@ export function HandoffBar() {
   }
   if (!handoff) return null
   return (
-    <div role="status" className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b bg-sidebar-accent px-4 py-2 text-sidebar-accent-foreground md:px-8">
+    <div role="status" className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b bg-selected px-4 py-2 md:px-8">
       <p className="min-w-0 flex-1 type-label">{handoff.text}</p>
-      <Button size="sm" onClick={() => { dispatch({ type: "view_as", person: handoff.person }) }}>
+      <Button onClick={() => { dispatch({ type: "view_as", person: handoff.person }) }}>
         View as {handoff.person}
-        <ArrowRight data-icon="inline-end" />
       </Button>
-      <Button size="icon-sm" variant="ghost" aria-label="Dismiss" onClick={() => setHandoff(null)}><X /></Button>
+      <Button variant="ghost" onClick={() => setHandoff(null)}>Dismiss</Button>
     </div>
   )
 }

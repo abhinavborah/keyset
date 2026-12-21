@@ -1,49 +1,47 @@
 "use client"
-import { X } from "lucide-react"
+import { ArrowRight } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
 
+import { LedgerList } from "@/components/domain/ledger"
 import { PersonName } from "@/components/domain/people"
 import { Button } from "@/components/ui/button"
 import { presets, useStore } from "@/lib/store"
 
-/** The 4 hard cases. Each one sets the draft, switches the viewer and opens chat. */
+/** The hard cases as ledger rows. Each one sets the draft, switches the viewer and opens chat. */
 export function TryPanel() {
   const { dispatch } = useStore()
   const router = useRouter()
   const [open, setOpen] = useState(true)
   if (!open || !presets.length) return null
   return (
-    <section aria-labelledby="try-h" className="mb-6 rounded-panel border bg-muted/40 p-4">
-      <div className="mb-3 flex items-start justify-between gap-3">
-        <div>
-          <h2 id="try-h" className="type-strong">{presets.length} requests to try</h2>
-          <p className="text-muted-foreground">Each one opens the request form as the person who would send it.</p>
-        </div>
-        <Button size="icon-sm" variant="ghost" aria-label="Close this panel" onClick={() => setOpen(false)}><X /></Button>
+    <section aria-labelledby="try-h" className="mb-8">
+      <div className="mb-2 flex items-baseline justify-between gap-3">
+        <h2 id="try-h" className="type-section">{presets.length} requests to try</h2>
+        <Button variant="ghost" onClick={() => setOpen(false)}>Close</Button>
       </div>
-      <ul className="grid gap-2 md:grid-cols-2">
+      <LedgerList>
         {presets.map((p) => (
           <li key={p.id}>
             <button
               type="button"
-              className="flex h-full w-full flex-col gap-0.5 rounded-control border bg-background p-3 text-left transition-colors hover:border-foreground/30"
+              className="motion-state -mx-3 grid min-h-[38px] w-[calc(100%+1.5rem)] gap-x-4 gap-y-0.5 px-3 py-2.5 text-left hover:bg-muted md:grid-cols-[var(--gutter)_minmax(0,1fr)_auto] md:items-baseline"
               onClick={() => {
                 dispatch({ type: "view_as", person: p.draft.requester })
                 dispatch({ type: "set_draft", draft: p.draft })
                 router.push("/chat")
               }}
             >
-              <span className="flex items-center gap-2">
-                <span className="type-id type-meta text-muted-foreground">{p.id}</span>
-                <span className="type-label">{p.title}</span>
+              <span className="type-id text-muted-foreground">{p.id}</span>
+              <span className="min-w-0">
+                <span className="type-label block">{p.title}</span>
+                <span className="block text-muted-foreground">{p.summary}</span>
               </span>
-              <span className="text-muted-foreground">{p.summary}</span>
-              <span className="mt-1 type-meta text-muted-foreground">As <PersonName name={p.draft.requester} className="text-foreground" /></span>
+              <span className="type-meta text-muted-foreground">As <PersonName name={p.draft.requester} className="type-label text-foreground" /> <ArrowRight aria-hidden className="inline size-3.5" /></span>
             </button>
           </li>
         ))}
-      </ul>
+      </LedgerList>
     </section>
   )
 }
