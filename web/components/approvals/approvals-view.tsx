@@ -101,7 +101,7 @@ export function ApprovalsView() {
           <EmptyState art={e.art} title={e.title} description={e.description} action={e.action} />
         )}
       </nav>
-      <p className="type-meta flex items-start gap-2.5 border-t px-5 py-4 pb-[calc(1rem+var(--handoff-space,0px))] text-muted-foreground">
+      <p className="type-meta flex items-start gap-2.5 border-t px-5 py-4 pb-4 text-muted-foreground">
         <Undo2 aria-hidden size={15} strokeWidth={1.75} className="mt-0.5 shrink-0" />
         <span>If nobody answers by the target, the request moves to the backup.</span>
       </p>

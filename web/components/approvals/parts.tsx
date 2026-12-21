@@ -13,13 +13,13 @@ export const first = (name: string) => name.split(" ")[0]
 
 /** Scrolling body of the detail pane. The action bar is the next flex child, never fixed. */
 export function Body({ children }: { children: React.ReactNode }) {
-  return <div className="min-h-0 flex-1 overflow-y-auto px-5 pt-6 pb-[calc(1rem+var(--handoff-space,0px))] md:px-[44px] md:pt-4">{children}</div>
+  return <div className="min-h-0 flex-1 overflow-y-auto px-5 pt-6 pb-4 md:px-[44px] md:pt-4">{children}</div>
 }
 
 /** Row at the bottom of the detail pane: a note on the left, buttons on the right. */
 export function ActionBar({ note, children }: { note?: React.ReactNode; children?: React.ReactNode }) {
   return (
-    <div role="group" aria-label="Decision" className="flex shrink-0 flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t bg-card px-5 py-3 pb-[calc(0.75rem+var(--handoff-space,0px))] md:px-[44px]">
+    <div role="group" aria-label="Decision" className="flex shrink-0 flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t bg-card px-5 py-3 pb-3 md:px-[44px]">
       <p className="type-meta min-w-0 flex-1 basis-60 text-muted-foreground">{note}</p>
       <div className="flex items-center gap-2 max-md:w-full max-md:[&>*]:flex-1">{children}</div>
     </div>
