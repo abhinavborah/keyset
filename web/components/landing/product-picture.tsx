@@ -36,9 +36,9 @@ const subscribeMotion = (cb: () => void) => {
 }
 
 const AV = {
-  LF: "bg-[#e9e4f3] text-[#4b3f78]",
-  DO: "bg-[#f6e6cf] text-[#74500f]",
-  AK: "bg-[#f3dfdc] text-[#8f2f1d]",
+  LF: "sheen bg-[#e6e4fd] text-[#443a9c]",
+  DO: "sheen bg-[#fdebcb] text-[#7a4a00]",
+  AK: "sheen bg-[#fde2df] text-[#96302a]",
 }
 
 function Avatar({ who, size = 22, className }: { who: keyof typeof AV; size?: number; className?: string }) {
@@ -69,10 +69,10 @@ function Step({ name, sub, state, who, last }: { name: string; sub: string; stat
     <div className="min-w-0 flex-1">
       <div className="flex items-center gap-2">
         {state === "done" && !who ? (
-          <span className="grid size-[26px] flex-none place-items-center rounded-full bg-[#e2ede6] text-primary"><Check className="size-3.5" strokeWidth={1.75} /></span>
+          <span className="grid size-[26px] flex-none place-items-center rounded-full bg-ok-bg text-ok"><Check className="size-3.5" strokeWidth={1.75} /></span>
         ) : who ? (
           <span className={cn("flex-none rounded-full", state === "active" && "ring-2 ring-primary ring-offset-2 ring-offset-card", state === "todo" && "opacity-60")}>
-            {state === "done" ? <span className="grid size-[26px] place-items-center rounded-full bg-[#e2ede6] text-primary"><Check className="size-3.5" strokeWidth={1.75} /></span> : <Avatar who={who} size={26} />}
+            {state === "done" ? <span className="grid size-[26px] place-items-center rounded-full bg-ok-bg text-ok"><Check className="size-3.5" strokeWidth={1.75} /></span> : <Avatar who={who} size={26} />}
           </span>
         ) : (
           <span className={cn("grid size-[26px] flex-none place-items-center rounded-full", state === "done" ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground")}>
@@ -91,14 +91,14 @@ function Grant({ innerRef, selected, tag, title, rows, code, good }: { innerRef?
   return (
     <div ref={innerRef} className={cn("rounded-[11px] border bg-card px-4 py-[15px] shadow-[0_1px_2px_rgba(28,27,24,0.04)] transition-[border-color,box-shadow] duration-200", selected && "border-primary shadow-[0_0_0_1px_var(--primary),0_2px_6px_rgba(13,84,70,0.1)]")}>
       <div className="mb-2.5 flex items-center justify-between">
-        <span className={cn("rounded-full px-2.5 py-1 text-[12px] type-strong", good ? "bg-[#e2ede6] text-primary" : "bg-muted text-muted-foreground")}>{tag}</span>
+        <span className={cn("rounded-full px-2.5 py-1 text-[12px] type-strong", good ? "bg-ok-bg text-ok" : "bg-muted text-muted-foreground")}>{tag}</span>
         <span className={cn("size-[17px] rounded-full border-[1.5px] border-input transition-[border-width,border-color] duration-200", selected && "border-[5px] border-primary")} />
       </div>
       <h3 className="mb-3 font-display text-[21px] leading-tight tracking-[-0.01em]">{title}</h3>
       <ul className="grid gap-2 text-[14px]">
         {rows.map(([ok, text]) => (
           <li key={text} className={cn("flex items-start gap-2", good && !ok && "text-muted-foreground")}>
-            {ok === "risk" ? <TriangleAlert className="mt-0.5 size-4 flex-none text-[#b0604f]" strokeWidth={1.75} /> : good ? (ok ? <Check className="mt-0.5 size-4 flex-none text-[#1f7a5c]" strokeWidth={1.75} /> : <X className="mt-0.5 size-4 flex-none text-[#b0604f]" strokeWidth={1.75} />) : <TriangleAlert className="mt-0.5 size-4 flex-none text-[#b0604f]" strokeWidth={1.75} />}
+            {ok === "risk" ? <TriangleAlert className="mt-0.5 size-4 flex-none text-no" strokeWidth={1.75} /> : good ? (ok ? <Check className="mt-0.5 size-4 flex-none text-yes" strokeWidth={1.75} /> : <X className="mt-0.5 size-4 flex-none text-no" strokeWidth={1.75} />) : <TriangleAlert className="mt-0.5 size-4 flex-none text-no" strokeWidth={1.75} />}
             {text}
             {ok === "risk" && <span className="type-tag ml-1 self-center rounded-full bg-t3-bg px-2 py-1 text-t3">high risk</span>}
           </li>
@@ -159,7 +159,7 @@ function Detail({ phase, cardRef, buttonRef }: { phase: Phase; cardRef: React.Re
             <span className="min-w-0">Security decides after you.</span>
             <span className="flex flex-none items-center gap-2">
               <span className="inline-flex h-[34px] items-center gap-1.5 rounded-[7px] border bg-card px-3.5 text-[14px] type-strong text-destructive"><X className="size-4" strokeWidth={1.75} />Decline</span>
-              <span ref={buttonRef} className={cn("inline-flex h-[34px] items-center gap-1.5 rounded-[7px] border border-[#0a4538] bg-primary px-3.5 text-[14px] type-strong text-primary-foreground shadow-[0_1px_2px_rgba(13,84,70,0.25)] transition-opacity duration-200", !chosen && "opacity-50")}>
+              <span ref={buttonRef} className={cn("inline-flex h-[34px] items-center gap-1.5 rounded-[7px] border border-approve bg-linear-to-b from-approve-hi to-approve px-3.5 text-[14px] type-strong text-white shadow-primary transition-opacity duration-200", !chosen && "opacity-50")}>
                 <Check className="size-4" strokeWidth={1.75} />{chosen ? "Approve narrower" : "Approve"}
               </span>
             </span>
@@ -174,7 +174,7 @@ function Sidebar() {
   const nav = [[Home, "Home"], [MessageSquare, "Chat"], [Inbox, "Approvals"], [Key, "Keys"], [UserCheck, "Claims"]] as const
   return (
     <div className="flex h-full w-[190px] flex-none flex-col bg-paper px-3 py-3.5">
-      <div className="mb-4 flex items-center gap-2 px-1.5 pt-1 type-wordmark"><span className="grid size-[26px] place-items-center rounded-[7px] bg-primary text-primary-foreground"><KeyRound className="size-3.5" strokeWidth={1.75} /></span>Key requests</div>
+      <div className="mb-4 flex items-center gap-2 px-1.5 pt-1 type-wordmark"><span className="grid size-[26px] place-items-center rounded-[7px] night"><KeyRound className="size-3.5" strokeWidth={1.75} /></span>Key requests</div>
       {nav.map(([Icon, name]) => (
         <div key={name} className={cn("mb-0.5 flex h-[34px] items-center gap-2.5 rounded-[7px] px-2.5 text-[14px] text-muted-foreground", name === "Approvals" && "bg-card text-foreground type-strong shadow-[0_0_0_1px_var(--border),0_1px_2px_rgba(28,27,24,0.05)]")}>
           <Icon className={cn("size-4", name === "Approvals" && "text-primary")} strokeWidth={1.75} />{name}

@@ -6,11 +6,11 @@ import { useRouter } from "next/navigation"
 import { TryCards } from "./try-cards"
 import { StatusBadge, TierBadge } from "@/components/domain/badges"
 import { KeyIdentity } from "@/components/domain/key-identity"
+import { Painting } from "@/components/art/painting"
 import { PageBody, PageHeader, SectionHeading } from "@/components/domain/page"
 import { PersonName } from "@/components/domain/people"
 import { Stepper } from "@/components/domain/stepper"
 import { ToolLogo } from "@/components/domain/tool-logo"
-import { useHandoffOpen } from "@/components/shell/handoff-bar"
 import { Button } from "@/components/ui/button"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { lastUsedText } from "@/components/keys/model"
@@ -44,7 +44,6 @@ function headline(requests: number, claims: number): { lead?: string; title: str
 export function HomeView() {
   const { state, dispatch } = useStore()
   const router = useRouter()
-  const handoffOpen = useHandoffOpen()
   const me = state.viewer
   const w = waitingOn(state, me)
   const mine = state.requests.filter((r) => r.requester === me)
@@ -122,20 +121,25 @@ export function HomeView() {
 
   return (
     <PageBody>
-      <PageHeader
-        title={first ? "Ask for an API key" : head.title}
-        lead={first ? undefined : head.lead}
-        description={first ? "See who decides, and by when. Try one of these four requests, or write your own." : "Requests that wait on you, what you asked for, and the keys you own."}
-        actions={
-          <Button
-            variant={handoffOpen ? "secondary" : "default"}
-            onClick={() => {
-              dispatch({ type: "set_draft", draft: emptyDraft(me) })
-              router.push("/chat")
-            }}
-          ><Plus aria-hidden />Request a key</Button>
-        }
-      />
+      <div className="relative isolate mb-7 overflow-hidden rounded-xl px-6 pt-16 pb-6 shadow-card md:px-7">
+        <Painting name="temeraire" y={0.93} eager className="absolute inset-0 -z-10" />
+        <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,#10182bcc_0%,#10182b8c_42%,#10182b00_82%)]" />
+        <PageHeader
+          className="mb-0 items-end [&_em]:text-[#ffdcae] [&_h1]:text-white [&_p]:text-white/90"
+          title={first ? "Ask for an API key" : head.title}
+          lead={first ? undefined : head.lead}
+          description={first ? "See who decides, and by when. Try a request below, or write your own." : "Requests that wait on you, what you asked for, and the keys you own."}
+          actions={
+            <Button
+              variant="outline"
+              onClick={() => {
+                dispatch({ type: "set_draft", draft: emptyDraft(me) })
+                router.push("/chat")
+              }}
+            ><Plus aria-hidden />Request a key</Button>
+          }
+        />
+      </div>
       {first ? (
         <>
           <TryCards title="Four requests to try" />
