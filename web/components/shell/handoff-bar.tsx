@@ -1,5 +1,5 @@
 "use client"
-import { createContext, useContext, useEffect, useState } from "react"
+import { createContext, useContext, useEffect, useRef, useState } from "react"
 
 import { X } from "lucide-react"
 
@@ -8,14 +8,31 @@ import { Button } from "@/components/ui/button"
 import { useStore } from "@/lib/store"
 import type { AccessRequest, KeyRecord } from "@/lib/types"
 
-type Handoff = { person: string; text: string } | null
+/** after "clock" the mock clock moves to the next working day before the view changes. */
+type Handoff = { person: string; text: string; button?: string; clock?: boolean } | null
 
-/** The request or claim whose next step moved to someone else because of the last action. */
+const ENDED = new Set(["ready", "reused", "declined", "emergency_live", "reviewed"])
+
+/**
+ * The request or claim whose next step moved to someone else because of the last action.
+ * A request that ended shows what its requester sees. After an emergency grant the requester can skip to the review.
+ */
 function findHandoff(before: { requests: AccessRequest[]; keys: KeyRecord[] }, after: { requests: AccessRequest[]; keys: KeyRecord[] }, viewer: string): Handoff {
   const oldReq = new Map(before.requests.map((r) => [r.id, r]))
   const changed = after.requests.filter((r) => oldReq.get(r.id) !== r)
   // A reset or clock jump changes many requests at once: that is not one handoff.
   if (changed.length > 0 && changed.length <= 2) {
+    const ended = changed.find((c) => ENDED.has(c.status) && oldReq.get(c.id)?.status !== c.status)
+    if (ended) {
+      if (ended.requester !== viewer) {
+        const what = ended.status === "declined" ? "was declined" : ended.status === "emergency_live" ? "key is live" : "is done"
+        return { person: ended.requester, text: `${ended.id} ${what}. See what ${ended.requester} sees.` }
+      }
+      if (ended.status === "emergency_live" && ended.security) {
+        return { person: ended.security, text: `${ended.id} key is live. Security reviews it the next working day.`, button: `Skip to the review as ${ended.security}`, clock: true }
+      }
+      return null
+    }
     const r = changed.find((c) => c.waitingOn && c.waitingOn !== viewer)
     if (r) return { person: r.waitingOn, text: `${r.id} now waits on ${r.waitingOn}.` }
   }
@@ -66,23 +83,49 @@ export function HandoffProvider({ children }: { children: React.ReactNode }) {
   )
 }
 
+/** Clicks in the first 400 ms are ignored: a second click on Approve must not land on the new button. */
+const IGNORE_MS = 400
+
 /**
  * The bar after an action: "R-002 now waits on Daniel Okafor" with the next person's avatar and View as.
  * It is the last row of the panel, in the normal flow, so it never covers a message box or a button.
+ * The wrapper stays in the page, so a screen reader announces the text when it appears. The View as button takes focus,
+ * so it is the next Tab stop. After View as, focus goes to the page heading.
  */
 export function HandoffBar() {
   const { dispatch } = useStore()
   const handoff = useContext(Current)
   const setHandoff = useContext(SetCtx)
-  if (!handoff) return null
+  const shownAt = useRef(0)
+  const go = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (!handoff) return
+    shownAt.current = performance.now()
+    go.current?.focus({ preventScroll: true })
+  }, [handoff])
+  const early = () => performance.now() - shownAt.current < IGNORE_MS
+  const viewAs = () => {
+    if (!handoff || early()) return
+    if (handoff.clock) dispatch({ type: "advance", to: "next_working_day" })
+    dispatch({ type: "view_as", person: handoff.person })
+    // The new page content is drawn on the next frames. Then the heading is the focus target.
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const h = document.querySelector<HTMLElement>("#content h1")
+      if (!h) return
+      h.tabIndex = -1
+      h.focus({ preventScroll: true })
+    }))
+  }
   return (
-    <div className="shrink-0 border-t bg-ok-bg px-4 py-2.5 animate-in fade-in-0 duration-200 md:px-[34px]">
-      <div role="status" className="flex items-center gap-3">
-        <PersonAvatar name={handoff.person} size={28} />
-        <p className="type-label min-w-0 flex-1">{handoff.text}</p>
-        <Button size="sm" className="max-md:h-11" onClick={() => dispatch({ type: "view_as", person: handoff.person })}>View as {handoff.person}</Button>
-        <Button variant="ghost" size="icon-sm" className="max-md:size-11" aria-label="Dismiss" onClick={() => setHandoff(null)}><X /></Button>
-      </div>
+    <div role="status" aria-live="polite" className="shrink-0">
+      {handoff && (
+        <div className="flex items-center gap-3 border-t bg-ok-bg px-4 py-2.5 animate-in fade-in-0 duration-200 md:px-[34px]">
+          <PersonAvatar name={handoff.person} size={28} />
+          <p className="type-label min-w-0 flex-1 break-words">{handoff.text}</p>
+          <Button ref={go} size="sm" className="h-auto min-h-[29px] whitespace-normal py-1 text-left max-md:min-h-11" onClick={viewAs}>{handoff.button ?? `View as ${handoff.person}`}</Button>
+          <Button variant="ghost" size="icon-sm" className="max-md:size-11" aria-label="Dismiss" onClick={() => { if (!early()) setHandoff(null) }}><X /></Button>
+        </div>
+      )}
     </div>
   )
 }
