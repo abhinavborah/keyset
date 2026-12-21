@@ -3,6 +3,7 @@ import { useRef, useState } from "react"
 import Link from "next/link"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { ArrowDown, ArrowUp, ChevronDown, MoreHorizontal, Power, UserPlus, X } from "lucide-react"
+import { GapSummary } from "./gap-summary"
 import { allowed, QUICK, tierRank, unusedDays, type QuickId } from "./model"
 import { SetOwnerDialog } from "./set-owner-dialog"
 import { TurnOffDialog } from "./turn-off-dialog"
@@ -165,7 +166,7 @@ export function KeysView() {
           figureTone="risk"
           figureOf={state.keys.length}
           title="keys have no owner or no purpose on record"
-          description={`${noOwner} have no owner and ${noPurpose} have no purpose${both ? `, ${both} lack both` : ""}. A key nobody owns cannot be reviewed, renewed or switched off safely.`}
+          below={<GapSummary keys={state.keys} />}
           className="mb-5 xl:[&_h1]:max-w-none"
         />
       )}
