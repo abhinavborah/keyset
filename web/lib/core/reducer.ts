@@ -3,6 +3,7 @@ import { actionsForScopes, traitsOf, verbPhrase } from "./catalog.ts"
 import { adminsOf, claimantOf, decidersFor, isProdTool, managerOf, personByName, securityFor, securityPeople } from "./data.ts"
 import { TARGET_HOURS, askedGrant, durationsFor, incidentIdOf, inputOf, isEmergency, narrowerGrant, narrowerReason, preview } from "./rules.ts"
 import { isHere, keyOwnerChanged, moveUse, nextKeyDate, personLeft, refuse, renew, runDates } from "./lifecycle.ts"
+import { offAfterPause, runCampaign } from "./campaign.ts"
 import { type Note, freshEnd, logKey, logReq, post, recheckReuse, setKey, setReq, toToolAdmin } from "./ops.ts"
 import { seedState } from "./state.ts"
 import { addDays, addHours, daysBetween, lengthOf, nextWorkingDay } from "./time.ts"
@@ -59,6 +60,7 @@ function issueKey(s: AppState, r: AccessRequest, grant: Grant): { state: AppStat
     expiresAt: isEmergency(r.tier) ? addHours(s.now, 4) : addDays(s.now, len?.days ?? durationsFor(r.tier)[0].days),
     claim: "not_needed",
     claimWith: "",
+    claimSince: "",
     claimDue: "",
     handoverFrom: "",
     pausedAt: "",
@@ -277,7 +279,7 @@ function turnOn(s: AppState, keyId: string): Out {
   if (!canManage(s, k)) return MANAGE
   const to = isHere(s, k.createdBy) ? claimantOf(k.tool, k.createdBy, k.creatorStatus) : (adminsOf(k.tool)[0] ?? "")
   // A key that still has no owner goes back to the claim list.
-  const reopen = !k.owner && to ? { claim: "waiting" as const, claimWith: to } : {}
+  const reopen = !k.owner && to ? { claim: "waiting" as const, claimWith: to, claimSince: s.now } : {}
   const out = setKey(s, logKey(s, { ...k, ...reopen, status: "active", pausedAt: "" }, s.viewer, `Turned back on.${reopen.claim ? ` Claim sent to ${to}.` : ""}`))
   return reopen.claim ? post(out, [{ to, kind: "claim", text: `${k.id} ${k.name} is on again and still has no owner. Keep it, turn it off, or say it is not yours.`, keyIds: [k.id] }]) : out
 }
@@ -315,7 +317,7 @@ function claimNotMine(s: AppState, keyId: string): Out {
   const admins = adminsOf(k.tool)
   const to = admins.includes(s.viewer) ? securityFor("", [s.viewer]) : admins[0]
   if (!to || securityPeople.includes(s.viewer)) return "Security is the last stop. Keep the key, give it an owner or turn it off."
-  return post(setKey(s, logKey(s, { ...k, claim: "escalated", claimWith: to, claimDue: "" }, s.viewer, `Not mine. Sent to ${to}.`)), [{ to, kind: "claim", text: `${s.viewer} says ${k.id} ${k.name} is not theirs. Please keep it, find an owner, or turn it off.`, keyIds: [k.id] }])
+  return post(setKey(s, logKey(s, { ...k, claim: "escalated", claimWith: to, claimSince: s.now, claimDue: "" }, s.viewer, `Not mine. Sent to ${to}.`)), [{ to, kind: "claim", text: `${s.viewer} says ${k.id} ${k.name} is not theirs. Please keep it, find an owner, or turn it off.`, keyIds: [k.id] }])
 }
 
 function markReviewed(s: AppState, id: string): Out {
@@ -344,7 +346,8 @@ function expire(s: AppState): AppState {
   for (const k of s.keys) {
     // Other keys with an end date follow the renewal rules in runDates.
     if (k.status === "active" && k.expiresAt && k.expiresAt <= s.now && isEmergency(k.tier)) out = post(setKey(out, logKey(out, { ...k, status: "expired" }, "Keybot", "Expired.")), [{ to: k.owner, kind: "emergency_notice", text: `Your emergency key ${k.id} ${k.name} ended.`, keyIds: [k.id] }])
-    else if (k.status === "paused" && !k.owner && k.pausedAt && addDays(k.pausedAt, 14) <= s.now) out = setKey(out, logKey(out, { ...k, status: "off" }, "Keybot", "Paused for 14 days with no owner. Turned off."))
+    // A pause from the 30 day rule (claim "no_answer") turns off in runCampaign, on its own date, with a message.
+    else if (k.status === "paused" && !k.owner && k.pausedAt && k.claim !== "no_answer" && addDays(k.pausedAt, 14) <= s.now) out = offAfterPause(out, k)
   }
   for (const r of s.requests) if (r.status === "emergency_live" && r.expiresAt <= s.now) out = endEmergency(out, r, `Emergency key ${r.issuedKeyId} for ${r.requester} expired.`)
   return recheckReuse(out)
@@ -386,7 +389,7 @@ function advance(s: AppState, to: "target_passed" | "next_working_day" | "next_k
     const next = s.requests.filter((r) => WAITING.includes(r.status)).map(deadline).filter((d) => d > s.now).sort()[0]
     now = next ?? addHours(s.now, 2)
   }
-  return runDates(expire(escalate(moveUse({ ...s, now }, s.now))))
+  return runCampaign(runDates(expire(escalate(moveUse({ ...s, now }, s.now)))))
 }
 
 export function step(state: AppState, action: Action): Out {

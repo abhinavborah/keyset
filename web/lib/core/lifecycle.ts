@@ -30,7 +30,7 @@ const ownerSide = (state: AppState, k: KeyRecord): string[] => [k.owner, k.fallb
 const adminFor = (tool: string, exclude: string[]): string => adminsOf(tool).find((a) => !exclude.includes(a)) ?? securityFor("", exclude)
 
 /** Something used the key in the last 7 days, or something depends on it. */
-const inUse = (state: AppState, k: KeyRecord) => (k.lastUsedAt !== "" && daysBetween(state.now, k.lastUsedAt) <= 7) || k.dependsOn !== ""
+export const inUse = (state: AppState, k: KeyRecord) => (k.lastUsedAt !== "" && daysBetween(state.now, k.lastUsedAt) <= 7) || k.dependsOn !== ""
 const lastUse = (state: AppState, k: KeyRecord) => (k.lastUsedAt ? `last used ${ago(state, k.lastUsedAt)}` : "never used")
 
 /** Days a renewed key lives: 90, 90 or 30 by tier. Emergency keys cannot be renewed, so 0. */
@@ -120,7 +120,7 @@ export function moveUse(s: AppState, from: string): AppState {
 }
 
 /** A claim goes one step up: a tool admin, or security when the person is a tool admin. "" when there is no step left. */
-const claimUp = (tool: string, from: string): string => {
+export const claimUp = (tool: string, from: string): string => {
   const admins = adminsOf(tool)
   const to = admins.includes(from) ? securityFor("", [from]) : (admins.find((a) => a !== from) ?? "")
   return to === from ? "" : to
@@ -262,7 +262,7 @@ function personLeft(s: AppState, person: string): Out {
     // A claim that waited on the person goes to the tool admin.
     if (cur.status !== "off" && cur.status !== "expired" && cur.claimWith === person && (cur.claim === "waiting" || cur.claim === "escalated")) {
       const to = adminFor(cur.tool, [person])
-      out = setKey(out, logKey(out, { ...cur, claim: "escalated", claimWith: to, claimDue: "" }, "Keybot", `${person} left. Claim sent to ${to}.`))
+      out = setKey(out, logKey(out, { ...cur, claim: "escalated", claimWith: to, claimSince: out.now, claimDue: "" }, "Keybot", `${person} left. Claim sent to ${to}.`))
       notes.push({ to, kind: "claim", text: `${person} left, and ${cur.id} ${cur.name} waited on them. Keep it, find an owner, or turn it off.`, keyIds: [cur.id] })
     }
   }
