@@ -5,6 +5,7 @@ import { useState } from "react"
 
 import { Context, DuplicateFlag } from "./context"
 import { DeclineDialog } from "./decline-dialog"
+import { shownGrant } from "./title"
 import { atText, canDecide, dueAt, hoursBetween, minutesTo, span, spanMin } from "./helpers"
 import { ActionBar, Body, DetailHeader, first, Heading, PurposeBox } from "./parts"
 import { StatusBadge } from "@/components/domain/badges"
@@ -49,7 +50,7 @@ function Result({ r }: { r: AccessRequest }) {
               : own
                 ? "You cannot decide your own request. It will move to someone else."
                 : r.waitingOn
-                  ? <>Read only. This waits on <PersonName name={r.waitingOn} avatar className="type-label align-middle" />, target {r.targetTime}.</>
+                  ? <>Read only. This waits on <PersonName name={r.waitingOn} avatar className="type-label align-middle" />, due {atText(state.now, dueAt(r))}.</>
                   : "Read only. Nothing is left to decide."}
           </p>
         )}
@@ -98,26 +99,26 @@ export function DecisionDetail({ r }: { r: AccessRequest }) {
   let cards: React.ReactNode
   if (!decide) {
     cards = r.granted ? (
-      <GrantCard grant={r.granted} label="Granted" />
+      <GrantCard grant={shownGrant(r.granted)} label="Granted" />
     ) : (
       <div className={cn("grid gap-4", r.narrower && "min-[1100px]:grid-cols-2")}>
-        {r.narrower && <GrantCard grant={r.narrower} label="Suggested" />}
-        <GrantCard grant={r.asked} label="As asked" />
+        {r.narrower && <GrantCard grant={shownGrant(r.narrower)} label="Suggested" />}
+        <GrantCard grant={shownGrant(r.asked)} label="As asked" />
       </div>
     )
   } else if (!r.narrower) {
-    cards = <GrantCard grant={r.asked} label="As asked" />
+    cards = <GrantCard grant={shownGrant(r.asked)} label="As asked" />
   } else {
     cards = (
       <div className="grid gap-4 min-[1100px]:grid-cols-2" role="presentation">
-        <GrantCard grant={r.narrower} label="Suggested" name={`grant-${r.id}`} selected={sel === "narrower"} onSelect={() => setPick("narrower")} />
+        <GrantCard grant={shownGrant(r.narrower)} label="Suggested" name={`grant-${r.id}`} selected={sel === "narrower"} onSelect={() => setPick("narrower")} />
         {askedBlock ? (
           <div className="grid content-start gap-2">
-            <div className="opacity-60"><GrantCard grant={r.asked} label="As asked" /></div>
+            <div className="opacity-60"><GrantCard grant={shownGrant(r.asked)} label="As asked" /></div>
             <p className="type-meta flex items-start gap-1.5 text-muted-foreground"><Lock aria-hidden size={14} strokeWidth={1.75} className="mt-0.5 shrink-0" />{askedBlock}</p>
           </div>
         ) : (
-          <GrantCard grant={r.asked} label="As asked" name={`grant-${r.id}`} selected={sel === "asked"} onSelect={() => setPick("asked")} />
+          <GrantCard grant={shownGrant(r.asked)} label="As asked" name={`grant-${r.id}`} selected={sel === "asked"} onSelect={() => setPick("asked")} />
         )}
       </div>
     )

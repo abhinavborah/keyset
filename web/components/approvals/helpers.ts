@@ -1,3 +1,4 @@
+import { declineReasons } from "@/lib/core/state"
 import { TARGET_HOURS } from "@/lib/core/rules"
 import { addHours, nextWorkingDay, parseIso } from "@/lib/core/time"
 import type { AccessRequest, AppState, RequestStatus } from "@/lib/types"
@@ -44,4 +45,12 @@ export function atText(now: string, iso: string): string {
   const days = Math.round((Date.parse(`${iso.slice(0, 10)}T00:00:00Z`) - Date.parse(`${now.slice(0, 10)}T00:00:00Z`)) / 864e5)
   const day = days === 0 ? "today" : days === 1 ? "tomorrow" : days > 1 && days < 7 ? parseIso(iso).toLocaleDateString("en-GB", { weekday: "short", timeZone: "UTC" }) : iso.slice(0, 10)
   return time ? `${day} at ${time}` : day
+}
+
+/** Decline choices. After the key owner said no, "A key already does this" goes last and sends the requester to the existing key, not back to the owner. */
+export function reasonsFor(s: AppState, r: AccessRequest) {
+  const base = declineReasons(s, r)
+  if (!r.history.some((e) => e.text.includes("said no"))) return base
+  const dup = (x: { reason: string }) => x.reason === "A key already does this"
+  return [...base.filter((x) => !dup(x)), ...base.filter(dup).map((x) => ({ ...x, nextStep: "Your request for a new key is declined. Ask again with a different purpose, or use the existing key." }))]
 }

@@ -3,6 +3,8 @@ import { Check, KeyRound } from "lucide-react"
 import Link from "next/link"
 import { useState } from "react"
 
+import { atText, DECIDING, dueAt, reasonsFor } from "@/components/approvals/helpers"
+import { shownGrant } from "@/components/approvals/title"
 import { ConfirmWide } from "./confirm-wide"
 import { allowed, clockOf, isOpen } from "./rules"
 import { StatusBadge, TierBadge } from "@/components/domain/badges"
@@ -19,7 +21,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { actionsForScopes } from "@/lib/core/catalog.ts"
 import { adminsOf } from "@/lib/core/data.ts"
 import { narrowerReason } from "@/lib/core/rules.ts"
-import { ago, canDo, declineReasons, useStore } from "@/lib/store"
+import { ago, canDo, useStore } from "@/lib/store"
 import type { Action, Grant, KeyRecord, Message } from "@/lib/types"
 
 /** Keybot's avatar tile, shared by every bot message. */
@@ -77,7 +79,8 @@ function StatusMessage({ m }: { m: Message }) {
   // Only the newest status message of a request carries the live stepper.
   const latest = state.messages.findLast((x) => x.kind === "status" && x.requestId === r.id)?.id === m.id
   return (
-    <Msg m={m} text={m.text}>
+    // The stepper below shows the due time. A second "Target: usually under ..." beside it would say the same thing twice.
+    <Msg m={m} text={latest && DECIDING.includes(r.status) ? m.text.replace(/ Target: [^.]*\.$/, "") : m.text}>
       <Panel>
         <Body>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
@@ -190,7 +193,7 @@ function OwnerAsk({ m }: { m: Message }) {
           </div>
           {open ? (
             <>
-              <p className="text-muted-foreground">Please answer in time: the target is {r.targetTime}. If you do not, it goes to <PersonName name={r.toolAdmin} className="text-foreground" /> as a new-key request.</p>
+              <p className="text-muted-foreground">Please answer by {atText(state.now, dueAt(r))}. If you do not, it goes to <PersonName name={r.toolAdmin} className="text-foreground" /> as a new-key request.</p>
               <div className="flex flex-wrap gap-2">
                 <Button onClick={() => dispatch({ type: "owner_reply", requestId: r.id, accept: true })}><Check aria-hidden />Add the service</Button>
                 <Button variant="outline" onClick={() => dispatch({ type: "owner_reply", requestId: r.id, accept: false })}>No, send a new-key request</Button>
@@ -219,7 +222,7 @@ function DecisionCard({ m }: { m: Message }) {
   const decideLine = r.toolAdminApproved && r.status === "with_security"
     ? `${r.toolAdmin} approved ${r.toolAdminApproved === "narrower" ? "the narrower grant" : "as asked"}. You decide last.`
     : r.status === "with_tool_admin" && r.tier === "3" ? "You decide, then security." : "You decide."
-  const reasons = declineReasons(state, r)
+  const reasons = reasonsFor(state, r)
   const canNarrower = !!r.narrower && allowed(state, { type: "approve", requestId: r.id, grant: "narrower" })
   const decline = () => {
     const pick = reasons[Number(choice)]
@@ -233,14 +236,14 @@ function DecisionCard({ m }: { m: Message }) {
         <div className="flex items-start gap-3 p-4">
           <ToolLogo tool={r.tool} size={36} />
           <div className="min-w-0 flex-1">
-            <h3 className="type-section [overflow-wrap:anywhere]">{r.asked.title ?? r.asked.sentence}</h3>
+            <h3 className="type-section [overflow-wrap:anywhere]">{shownGrant(r.asked).title ?? r.asked.sentence}</h3>
             <p className="break-words text-muted-foreground [overflow-wrap:anywhere]">Target {r.target}, {r.asked.duration}</p>
           </div>
           <TierBadge tier={r.tier} />
         </div>
         {open && (
           <div className="space-y-3 border-t bg-muted/50 p-4">
-            <p className="type-label">{r.narrower ? `Suggested: ${r.narrower.title ?? r.narrower.sentence}` : "As asked"}</p>
+            <p className="type-label">{r.narrower ? `Suggested: ${shownGrant(r.narrower).title ?? r.narrower.sentence}` : "As asked"}</p>
             {r.narrower && <p className="type-meta text-muted-foreground">{narrowerReason(r.target)}</p>}
             {grantList(shown)}
             <p className="type-meta text-muted-foreground">{r.tierReason}</p>
