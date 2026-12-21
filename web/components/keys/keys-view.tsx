@@ -1,35 +1,37 @@
 "use client"
+import { useState } from "react"
+import Link from "next/link"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
-import { QUICK, tierRank, unusedDays, type QuickId } from "./model"
-import { TierBadge } from "@/components/domain/badges"
-import { LedgerList, LedgerRow } from "@/components/domain/ledger"
-import { EmptyState, PageHeader } from "@/components/domain/page"
-import { When } from "./when"
-import { KeyRef, PersonName } from "@/components/domain/people"
-import { StatusBadge } from "@/components/domain/badges"
+import { ArrowDown, ArrowUp, ChevronDown, MoreHorizontal, Power, UserPlus, X } from "lucide-react"
+import { allowed, QUICK, tierRank, unusedDays, type QuickId } from "./model"
+import { SetOwnerDialog } from "./set-owner-dialog"
+import { TurnOffDialog } from "./turn-off-dialog"
+import { StatusBadge, TierBadge } from "@/components/domain/badges"
+import { KeyIdentity } from "@/components/domain/key-identity"
+import { CountTabs, EmptyState, PageBody, PageHeader, SearchInput } from "@/components/domain/page"
+import { PersonName } from "@/components/domain/people"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { tools, useStore } from "@/lib/store"
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { ago, people, tools, useStore } from "@/lib/store"
 import type { AppState, KeyRecord } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
 const COLS = [
-  { id: "id", label: "Key" },
-  { id: "name", label: "Name" },
-  { id: "tool", label: "Tool" },
+  { id: "name", label: "Key" },
   { id: "owner", label: "Owner" },
-  { id: "tier", label: "Tier" },
+  { id: "tier", label: "Risk" },
   { id: "used", label: "Last used" },
   { id: "expires", label: "Expires" },
 ] as const
 type Col = (typeof COLS)[number]["id"]
+type Sort = Col | "id"
 
-const sortValue = (s: AppState, k: KeyRecord, c: Col): string | number => {
+const sortValue = (s: AppState, k: KeyRecord, c: Sort): string | number => {
   switch (c) {
     case "id": return k.id
     case "name": return k.name.toLowerCase()
-    case "tool": return k.tool
     case "owner": return k.owner ? k.owner.toLowerCase() : "\uffff"
     case "tier": return tierRank(k)
     case "used": return Number.isFinite(unusedDays(s, k)) ? unusedDays(s, k) : 1e9
@@ -38,11 +40,59 @@ const sortValue = (s: AppState, k: KeyRecord, c: Col): string | number => {
 }
 
 const matches = (k: KeyRecord, q: string) =>
-  [k.name, k.id, k.owner, k.createdBy, k.purpose].some((v) => v.toLowerCase().includes(q))
+  [k.name, k.id, k.tool, k.owner, k.createdBy, k.purpose].some((v) => v.toLowerCase().includes(q))
 
-function ExpiresText({ k }: { k: KeyRecord }) {
-  if (k.status === "expired") return <span className="text-muted-foreground">Expired</span>
-  return k.expiresAt ? <When iso={k.expiresAt} /> : <span className="text-muted-foreground">No end date</span>
+const RISKS = [
+  { value: "1", label: "Tier 1, low risk" },
+  { value: "2", label: "Tier 2, medium risk" },
+  { value: "3", label: "Tier 3, high risk" },
+  { value: "E", label: "Emergency" },
+]
+
+/** One date style for the list: words in muted body text, the exact day in the title. */
+function DateCell({ iso, empty }: { iso: string; empty: string }) {
+  const { state } = useStore()
+  return <span className="text-muted-foreground" title={iso ? iso.slice(0, 10) : undefined}>{iso ? ago(state, iso) : empty}</span>
+}
+
+/** A filter as a menu. The first item clears it. */
+function FilterMenu({ label, all, value, onChange, options }: { label: string; all: string; value: string; onChange: (v: string) => void; options: { value: string; label: string }[] }) {
+  const shown = options.find((o) => o.value === value)?.label
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="outline" aria-label={`${label}: ${shown ?? all}`} className={cn(value && "border-primary bg-selected")}>
+          {shown ?? label}<ChevronDown aria-hidden />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start">
+        <DropdownMenuRadioGroup value={value || "all"} onValueChange={(v) => onChange(v === "all" ? "" : v)}>
+          <DropdownMenuRadioItem value="all">{all}</DropdownMenuRadioItem>
+          {options.map((o) => <DropdownMenuRadioItem key={o.value} value={o.value}>{o.label}</DropdownMenuRadioItem>)}
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
+
+/** The row menu: open, set owner, turn off. Only actions the core accepts are offered. */
+function RowMenu({ k, onOwner, onOff }: { k: KeyRecord; onOwner: () => void; onOff: () => void }) {
+  const { state } = useStore()
+  const router = useRouter()
+  const canOwn = people.some((p) => allowed(state, { type: "set_owner", keyId: k.id, owner: p.name }))
+  const canOff = allowed(state, { type: "turn_off_key", keyId: k.id })
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" size="icon" aria-label={`Actions for ${k.name}`} onClick={(e) => e.stopPropagation()}><MoreHorizontal aria-hidden /></Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
+        <DropdownMenuItem onSelect={() => router.push(`/keys/record?id=${k.id}`)}>Open key</DropdownMenuItem>
+        {canOwn && <DropdownMenuItem onSelect={onOwner}><UserPlus aria-hidden />{k.owner ? "Change owner" : "Set owner"}</DropdownMenuItem>}
+        {canOff && <DropdownMenuItem variant="destructive" onSelect={onOff}><Power aria-hidden />{!k.owner && k.status === "active" ? "Pause key" : "Turn off key"}</DropdownMenuItem>}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
 }
 
 export function KeysView() {
@@ -50,11 +100,13 @@ export function KeysView() {
   const router = useRouter()
   const path = usePathname()
   const sp = useSearchParams()
+  const [ownerFor, setOwnerFor] = useState<string | null>(null)
+  const [offFor, setOffFor] = useState<string | null>(null)
   const q = sp.get("q") ?? ""
   const tool = sp.get("tool") ?? ""
   const tier = sp.get("tier") ?? ""
-  const quick = (sp.get("f") ?? "").split(",").filter((f): f is QuickId => QUICK.some((x) => x.id === f))
-  const sort = (COLS.find((c) => c.id === sp.get("sort"))?.id ?? "id") as Col
+  const quick = (sp.get("f") ?? "").split(",").find((f): f is QuickId => QUICK.some((x) => x.id === f)) ?? ""
+  const sort = (COLS.find((c) => c.id === sp.get("sort"))?.id ?? "id") as Sort
   const desc = sp.get("dir") === "desc"
 
   const set = (patch: Record<string, string>) => {
@@ -70,12 +122,13 @@ export function KeysView() {
 
   const rows = (() => {
     const needle = q.trim().toLowerCase()
+    const test = QUICK.find((f) => f.id === quick)?.test
     const list = state.keys.filter(
       (k) =>
         (!needle || matches(k, needle)) &&
         (!tool || k.tool === tool) &&
         (!tier || (tier === "E" ? tierRank(k) === 4 : k.tier === tier)) &&
-        quick.every((id) => QUICK.find((f) => f.id === id)!.test(state, k)),
+        (!test || test(state, k)),
     )
     const dir = desc ? -1 : 1
     return [...list].sort((a, b) => {
@@ -85,98 +138,104 @@ export function KeysView() {
     })
   })()
 
-  const filtered = !!(q || tool || tier || quick.length)
-  const toggle = (id: QuickId) => set({ f: (quick.includes(id) ? quick.filter((x) => x !== id) : [...quick, id]).join(",") })
+  const filtered = !!(q || tool || tier || quick)
+  const clear = () => router.replace(path, { scroll: false })
+  const sortBy = (id: Col) => set(sort === id ? { dir: desc ? "" : "desc" } : { sort: id, dir: "" })
+  const ownerKey = state.keys.find((k) => k.id === ownerFor)
+  const offKey = state.keys.find((k) => k.id === offFor)
 
   return (
-    <>
+    <PageBody>
       <PageHeader
-        title={`Keys: ${gaps} of ${state.keys.length} keys have no owner or no purpose on record`}
+        title={`${gaps} of ${state.keys.length} keys have no owner or no purpose on record`}
         description="A key nobody owns cannot be reviewed, renewed or switched off safely. Open a key to set an owner or turn it off."
+        className="mb-5"
       />
-      <div className="mb-3 grid gap-2 md:grid-cols-[minmax(0,1fr)_11rem_9rem]">
-        <Input aria-label="Search keys by name, id, owner, creator or purpose" placeholder="Search name, id, owner, creator, purpose" value={q} onChange={(e) => set({ q: e.target.value })} />
-        <Select value={tool || "all"} onValueChange={(v) => set({ tool: v === "all" ? "" : v })}>
-          <SelectTrigger aria-label="Filter by tool" className="w-full"><SelectValue /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All tools</SelectItem>
-            {tools.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}
-          </SelectContent>
-        </Select>
-        <Select value={tier || "all"} onValueChange={(v) => set({ tier: v === "all" ? "" : v })}>
-          <SelectTrigger aria-label="Filter by tier" className="w-full"><SelectValue /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All tiers</SelectItem>
-            <SelectItem value="1">Tier 1</SelectItem>
-            <SelectItem value="2">Tier 2</SelectItem>
-            <SelectItem value="3">Tier 3</SelectItem>
-            <SelectItem value="E">Emergency</SelectItem>
-          </SelectContent>
-        </Select>
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        <SearchInput className="max-w-sm min-w-48 flex-1" value={q} onChange={(v) => set({ q: v })} placeholder="Search name, id, owner or purpose" />
+        <FilterMenu label="Tool" all="All tools" value={tool} onChange={(v) => set({ tool: v })} options={tools.map((t) => ({ value: t, label: t }))} />
+        <FilterMenu label="Risk" all="All risk levels" value={tier} onChange={(v) => set({ tier: v })} options={RISKS} />
+        {filtered && <Button variant="ghost" onClick={clear}><X aria-hidden />Clear</Button>}
       </div>
-      <div className="mb-4 flex flex-wrap items-center gap-2" role="group" aria-label="Quick filters">
-        {QUICK.map((f) => {
-          const on = quick.includes(f.id)
-          return (
-            <Button key={f.id} variant="outline" aria-pressed={on} onClick={() => toggle(f.id)} className={cn("motion-state", on && "border-primary bg-selected")}>
-              {f.label} <span className="type-id text-muted-foreground">{counts[f.id]}</span>
-            </Button>
-          )
-        })}
-        {filtered && <Button variant="ghost" onClick={() => router.replace(path, { scroll: false })}>Clear filters</Button>}
+      <div className="mb-4 max-w-full overflow-x-auto overflow-y-hidden [scrollbar-width:none]">
+        <CountTabs
+          className="w-max"
+          value={quick || "all"}
+          onChange={(v) => set({ f: v === "all" ? "" : v })}
+          items={[{ value: "all", label: "All", count: state.keys.length }, ...QUICK.map((f) => ({ value: f.id, label: f.label, count: counts[f.id] }))]}
+        />
       </div>
-      <p className="type-id mb-1 text-muted-foreground" role="status">{rows.length} of {state.keys.length} keys shown</p>
+      <p className="type-id sr-only" role="status">{rows.length} of {state.keys.length} keys shown</p>
 
       {rows.length === 0 ? (
         <EmptyState
+          art="key"
           title="No key matches"
           description="Nothing fits this search and these filters together."
-          action={<Button variant="outline" onClick={() => router.replace(path, { scroll: false })}>Clear filters</Button>}
+          action={<Button variant="outline" onClick={clear}>Clear filters</Button>}
         />
       ) : (
         <>
-          <div className="hidden md:block">
-            <table className="w-full border-b text-left">
+          <div className="hidden rounded-xl border bg-card shadow-card md:block">
+            <table className="w-full border-separate border-spacing-0 text-left">
               <thead>
-                <tr className="border-b border-foreground">
-                  {COLS.map((c) => (
-                    <th key={c.id} scope="col" aria-sort={sort === c.id ? (desc ? "descending" : "ascending") : "none"} className={cn("type-group h-9 pr-3 font-normal", c.id === "id" && "w-[var(--gutter)] whitespace-nowrap")}>
-                      <button type="button" className={cn("motion-state rounded-chip hover:text-foreground", sort === c.id && "text-foreground underline underline-offset-4")} onClick={() => set(sort === c.id ? { dir: desc ? "" : "desc" } : { sort: c.id === "id" ? "" : c.id, dir: "" })}>
+                <tr>
+                  {COLS.map((c, i) => (
+                    <th
+                      key={c.id}
+                      scope="col"
+                      aria-sort={sort === c.id ? (desc ? "descending" : "ascending") : "none"}
+                      className={cn("type-meta sticky top-0 z-10 h-11 border-b bg-paper px-4 font-normal text-muted-foreground", i === 0 && "rounded-tl-xl", c.id === "expires" && "hidden lg:table-cell")}
+                    >
+                      <button type="button" className={cn("motion-state inline-flex items-center gap-1 rounded-chip hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring", sort === c.id && "text-foreground")} onClick={() => sortBy(c.id)}>
                         {c.label}
+                        {sort === c.id && (desc ? <ArrowDown aria-hidden size={13} /> : <ArrowUp aria-hidden size={13} />)}
                       </button>
                     </th>
                   ))}
+                  <th scope="col" className="sticky top-0 z-10 h-11 w-12 rounded-tr-xl border-b bg-paper"><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
-              <tbody className="divide-y">
+              <tbody>
                 {rows.map((k) => (
-                  <tr key={k.id} onClick={() => router.push(`/keys/record?id=${k.id}`)} className="motion-state h-[38px] cursor-pointer hover:bg-muted">
-                    <td className="py-1.5 pr-3"><KeyRef id={k.id} /></td>
-                    <td className="max-w-[16rem] truncate py-1.5 pr-3"><span className="type-label">{k.name}</span>{k.status !== "active" && <> <StatusBadge status={k.status} /></>}</td>
-                    <td className="py-1.5 pr-3">{k.tool}</td>
-                    <td className="max-w-[12rem] py-1.5 pr-3"><PersonName name={k.owner} empty="No owner" emptyAlert /></td>
-                    <td className="py-1.5 pr-3"><TierBadge tier={k.tier} /></td>
-                    <td className="py-1.5 pr-3"><When iso={k.lastUsedAt} /></td>
-                    <td className="py-1.5 pr-3"><ExpiresText k={k} /></td>
+                  <tr key={k.id} onClick={() => router.push(`/keys/record?id=${k.id}`)} className="motion-state group cursor-pointer hover:bg-muted">
+                    <td className="max-w-[22rem] border-b px-4 py-3 group-last:border-b-0">
+                      <div className="flex items-center gap-2">
+                        <KeyIdentity keyRecord={k} href={`/keys/record?id=${k.id}`} />
+                        {k.status !== "active" && <StatusBadge status={k.status} />}
+                      </div>
+                    </td>
+                    <td className="max-w-[12rem] border-b px-4 py-3 group-last:border-b-0"><PersonName name={k.owner} avatar empty="No owner" emptyAlert /></td>
+                    <td className="border-b px-4 py-3 group-last:border-b-0"><TierBadge tier={k.tier} /></td>
+                    <td className="border-b px-4 py-3 group-last:border-b-0"><DateCell iso={k.lastUsedAt} empty="Never" /></td>
+                    <td className="hidden border-b px-4 py-3 group-last:border-b-0 lg:table-cell"><DateCell iso={k.status === "expired" ? "" : k.expiresAt} empty={k.status === "expired" ? "Expired" : "No end date"} /></td>
+                    <td className="border-b px-2 py-3 text-right group-last:border-b-0"><RowMenu k={k} onOwner={() => setOwnerFor(k.id)} onOff={() => setOffFor(k.id)} /></td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <LedgerList className="md:hidden">
+
+          <ul className="divide-y rounded-xl border bg-card shadow-card md:hidden" aria-label="Keys">
             {rows.map((k) => (
-              <LedgerRow key={k.id} gutter={k.id} href={`/keys/record?id=${k.id}`}>
-                <p className="flex flex-wrap items-baseline gap-x-2"><span className="type-label">{k.name}</span> <TierBadge tier={k.tier} />{k.status !== "active" && <StatusBadge status={k.status} />}</p>
-                <p className="type-meta flex flex-wrap gap-x-2 text-muted-foreground">
-                  <span>{k.tool}</span>
-                  <PersonName name={k.owner} empty="No owner" emptyAlert />
-                  <span>used <When iso={k.lastUsedAt} empty="never" /></span>
-                </p>
-              </LedgerRow>
+              <li key={k.id} className="flex items-start gap-1 py-1 pr-1 pl-3.5">
+                <Link href={`/keys/record?id=${k.id}`} className="min-w-0 flex-1 space-y-1.5 py-2.5 focus-visible:outline-2 focus-visible:outline-ring">
+                  <KeyIdentity keyRecord={k} />
+                  <span className="type-meta flex flex-wrap items-center gap-x-2.5 gap-y-1 text-muted-foreground">
+                    <TierBadge tier={k.tier} />
+                    {k.status !== "active" && <StatusBadge status={k.status} />}
+                    <PersonName name={k.owner} avatar size={16} empty="No owner" emptyAlert />
+                    <span>Used <DateCell iso={k.lastUsedAt} empty="never" /></span>
+                  </span>
+                </Link>
+                <RowMenu k={k} onOwner={() => setOwnerFor(k.id)} onOff={() => setOffFor(k.id)} />
+              </li>
             ))}
-          </LedgerList>
+          </ul>
         </>
       )}
-    </>
+      {ownerKey && <SetOwnerDialog keyRecord={ownerKey} open onOpenChange={(o) => !o && setOwnerFor(null)} />}
+      {offKey && <TurnOffDialog keyRecord={offKey} open onOpenChange={(o) => !o && setOffFor(null)} />}
+    </PageBody>
   )
 }
