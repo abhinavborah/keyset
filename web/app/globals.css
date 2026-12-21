@@ -177,6 +177,12 @@
     @apply font-sans;
     color-scheme: light;
   }
+  /* Option A: thin classic bar. The track is clear, so the page behind it shows. On the landing page that is dark for the height of the painting, then white. */
+  html:has(#top) {
+    scrollbar-width: thin;
+    scrollbar-color: #8a93a8aa transparent;
+    background: linear-gradient(#0f1a30 0 1080px, #ffffff 1080px) no-repeat;
+  }
   body {
     @apply bg-background text-foreground antialiased;
     font-size: var(--size-body);
