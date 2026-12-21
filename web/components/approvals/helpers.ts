@@ -37,3 +37,11 @@ export function leftLabel(now: string, r: AccessRequest): string {
   const m = minutesTo(now, dueAt(r))
   return m >= 0 ? `${spanMin(m)} left` : `Over target by ${spanMin(m)}`
 }
+
+/** A time on the mock clock in words: "today at 13:00", "tomorrow at 09:00", "Tue at 09:00". */
+export function atText(now: string, iso: string): string {
+  const time = iso.slice(11, 16)
+  const days = Math.round((Date.parse(`${iso.slice(0, 10)}T00:00:00Z`) - Date.parse(`${now.slice(0, 10)}T00:00:00Z`)) / 864e5)
+  const day = days === 0 ? "today" : days === 1 ? "tomorrow" : days > 1 && days < 7 ? parseIso(iso).toLocaleDateString("en-GB", { weekday: "short", timeZone: "UTC" }) : iso.slice(0, 10)
+  return time ? `${day} at ${time}` : day
+}

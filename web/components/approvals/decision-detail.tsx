@@ -1,11 +1,11 @@
 "use client"
-import { Check, KeyRound, Lock, Sparkles, X } from "lucide-react"
+import { Check, KeyRound, Lock, Siren, Sparkles, X } from "lucide-react"
 import Link from "next/link"
 import { useState } from "react"
 
-import { Context } from "./context"
+import { Context, DuplicateFlag } from "./context"
 import { DeclineDialog } from "./decline-dialog"
-import { canDecide, span, hoursBetween } from "./helpers"
+import { atText, canDecide, dueAt, hoursBetween, minutesTo, span, spanMin } from "./helpers"
 import { ActionBar, Body, DetailHeader, first, Heading, PurposeBox } from "./parts"
 import { StatusBadge } from "@/components/domain/badges"
 import { CheckList } from "@/components/domain/check-list"
@@ -45,7 +45,7 @@ function Result({ r }: { r: AccessRequest }) {
         {!done && r.status !== "declined" && (
           <p>
             {r.status === "with_key_owner" && r.waitingOn === state.viewer
-              ? "You own the key this request touches. Answer in Chat."
+              ? "A key you own already does this. Add the service to it, or say no and the tool admin decides."
               : own
                 ? "You cannot decide your own request. It will move to someone else."
                 : r.waitingOn
@@ -58,9 +58,34 @@ function Result({ r }: { r: AccessRequest }) {
   )
 }
 
+/** Who decides, by when, and who gets it if nobody answers. */
+function DecideNote({ r }: { r: AccessRequest }) {
+  const { state } = useStore()
+  const backup = r.status === "with_tool_admin" && r.backupToolAdmin && r.backupToolAdmin !== state.viewer ? ` No answer by then moves it to your backup, ${r.backupToolAdmin}.` : ""
+  return (
+    <p role="status" className="type-read rounded-xl bg-wait-bg px-5 py-3"><span className="type-label">You decide.</span> Answer by {atText(state.now, dueAt(r))}.{backup}</p>
+  )
+}
+
+/** Emergency with admin power: the person with minutes to decide sees the incident, the reason and the time first. */
+function Incident({ r }: { r: AccessRequest }) {
+  const { state } = useStore()
+  const left = minutesTo(state.now, dueAt(r))
+  return (
+    <div role="timer" aria-live="off" className="grid gap-1 rounded-xl bg-wait-bg px-5 py-4">
+      <p className="type-title flex items-center gap-2 text-wait"><Siren aria-hidden size={20} strokeWidth={1.75} />{left > 0 ? `${spanMin(left)} left to answer` : "Answer now"}</p>
+      <p className="type-read"><span className="type-label">Incident:</span> <span className="type-id break-all">{r.incidentLink || "none given"}</span></p>
+      <p className="type-read"><span className="type-label">Reason:</span> {r.purpose}</p>
+    </div>
+  )
+}
+
 export function DecisionDetail({ r }: { r: AccessRequest }) {
   const { state, dispatch } = useStore()
   const decide = canDecide(state, r)
+  const keyOwner = r.status === "with_key_owner" && r.waitingOn === state.viewer && state.viewer !== r.requester
+  const reply = (accept: boolean) => canDo(state, { type: "owner_reply", requestId: r.id, accept })
+  const accepted = reply(true)
   const wider = r.status === "with_security" && r.toolAdminApproved === "narrower"
   const askedOk = canDo(state, { type: "approve", requestId: r.id, grant: "asked" })
   const askedBlock = wider ? `${r.toolAdmin} approved the narrower grant. A wider grant must go back to ${r.toolAdmin}.` : askedOk.ok ? "" : askedOk.reason
@@ -75,7 +100,7 @@ export function DecisionDetail({ r }: { r: AccessRequest }) {
     cards = r.granted ? (
       <GrantCard grant={r.granted} label="Granted" />
     ) : (
-      <div className={cn("grid gap-4", r.narrower && "md:grid-cols-2")}>
+      <div className={cn("grid gap-4", r.narrower && "min-[1100px]:grid-cols-2")}>
         {r.narrower && <GrantCard grant={r.narrower} label="Suggested" />}
         <GrantCard grant={r.asked} label="As asked" />
       </div>
@@ -84,7 +109,7 @@ export function DecisionDetail({ r }: { r: AccessRequest }) {
     cards = <GrantCard grant={r.asked} label="As asked" />
   } else {
     cards = (
-      <div className="grid gap-4 md:grid-cols-2" role="presentation">
+      <div className="grid gap-4 min-[1100px]:grid-cols-2" role="presentation">
         <GrantCard grant={r.narrower} label="Suggested" name={`grant-${r.id}`} selected={sel === "narrower"} onSelect={() => setPick("narrower")} />
         {askedBlock ? (
           <div className="grid content-start gap-2">
@@ -107,12 +132,15 @@ export function DecisionDetail({ r }: { r: AccessRequest }) {
       <Body>
         <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
           <DetailHeader r={r} />
+          {r.status === "with_oncall_admin" && <Incident r={r} />}
           {!decide && <Result r={r} />}
+          {decide && r.status !== "with_oncall_admin" && <DecideNote r={r} />}
           <PurposeBox r={r} />
           <Stepper request={r} />
           {r.toolAdminApproved && r.status === "with_security" && (
             <p className="type-read flex flex-wrap items-center gap-2"><PersonAvatar name={r.toolAdmin} size={20} />{r.toolAdmin} approved {r.toolAdminApproved === "narrower" ? "the narrower grant" : "as asked"}.{r.toolAdminApproved === "narrower" && <span className="text-muted-foreground">{narrowerReason(r.target)}</span>}</p>
           )}
+          <DuplicateFlag r={r} />
           <div className="grid gap-2.5">
             <Heading>{decide ? "Choose what the key can do" : r.granted ? "What the key can do" : "What the key could do"}</Heading>
             {cards}
@@ -133,8 +161,13 @@ export function DecisionDetail({ r }: { r: AccessRequest }) {
             <Check aria-hidden />{sel === "narrower" ? "Approve narrower" : "Approve as asked"}
           </Button>
         </ActionBar>
+      ) : keyOwner ? (
+        <ActionBar note={accepted.ok ? `Yes adds the service to your key and no new key is made. No sends the request to ${r.toolAdmin} as a new-key request.` : accepted.reason}>
+          <Button variant="outline" disabled={!reply(false).ok} onClick={() => dispatch({ type: "owner_reply", requestId: r.id, accept: false })}>No, send a new-key request</Button>
+          <Button disabled={!accepted.ok} onClick={() => dispatch({ type: "owner_reply", requestId: r.id, accept: true })}><Check aria-hidden />Add the service</Button>
+        </ActionBar>
       ) : (
-        <ActionBar note={r.waitingOn ? `Waiting on ${r.waitingOn}${r.stageSince ? `, ${span(hoursBetween(state.now, r.stageSince))} so far` : ""}.` : "Nothing is left to decide."} />
+        <ActionBar note={r.waitingOn ? (r.waitingOn === state.viewer ? (state.viewer === r.requester ? "You cannot decide your own request." : "This waits on you.") : `Waiting on ${r.waitingOn}${r.stageSince ? `, ${span(hoursBetween(state.now, r.stageSince))} so far` : ""}.`) : "Nothing is left to decide."} />
       )}
       <Dialog open={confirm} onOpenChange={setConfirm}>
         <DialogContent>

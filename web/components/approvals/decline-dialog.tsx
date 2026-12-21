@@ -12,7 +12,12 @@ import type { AccessRequest } from "@/lib/types"
 /** Decline: pick a reason, see the message the requester gets, send it. */
 export function DeclineDialog({ r }: { r: AccessRequest }) {
   const { state, dispatch } = useStore()
-  const reasons = declineReasons(state, r)
+  // The key owner may already have said no. Then "ask the owner" is not first, and it does not send the requester back to that person.
+  const refused = r.history.some((e) => e.text.includes("said no"))
+  const base = declineReasons(state, r)
+  const reasons = refused
+    ? [...base.filter((x) => x.reason !== "A key already does this"), ...base.filter((x) => x.reason === "A key already does this").map((x) => ({ ...x, nextStep: "Your request for a new key is declined. Ask again with a different purpose, or use the existing key." }))]
+    : base
   const [i, setI] = useState(0)
   const [open, setOpen] = useState(false)
   const pick = reasons[Math.min(i, reasons.length - 1)]
