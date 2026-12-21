@@ -14,11 +14,12 @@ const figureTones = { risk: "text-bad", ok: "text-ok", ink: "text-foreground" } 
  * lead marks the leading part in the risk colour, only for a problem that needs action.
  * back adds a quiet link above the title, for pages that open from a list: back={{ label: "Keys", href: "/keys" }}.
  * figure is the main number of the page, set large beside the title: figure={19} title="of 32 keys have no owner".
+ * figureOf adds the whole after a slash, smaller and grey: 19/32, so the share reads at a glance (the title then starts after the whole).
  * Its colour: risk (a fault), ok (all is well) or ink (a task, not a fault). The h1 still reads as one sentence.
  * Give no figure when the number is 0 and say in the title that all is well.
  * below goes under the title in place of the description.
  */
-export function PageHeader({ title, lead, figure, figureTone = "ink", description, below, actions, back, className }: { title: string; lead?: string; figure?: number | string; figureTone?: keyof typeof figureTones; description?: string; below?: React.ReactNode; actions?: React.ReactNode; back?: { label: string; href: string }; className?: string }) {
+export function PageHeader({ title, lead, figure, figureOf, figureTone = "ink", description, below, actions, back, className }: { title: string; lead?: string; figure?: number | string; figureOf?: number | string; figureTone?: keyof typeof figureTones; description?: string; below?: React.ReactNode; actions?: React.ReactNode; back?: { label: string; href: string }; className?: string }) {
   const text = (
     <div className="min-w-0 [overflow-wrap:anywhere]">
       {back && (
@@ -26,7 +27,7 @@ export function PageHeader({ title, lead, figure, figureTone = "ink", descriptio
           <ChevronLeft aria-hidden size={15} strokeWidth={1.75} />{back.label}
         </Link>
       )}
-      <h1 className="type-title" aria-label={figure === undefined ? undefined : `${figure} ${title}`}>{lead && <em className="text-risk not-italic">{lead} </em>}{title}</h1>
+      <h1 className="type-title" aria-label={figure === undefined ? undefined : `${figure}${figureOf === undefined ? "" : ` of ${figureOf}`} ${title}`}>{lead && <em className="text-risk not-italic">{lead} </em>}{title}</h1>
       {below ?? (description && <p className="type-read mt-2 max-w-[62ch] text-muted-foreground">{description}</p>)}
     </div>
   )
@@ -35,7 +36,7 @@ export function PageHeader({ title, lead, figure, figureTone = "ink", descriptio
       {figure === undefined ? text : (
         <div className="flex min-w-0 items-start gap-x-4 sm:gap-x-6">
           {/* A raw size on purpose: the figure is the one big number of the page, 56 to 80 px. */}
-          <span aria-hidden className={cn("type-title shrink-0 leading-[0.95] tabular-nums", figureTones[figureTone])} style={{ fontSize: "clamp(56px, 4.4vw, 80px)", fontFeatureSettings: '"lnum" 1, "tnum" 1' }}>{figure}</span>
+          <span aria-hidden className={cn("type-title shrink-0 leading-[0.95] tabular-nums", figureTones[figureTone])} style={{ fontSize: "clamp(56px, 4.4vw, 80px)", fontFeatureSettings: '"lnum" 1, "tnum" 1' }}>{figure}{figureOf !== undefined && <span className="text-[0.5em] text-muted-foreground">/{figureOf}</span>}</span>
           {text}
         </div>
       )}
