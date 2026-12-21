@@ -25,10 +25,10 @@ function Progress({ marks, done, total }: { marks: ("done" | "mine" | "other")[]
       <p role="status" className="type-label shrink-0">{done} of {total} answered</p>
       <div className="flex min-w-[200px] flex-1 gap-1" role="img" aria-label={`${done} of ${total} keys answered`}>
         {marks.map((m, i) => (
-          <i key={i} className={cn("h-1.5 min-w-1 flex-1 rounded-full", m === "done" ? "bg-ok" : m === "mine" ? "bg-wait" : "bg-border")} />
+          <i key={i} className={cn("h-1.5 min-w-1 flex-1 rounded-full", m === "done" ? "bg-ok" : m === "mine" ? "bg-wait-bar" : "bg-border")} />
         ))}
       </div>
-      <p className="type-meta flex shrink-0 items-center gap-2 text-muted-foreground"><i aria-hidden className="size-2 rounded-xs bg-wait" />Waits on you</p>
+      <p className="type-meta flex shrink-0 items-center gap-2 text-muted-foreground"><i aria-hidden className="size-2 rounded-xs bg-wait-bar" />Waits on you</p>
     </div>
   )
 }

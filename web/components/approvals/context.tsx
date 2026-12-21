@@ -26,7 +26,7 @@ export function DuplicateFlag({ r }: { r: AccessRequest }) {
           <KeyIdentity keyRecord={k} href={`/keys/record?id=${encodeURIComponent(k.id)}`} />
           <span className="type-meta flex flex-wrap items-center gap-x-3 gap-y-1 text-muted-foreground">
             <span className="flex items-center gap-1.5">owner <PersonName name={k.owner} empty="no one" emptyAlert /></span>
-            <span>last used {k.lastUsedAt ? ago(state, k.lastUsedAt) : "never"}</span>
+            <span>{k.lastUsedAt ? `last used ${ago(state, k.lastUsedAt)}` : "not used yet"}</span>
             <RiskMark risk="duplicate" />
           </span>
         </div>
@@ -56,7 +56,7 @@ export function Context({ r }: { r: AccessRequest }) {
             theirs.slice(0, 4).map((k) => (
               <div key={k.id} className="flex flex-wrap items-center justify-between gap-2">
                 <KeyIdentity keyRecord={k} href={`/keys/record?id=${encodeURIComponent(k.id)}`} />
-                <span className="type-meta text-muted-foreground">last used {k.lastUsedAt ? ago(state, k.lastUsedAt) : "never"}</span>
+                <span className="type-meta text-muted-foreground">{k.lastUsedAt ? `last used ${ago(state, k.lastUsedAt)}` : "not used yet"}</span>
               </div>
             ))
           ) : (

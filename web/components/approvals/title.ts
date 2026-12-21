@@ -22,7 +22,9 @@ export function whatPhrase(r: Pick<AccessRequest, "tool" | "scopes" | "target" |
 export function requestTitle(r: AccessRequest): string {
   const who = firstName(r.requester)
   if (isEmergency(r)) return r.status === "with_oncall_admin" ? `${who} needs an emergency ${r.tool} key now` : `${who} got an emergency ${r.tool} key`
-  return `${who} ${decided(r) ? "asked to" : "wants to"} ${whatPhrase(r)}`
+  const what = whatPhrase(r)
+  if (what.startsWith("admin on ")) return `${who} ${decided(r) ? "asked for" : "wants"} ${what}`
+  return `${who} ${decided(r) ? "asked to" : "wants to"} ${what}`
 }
 
 /** Same without the name, for a list row: "Post messages as a bot in #deploys". */

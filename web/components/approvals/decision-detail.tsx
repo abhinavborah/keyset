@@ -24,7 +24,7 @@ import { cn } from "@/lib/utils"
 function Result({ r }: { r: AccessRequest }) {
   const { state } = useStore()
   const done = r.status === "ready" || r.status === "reused"
-  const tone = done ? "bg-ok-bg" : r.status === "declined" ? "bg-bad-bg" : "bg-wait-bg"
+  const tone = done ? "wash bg-ok-bg" : r.status === "declined" ? "wash bg-bad-bg" : "wash bg-wait-bg"
   const own = r.waitingOn === state.viewer && state.viewer === r.requester
   return (
     <div role="status" className={cn("flex flex-wrap items-start gap-x-3.5 gap-y-2 rounded-xl px-5 py-4", tone)}>
@@ -63,7 +63,7 @@ function DecideNote({ r }: { r: AccessRequest }) {
   const { state } = useStore()
   const backup = r.status === "with_tool_admin" && r.backupToolAdmin && r.backupToolAdmin !== state.viewer ? ` No answer by then moves it to your backup, ${r.backupToolAdmin}.` : ""
   return (
-    <p role="status" className="type-read rounded-xl bg-wait-bg px-5 py-3"><span className="type-label">You decide.</span> Answer by {atText(state.now, dueAt(r))}.{backup}</p>
+    <p role="status" className="type-read rounded-xl wash bg-wait-bg px-5 py-3"><span className="type-label">You decide.</span> Answer by {atText(state.now, dueAt(r))}.{backup}</p>
   )
 }
 
@@ -72,7 +72,7 @@ function Incident({ r }: { r: AccessRequest }) {
   const { state } = useStore()
   const left = minutesTo(state.now, dueAt(r))
   return (
-    <div role="timer" aria-live="off" className="grid gap-1 rounded-xl bg-wait-bg px-5 py-4">
+    <div role="timer" aria-live="off" className="grid gap-1 rounded-xl wash bg-wait-bg px-5 py-4">
       <p className="type-title flex items-center gap-2 text-wait"><Siren aria-hidden size={20} strokeWidth={1.75} />{left > 0 ? `${spanMin(left)} left to answer` : "Answer now"}</p>
       <p className="type-read"><span className="type-label">Incident:</span> <span className="type-id break-all">{r.incidentLink || "none given"}</span></p>
       <p className="type-read"><span className="type-label">Reason:</span> {r.purpose}</p>
@@ -155,6 +155,7 @@ export function DecisionDetail({ r }: { r: AccessRequest }) {
         <ActionBar note={chosen.ok ? note : chosen.reason}>
           <DeclineDialog r={r} />
           <Button
+            variant="approve"
             disabled={!chosen.ok}
             onClick={() => (sel === "asked" && r.narrower && r.tier === "3" ? setConfirm(true) : send())}
           >

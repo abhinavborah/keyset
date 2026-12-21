@@ -83,7 +83,7 @@ export function HandoffProvider({ children }: { children: React.ReactNode }) {
   )
 }
 
-/** Clicks in the first 400 ms are ignored: a second click on Approve must not land on the new button. */
+/** A held Enter key must not press the new button. The second click of a double-click has detail 2 and is ignored too. */
 const IGNORE_MS = 400
 
 /**
@@ -103,9 +103,9 @@ export function HandoffBar() {
     shownAt.current = performance.now()
     go.current?.focus({ preventScroll: true })
   }, [handoff])
-  const early = () => performance.now() - shownAt.current < IGNORE_MS
-  const viewAs = () => {
-    if (!handoff || early()) return
+  const slip = (e: React.MouseEvent) => e.detail > 1 || (e.detail === 0 && performance.now() - shownAt.current < IGNORE_MS)
+  const viewAs = (e: React.MouseEvent) => {
+    if (!handoff || slip(e)) return
     if (handoff.clock) dispatch({ type: "advance", to: "next_working_day" })
     dispatch({ type: "view_as", person: handoff.person })
     // The new page content is drawn on the next frames. Then the heading is the focus target.
@@ -119,11 +119,11 @@ export function HandoffBar() {
   return (
     <div role="status" aria-live="polite" className="shrink-0">
       {handoff && (
-        <div className="flex items-center gap-3 border-t bg-ok-bg px-4 py-2.5 animate-in fade-in-0 duration-200 md:px-[34px]">
+        <div className="flex items-center gap-3 border-t wash bg-ok-bg px-4 py-2.5 animate-in fade-in-0 duration-200 md:px-[34px]">
           <PersonAvatar name={handoff.person} size={28} />
           <p className="type-label min-w-0 flex-1 break-words">{handoff.text}</p>
           <Button ref={go} size="sm" className="h-auto min-h-[29px] whitespace-normal py-1 text-left max-md:min-h-11" onClick={viewAs}>{handoff.button ?? `View as ${handoff.person}`}</Button>
-          <Button variant="ghost" size="icon-sm" className="max-md:size-11" aria-label="Dismiss" onClick={() => { if (!early()) setHandoff(null) }}><X /></Button>
+          <Button variant="ghost" size="icon-sm" className="max-md:size-11" aria-label="Dismiss" onClick={(e) => { if (!slip(e)) setHandoff(null) }}><X /></Button>
         </div>
       )}
     </div>

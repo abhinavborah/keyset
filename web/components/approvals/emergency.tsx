@@ -60,7 +60,7 @@ export function EmergencyDetail({ r }: { r: AccessRequest }) {
         <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
           <DetailHeader r={r} />
           {live && (
-            <div role="timer" aria-live="off" className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl bg-wait-bg px-5 py-4">
+            <div role="timer" aria-live="off" className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl wash bg-wait-bg px-5 py-4">
               <Siren aria-hidden size={20} strokeWidth={1.75} className="text-wait" />
               <p className="type-title text-wait">{left > 0 ? `Ends in ${spanMin(left)}` : "Ending now"}</p>
               <p className="type-read text-muted-foreground">The key stops working {atText(state.now, r.expiresAt)}.</p>
