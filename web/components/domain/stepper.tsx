@@ -3,8 +3,8 @@ import { Check, KeyRound, Send } from "lucide-react"
 
 import { PersonAvatar } from "./person"
 import { stepsFor } from "./record"
-import { TARGET_HOURS } from "@/lib/core/rules.ts"
-import { addHours, nextWorkingDay, parseIso } from "@/lib/core/time.ts"
+import { deadline } from "@/lib/core/reducer.ts"
+import { nextWorkingDay, parseIso } from "@/lib/core/time.ts"
 import { useStore } from "@/lib/store"
 import type { AccessRequest } from "@/lib/types"
 import { cn } from "@/lib/utils"
@@ -15,13 +15,6 @@ type Moved = { movedFrom?: string; reviewDueAt?: string }
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
 /** "13:00" for today, "Tue 09:00" for another day. */
 const clock = (now: string, iso: string) => (iso.slice(0, 10) === now.slice(0, 10) ? iso.slice(11, 16) : `${DAYS[parseIso(iso).getUTCDay()]} ${iso.slice(11, 16)}`)
-
-/** When the person who has the request must answer. The same limits as the rules that move a request on. */
-function answerBy(r: AccessRequest): string {
-  if (r.status === "emergency_ended") return nextWorkingDay(r.stageSince)
-  const hours = r.status === "with_key_owner" ? TARGET_HOURS["2"] : r.status === "with_oncall_admin" ? TARGET_HOURS["Emergency plus admin approval"] : TARGET_HOURS[r.tier]
-  return hours ? addHours(r.stageSince, hours) : ""
-}
 
 /** The day the security review is due: set by the core when it is known, else the next working day after the key ends. */
 const reviewDue = (r: AccessRequest) => (r as AccessRequest & Moved).reviewDueAt || nextWorkingDay(r.expiresAt || r.stageSince)
@@ -59,8 +52,7 @@ export function StepperView({ request, draft, className, viewer, now }: { reques
       return done ? [who] : current ? [who, by].filter(Boolean) : [by]
     }
     if (current && DECISIONS.includes(label) && request.waitingOn) {
-      const by = answerBy(request)
-      return [request.waitingOn === viewer ? "" : request.waitingOn, by ? `By ${clock(now, by)}` : "", movedFrom ? `Moved from ${movedFrom}, no answer` : ""].filter(Boolean)
+      return [request.waitingOn === viewer ? "" : request.waitingOn, `By ${clock(now, deadline(request))}`, movedFrom ? `Moved from ${movedFrom}, no answer` : ""].filter(Boolean)
     }
     if (current && label === "Key live" && request.expiresAt) return [`Ends ${clock(now, request.expiresAt)}`]
     if (current && request.stageSince && !failed) return [clock(now, request.stageSince)]

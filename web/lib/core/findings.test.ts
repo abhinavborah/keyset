@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import test from "node:test"
 import type { Action, AppState, RequestDraft } from "../types.ts"
 import { catalog, scopeText, verbPhrase } from "./catalog.ts"
-import { canDo, reduce } from "./reducer.ts"
+import { canDo, deadline, reduce } from "./reducer.ts"
 import { durationsFor, preview } from "./rules.ts"
 import { STATE_VERSION, ago, loadState, messagesFor, presets, saveState, seedState } from "./state.ts"
 
@@ -251,6 +251,7 @@ test("rule: a Tier 1 request with a live duplicate goes to the tool admin", () =
   assert.equal(r.status, "with_tool_admin")
   assert.equal(r.waitingOn, p.decider)
   assert.equal(r.tier, "1")
+  assert.equal(deadline(r), "2026-12-21T13:00:00") // 4 hours, not 0
   // No self-approval: when the requester is the tool admin, the backup decides.
   const admin = p.decider
   const own = preview(s0, { ...dup, requester: admin })

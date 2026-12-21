@@ -351,8 +351,8 @@ function markReviewed(s: AppState, id: string): Out {
 }
 
 const WAITING = ["with_tool_admin", "with_security", "with_key_owner", "with_oncall_admin", "emergency_ended"]
-/** When the request has waited long enough to move on. */
-function deadline(r: AccessRequest): string {
+/** When the person who has the request must answer. After this it moves on. The screens use it too, so they show the real limit. */
+export function deadline(r: AccessRequest): string {
   if (r.status === "emergency_ended") return nextWorkingDay(r.stageSince)
   if (r.status === "with_key_owner") return addHours(r.stageSince, TARGET_HOURS["2"])
   return addHours(r.stageSince, TARGET_HOURS[r.tier === "1" ? "2" : r.tier]) // a Tier 1 request only waits when it is a new-key request

@@ -1,6 +1,6 @@
 import { declineReasons } from "@/lib/core/state"
-import { TARGET_HOURS } from "@/lib/core/rules"
-import { addHours, nextWorkingDay, parseIso } from "@/lib/core/time"
+import { deadline } from "@/lib/core/reducer"
+import { parseIso } from "@/lib/core/time"
 import type { AccessRequest, AppState, RequestStatus } from "@/lib/types"
 
 /** Whole hours from one mock-clock time to a later one. */
@@ -15,12 +15,8 @@ export const DONE: RequestStatus[] = ["ready", "reused", "declined", "reviewed"]
 /** Same test the core applies, so the screen never offers what the core would refuse. */
 export const canDecide = (s: AppState, r: AccessRequest) => DECIDING.includes(r.status) && r.waitingOn === s.viewer && s.viewer !== r.requester
 
-/** When the current stage is due. Same rule as the core: the tier target, a day for a key owner, the next working day for a review. */
-export function dueAt(r: AccessRequest): string {
-  if (r.status === "emergency_live") return r.expiresAt
-  if (r.status === "emergency_ended") return nextWorkingDay(r.stageSince)
-  return addHours(r.stageSince, r.status === "with_key_owner" ? TARGET_HOURS["2"] : TARGET_HOURS[r.tier])
-}
+/** When the current stage is due: the core's own limit, or the end of a live emergency key. */
+export const dueAt = (r: AccessRequest) => (r.status === "emergency_live" ? r.expiresAt : deadline(r))
 
 /** Minutes from the mock clock to a time. Negative when it has passed. */
 export const minutesTo = (now: string, iso: string) => Math.round((parseIso(iso).getTime() - parseIso(now).getTime()) / 6e4)
