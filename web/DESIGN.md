@@ -68,3 +68,9 @@ Short, mostly once, only on things that change or that you point at. `enter` and
 ## Images
 
 All pictures are WebP. Each painting has a small file for phones (`_sm`). Logos and the tab icon are SVG.
+
+## Landing bar, footer and mark
+- `BrandMark` (`components/brand-mark.tsx`): a sun with a keyhole. White or ink alone in the landing bar; inside the small `night` tile in the app. Also the tab icon.
+- `SiteHeader`: no box over the painting. After 24 px of scroll it becomes a narrower white bar that floats. "Product" opens a menu with the five app pages and one painting. Radix NavigationMenu, so it works with the keyboard. No gold and no filled navy bar.
+- `SiteFooter`: one closing line with a button, real links only, then the name from edge to edge (`WideWordmark` measures the letters, so any name fits). Picture credits are on `/credits`.
+- The product name comes from `lib/brand.ts` only.

@@ -1,19 +1,28 @@
 "use client"
-import { ArrowRight, KeyRound } from "lucide-react"
+import { ArrowRight, ChevronDown, Home, Inbox, KeyRound, MessageSquare, UserCheck } from "lucide-react"
 import Link from "next/link"
+import { NavigationMenu as Menu } from "radix-ui"
 import { useEffect, useState } from "react"
 
+import { BrandMark } from "@/components/brand-mark"
 import { Button } from "@/components/ui/button"
 import { BRAND } from "@/lib/brand"
 import { cn } from "@/lib/utils"
 
+const pages = [
+  { href: "/home", label: "Home", text: "Ask for a key, or try a sample", Icon: Home },
+  { href: "/chat", label: "Chat", text: "Ask and approve without leaving it", Icon: MessageSquare },
+  { href: "/approvals", label: "Approvals", text: "See the risk, then decide", Icon: Inbox },
+  { href: "/keys", label: "Keys", text: "Every key, its owner and end date", Icon: KeyRound },
+  { href: "/claims", label: "Claims", text: "Old keys that need an owner", Icon: UserCheck },
+]
 const links = [
-  { href: "#walkthrough", label: "How a request moves" },
+  { href: "#walkthrough", label: "How it works" },
   { href: "#old-keys", label: "Old keys" },
   { href: "#key-record", label: "Key record" },
 ]
 
-/** Clear over the painting. After a short scroll it becomes a white bar that floats. */
+/** No box over the painting, so the painting stays whole. After a short scroll it becomes a white bar that floats. */
 export function SiteHeader() {
   const [scrolled, setScrolled] = useState(false)
   const [active, setActive] = useState("")
@@ -26,19 +35,52 @@ export function SiteHeader() {
     links.forEach((l) => { const el = document.querySelector(l.href); if (el) io.observe(el) })
     return () => { window.removeEventListener("scroll", on); io.disconnect() }
   }, [])
+  const item = cn("inline-flex h-9 items-center gap-1 rounded-control px-3 text-[14.5px] font-medium transition-colors duration-200", scrolled ? "text-muted-foreground hover:bg-muted hover:text-foreground data-[state=open]:bg-muted data-[state=open]:text-foreground aria-[current=true]:text-foreground" : "text-white hover:bg-white/12 data-[state=open]:bg-white/12")
   return (
     <header className="enter fixed inset-x-0 top-0 z-40 px-3 pt-3 sm:px-5">
-      <div className={cn("mx-auto flex h-14 max-w-[1168px] items-center gap-3 rounded-[14px] border pr-2 pl-3.5 transition-[background-color,border-color,box-shadow,color] duration-300 ease-(--ease)", scrolled ? "border-border bg-white/80 text-foreground shadow-[0_10px_30px_-12px_#1a26444d] backdrop-blur-xl backdrop-saturate-150" : "border-white/20 bg-[#141c30]/35 text-white shadow-[inset_0_1px_0_#ffffff26] backdrop-blur-lg backdrop-saturate-150")}>
-        <a href="#top" className="group flex items-center gap-2.5 rounded-control font-display text-[21px] leading-none tracking-[-0.01em] whitespace-nowrap">
-          <span className="night grid size-[30px] place-items-center rounded-[8px]"><KeyRound className="size-4 transition-transform duration-300 ease-(--ease) group-hover:-rotate-45" strokeWidth={1.75} /></span>
+      <div className={cn("mx-auto flex h-14 items-center rounded-[14px] border transition-[max-width,padding,background-color,border-color,box-shadow,color] duration-400 ease-(--ease) motion-reduce:transition-none", scrolled ? "max-w-[1000px] border-border bg-white/85 pr-2 pl-4 text-foreground shadow-[0_10px_30px_-12px_#1a26444d] backdrop-blur-xl backdrop-saturate-150" : "max-w-[1160px] border-transparent px-2 text-white sm:px-3")}>
+        <a href="#top" className="flex items-center gap-2 rounded-control font-display text-[22px] leading-none tracking-[-0.01em] whitespace-nowrap">
+          <BrandMark className="size-[23px]" />
           {BRAND}
         </a>
-        <nav aria-label="On this page" className="mx-auto hidden items-center gap-1 md:flex">
-          {links.map((l) => (
-            <a key={l.href} href={l.href} aria-current={active === l.href ? "true" : undefined} className={cn("grow-line relative rounded-control px-3.5 py-2 text-[15px] font-medium transition-colors", scrolled ? "text-muted-foreground hover:text-foreground aria-[current=true]:text-foreground" : "text-white")}>{l.label}</a>
-          ))}
-        </nav>
-        <Button asChild variant={scrolled ? "default" : "outline"} className={cn("group ml-auto h-10 text-[14.5px] md:ml-0", !scrolled && "border-white text-foreground max-md:invisible max-md:opacity-0")}>
+        <Menu.Root aria-label="Main" delayDuration={80} className="relative ml-7 hidden md:block">
+          <Menu.List className="flex items-center gap-0.5">
+            <Menu.Item>
+              <Menu.Trigger className={cn(item, "group")}>
+                Product<ChevronDown aria-hidden className="size-3.5 opacity-70 transition-transform duration-200 group-data-[state=open]:rotate-180" strokeWidth={2} />
+              </Menu.Trigger>
+              <Menu.Content className="enter absolute top-full left-0 w-[600px] pt-3">
+                <div className="grid grid-cols-[1fr_216px] gap-2 rounded-2xl border bg-card p-2 text-foreground shadow-[0_24px_60px_-20px_#0f1a3066]">
+                  <ul>
+                    {pages.map(({ href, label, text, Icon }) => (
+                      <li key={href}>
+                        <Menu.Link asChild>
+                          <Link href={href} className="group/row flex items-center gap-3 rounded-[10px] px-2.5 py-2 transition-colors hover:bg-muted">
+                            <span className="grid size-9 shrink-0 place-items-center rounded-[9px] border bg-card text-muted-foreground transition-colors group-hover/row:text-primary"><Icon aria-hidden className="size-4" strokeWidth={1.75} /></span>
+                            <span><span className="type-label block">{label}</span><span className="type-meta block text-muted-foreground">{text}</span></span>
+                          </Link>
+                        </Menu.Link>
+                      </li>
+                    ))}
+                  </ul>
+                  <Menu.Link asChild>
+                    <a href="#walkthrough" className="group/pic relative isolate flex flex-col justify-end overflow-hidden rounded-[10px] bg-[#0f1a30] p-4 text-white">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src="/paintings/turner_temeraire_sm.webp" alt="" loading="lazy" className="absolute inset-0 -z-10 size-full object-cover object-[91%_50%] transition-transform duration-700 ease-(--ease) group-hover/pic:scale-105" />
+                      <span aria-hidden className="absolute inset-0 -z-10 bg-linear-to-t from-[#0f1a30] via-[#0f1a3066] via-45% to-transparent to-75%" />
+                      <span className="font-display text-[21px] leading-[1.12]">Follow one request</span>
+                      <span className="mt-1.5 inline-flex items-center gap-1 text-[13px] text-white/90">See how it works<ArrowRight aria-hidden className="size-3.5 transition-transform duration-200 group-hover/pic:translate-x-0.5" strokeWidth={1.75} /></span>
+                    </a>
+                  </Menu.Link>
+                </div>
+              </Menu.Content>
+            </Menu.Item>
+            {links.map((l) => (
+              <Menu.Item key={l.href}><Menu.Link asChild><a href={l.href} aria-current={active === l.href ? "true" : undefined} className={item}>{l.label}</a></Menu.Link></Menu.Item>
+            ))}
+          </Menu.List>
+        </Menu.Root>
+        <Button asChild variant={scrolled ? "default" : "outline"} className={cn("group ml-auto h-10 text-[14.5px]", !scrolled && "border-white text-foreground max-md:invisible max-md:opacity-0")}>
           <Link href="/home">Open the app<ArrowRight className="transition-transform duration-200 group-hover:translate-x-0.5" strokeWidth={1.75} /></Link>
         </Button>
       </div>

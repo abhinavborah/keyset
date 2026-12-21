@@ -12,6 +12,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
 import { Sidebar, useSidebar } from "@/components/ui/sidebar"
 import { people, useStore, waitingOn } from "@/lib/store"
 import { cn } from "@/lib/utils"
+import { BrandMark } from "@/components/brand-mark"
 import { BRAND } from "@/lib/brand"
 
 export function useNavCounts() {
@@ -32,7 +33,7 @@ export function pathKey(pathname: string) {
 export function Wordmark({ className }: { className?: string }) {
   return (
     <Link href="/" className={cn("motion-state type-wordmark -mx-1.5 flex items-center gap-[9px] rounded-control px-1.5 py-1 hover:bg-white/55", className)}>
-      <span aria-hidden className="grid size-6 place-items-center rounded-[7px] night"><KeyRound size={13} strokeWidth={1.75} /></span>
+      <span aria-hidden className="grid size-6 place-items-center rounded-[7px] night"><BrandMark className="size-[15px]" /></span>
       {BRAND}
     </Link>
   )

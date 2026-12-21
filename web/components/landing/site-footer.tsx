@@ -9,7 +9,7 @@ import { WideWordmark } from "./wide-wordmark"
 const columns = [
   { title: "App", links: [["Home", "/home"], ["Chat", "/chat"], ["Approvals", "/approvals"]] },
   { title: "Inventory", links: [["Keys", "/keys"], ["Claims", "/claims"]] },
-  { title: "This page", links: [["How a request moves", "#walkthrough"], ["Old keys", "#old-keys"], ["Key record", "#key-record"]] },
+  { title: "This page", links: [["How it works", "#walkthrough"], ["Old keys", "#old-keys"], ["Key record", "#key-record"]] },
 ]
 
 export function SiteFooter() {
