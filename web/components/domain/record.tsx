@@ -1,3 +1,4 @@
+import { targetText } from "@/components/chat/rules"
 import { StatusBadge, TierBadge } from "./badges"
 import { LedgerList, LedgerRow } from "./ledger"
 import { PersonName } from "./people"
@@ -38,7 +39,7 @@ export function StatusTracker({ request }: { request: AccessRequest }) {
           </li>
         ))}
       </ol>
-      {request.waitingOn && request.targetTime && <p className="type-meta text-muted-foreground">Target: {request.targetTime}</p>}
+      {request.waitingOn && request.targetTime && <p className="type-meta text-muted-foreground">Target: {targetText(request.tier, request.targetTime)}</p>}
     </div>
   )
 }

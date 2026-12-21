@@ -1,4 +1,5 @@
 "use client"
+import { targetText } from "@/components/chat/rules"
 import { Check, KeyRound, Send } from "lucide-react"
 
 import { PersonAvatar } from "./person"
@@ -63,7 +64,7 @@ export function StepperView({ request, draft, className, viewer, now }: { reques
       <ol aria-label="Steps after you send it" className={className}>
         {steps.map((label, i) => {
           const who = i === 0 ? "" : actorOf(request, label)
-          const time = label === "Tool admin" || label === "On-call admin" ? request.targetTime : ""
+          const time = label === "Tool admin" || label === "On-call admin" ? targetText(request.tier, request.targetTime) : ""
           return (
             <li key={label} className="relative flex min-h-[52px] gap-3 last:min-h-0 before:absolute before:top-[30px] before:bottom-1 before:left-[13px] before:w-px before:bg-border last:before:hidden">
               {who ? <PersonAvatar name={who} size={26} /> : (
