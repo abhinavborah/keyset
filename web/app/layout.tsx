@@ -5,7 +5,6 @@ import localFont from "next/font/local"
 import "./globals.css"
 import { cn } from "@/lib/utils"
 import { BRAND } from "@/lib/brand"
-import { ScrollArea } from "@/components/ui/scroll-area"
 
 const sans = localFont({ src: "./fonts/Switzer-Variable.woff2", variable: "--font-sans", weight: "100 900", display: "swap" })
 const serif = Newsreader({ subsets: ["latin"], variable: "--font-serif", axes: ["opsz"], weight: "variable", display: "swap" })
@@ -26,7 +25,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" className={cn(mono.variable, serif.variable, mark.variable, sans.variable, "font-sans")}>
       <body>
-        <ScrollArea type="scroll" className="h-svh w-full" thumbClassName="bg-[#0f1a30]/60 ring-1 ring-white/45">{children}</ScrollArea>
+        {children}
       </body>
     </html>
   )
