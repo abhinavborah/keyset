@@ -1,5 +1,6 @@
 "use client"
 import { createContext, useContext, useEffect, useRef, useState } from "react"
+import { securityPeople } from "@/lib/core/data.ts"
 import { dayText } from "@/lib/core/time.ts"
 
 import { X } from "lucide-react"
@@ -61,7 +62,25 @@ function cardHandoff(before: Seen, after: Seen, viewer: string): Handoff | undef
   return { person: m.to, text, to: "/chat" }
 }
 
+/** A clock jump stopped keys. Rule 9: a key never stops without a message, so the bar says who was told. */
+function endedHandoff(before: Seen, after: Seen, viewer: string): Handoff | undefined {
+  if (after.now <= before.now) return undefined
+  const was = new Map(before.keys.map((k) => [k.id, k]))
+  const ended = after.keys.filter((k) => k.status === "expired" && was.get(k.id)?.status === "active")
+  if (ended.length === 0) return undefined
+  const known = new Set(before.messages.map((m) => m.id))
+  const told = [...new Set(after.messages.filter((m) => !known.has(m.id) && !m.to.startsWith("#") && m.keyIds?.some((id) => ended.some((k) => k.id === id))).map((m) => m.to))]
+  const names = told.filter((n) => !securityPeople.includes(n))
+  const who = [...names, ...(told.length > names.length ? ["security"] : [])]
+  const list = who.length > 1 ? `${who.slice(0, -1).join(", ")} and ${who[who.length - 1]}` : who[0]
+  const text = `${ended.length === 1 ? `${ended[0].id} ended` : `${ended.length} keys ended`}.${list ? ` ${list} ${who.length > 1 ? "were" : "was"} told.` : ""}`
+  const person = told.find((n) => n !== viewer)
+  return person ? { person, text } : { person: viewer, text, button: "Got it" }
+}
+
 function findHandoff(before: Seen, after: Seen, viewer: string): Handoff {
+  const gone = endedHandoff(before, after, viewer)
+  if (gone) return gone
   const card = cardHandoff(before, after, viewer)
   if (card !== undefined) return card
   const oldReq = new Map(before.requests.map((r) => [r.id, r]))

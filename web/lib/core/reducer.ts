@@ -3,7 +3,7 @@ import { actionsForScopes, traitsOf, verbPhrase } from "./catalog.ts"
 import { adminsOf, claimantOf, decidersFor, isProdTool, managerOf, personByName, securityFor, securityPeople } from "./data.ts"
 import { TARGET_HOURS, askedGrant, durationsFor, incidentIdOf, inputOf, isEmergency, narrowerGrant, narrowerReason, preview } from "./rules.ts"
 import { isHere, keyOwnerChanged, moveUse, nextKeyDate, personLeft, refuse, renew, runDates } from "./lifecycle.ts"
-import { offAfterPause, runCampaign } from "./campaign.ts"
+import { nextClaimLimit, offAfterPause, runCampaign } from "./campaign.ts"
 import { type Note, freshEnd, logKey, logReq, post, recheckReuse, setKey, setReq, toToolAdmin } from "./ops.ts"
 import { seedState } from "./state.ts"
 import { addDays, addHours, daysBetween, lengthOf, nextWorkingDay } from "./time.ts"
@@ -377,9 +377,13 @@ function escalate(s: AppState): AppState {
   return out
 }
 
-function advance(s: AppState, to: "target_passed" | "next_working_day" | "next_key_date"): Out {
+function advance(s: AppState, to: "target_passed" | "next_working_day" | "next_key_date" | "claim_limit"): Out {
   let now: string
   if (to === "next_working_day") now = nextWorkingDay(s.now)
+  else if (to === "claim_limit") {
+    now = nextClaimLimit(s)
+    if (!now) return "No claim is waiting for its 30 day limit."
+  }
   else if (to === "next_key_date") {
     const date = nextKeyDate(s)
     if (!date) return "No key has a date ahead."

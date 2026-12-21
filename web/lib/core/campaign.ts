@@ -25,6 +25,16 @@ function dueFor(k: KeyRecord, now: string): Event | null {
   return null
 }
 
+/** The date the next claim reaches its 30 day limit, after now. "" when no claim waits for one. */
+export function nextClaimLimit(s: AppState): string {
+  const dates = s.keys
+    .filter((k) => k.status === "active" && !k.owner && (k.claim === "waiting" || k.claim === "escalated") && k.claimWith && k.claimSince)
+    .map((k) => addDays(k.claimSince, CLAIM_DAYS))
+    .filter((d) => d > s.now)
+    .sort()
+  return dates[0] ?? ""
+}
+
 /** One message to each person, with all their keys of the event. */
 function notesFor(pairs: [string, KeyRecord][], text: (list: string, n: number) => string, kind: Note["kind"], s: AppState): Note[] {
   const by = new Map<string, KeyRecord[]>()

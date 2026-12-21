@@ -193,7 +193,7 @@ export type Action =
   | { type: "refuse_renewal"; keyId: string; reason: string } // tool admin only
   | { type: "person_left"; person: string }
   | { type: "mark_reviewed"; requestId: string } // refused while the related key has no owner
-  | { type: "advance"; to: "target_passed" | "next_working_day" | "next_key_date" } // moves the mock clock
+  | { type: "advance"; to: "target_passed" | "next_working_day" | "next_key_date" | "claim_limit" } // moves the mock clock
   | { type: "reset" }
 
 export interface Preset {

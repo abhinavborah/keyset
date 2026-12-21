@@ -64,6 +64,7 @@ function DemoBox() {
   }
   const next = nextKeyDate(state)
   const nextCan = canDo(state, { type: "advance", to: "next_key_date" })
+  const claimCan = canDo(state, { type: "advance", to: "claim_limit" })
   const yuki = canDo(state, { type: "person_left", person: YUKI })
   const row = "motion-state type-meta flex h-8 w-full items-center gap-2 rounded-control px-1.5 text-left text-muted-foreground hover:bg-white/55 hover:text-foreground max-md:h-11"
   return (
@@ -80,10 +81,14 @@ function DemoBox() {
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
           <DropdownMenuItem onSelect={() => dispatch({ type: "advance", to: "next_working_day" })}>Skip to next working day</DropdownMenuItem>
-          <DropdownMenuItem onSelect={() => dispatch({ type: "advance", to: "target_passed" })}>Let the target time pass</DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => dispatch({ type: "advance", to: "target_passed" })}>Let the time limit pass</DropdownMenuItem>
           <DropdownMenuItem disabled={!nextCan.ok} onSelect={() => dispatch({ type: "advance", to: "next_key_date" })} className="flex-col items-start gap-0">
             {next ? NEXT_WORDS[next.kind] : "Go to the next key reminder"}
             {!nextCan.ok && <span className="type-meta text-muted-foreground">{nextCan.reason}</span>}
+          </DropdownMenuItem>
+          <DropdownMenuItem disabled={!claimCan.ok} onSelect={() => dispatch({ type: "advance", to: "claim_limit" })} className="flex-col items-start gap-0">
+            Go to the claim limit
+            {!claimCan.ok && <span className="type-meta text-muted-foreground">{claimCan.reason}</span>}
           </DropdownMenuItem>
           {!state.left.includes(YUKI) && (
             <DropdownMenuItem disabled={!yuki.ok} onSelect={() => dispatch({ type: "person_left", person: YUKI })} className="flex-col items-start gap-0">
