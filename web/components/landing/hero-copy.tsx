@@ -8,8 +8,8 @@ import { cn } from "@/lib/utils"
 /** A word set apart like a selection: a green band is wiped in behind it, once, left to right. */
 function Marked({ children, delay }: { children: React.ReactNode; delay: number }) {
   return (
-    <span className="relative isolate whitespace-nowrap text-[color-mix(in_oklch,var(--approve)_16%,white)]">
-      <span aria-hidden className="absolute -inset-x-[0.1em] inset-y-[0.04em] -z-10 origin-left rounded-[0.1em] bg-[#0e3a27]/92 ring-[#7fe0b0]/30 ring-1 ring-inset" style={{ animation: "draw 620ms var(--ease) backwards", animationDelay: `${delay}ms` }} />
+    <span className="relative isolate whitespace-nowrap text-[#14161b]">
+      <span aria-hidden className="absolute -inset-x-[0.1em] inset-y-[0.04em] -z-10 origin-left rounded-[0.1em] bg-[color-mix(in_oklch,var(--approve)_22%,white)] ring-approve/35 ring-1 ring-inset" style={{ animation: "draw 620ms var(--ease) backwards", animationDelay: `${delay}ms` }} />
       {children}
     </span>
   )
