@@ -27,13 +27,17 @@ export function usedSentence(state: AppState, k: KeyRecord): string {
 
 export const isDuplicate = (state: AppState, k: KeyRecord) => !!k.duplicateOf || state.keys.some((o) => o.duplicateOf === k.id)
 
+/** The problem chips count live keys, like the headline. Ended keys have their own chip. */
+const liveOnly = (t: (s: AppState, k: KeyRecord) => boolean) => (s: AppState, k: KeyRecord) => isLive(k) && t(s, k)
+
 export const QUICK = [
-  { id: "noowner", label: "No owner", test: (_s: AppState, k: KeyRecord) => !k.owner },
-  { id: "nopurpose", label: "No purpose", test: (_s: AppState, k: KeyRecord) => !k.purpose.trim() },
-  { id: "left", label: "Creator left", test: (_s: AppState, k: KeyRecord) => k.creatorStatus === "left" },
-  { id: "unused", label: `Unused over ${UNUSED_DAYS} days`, test: (s: AppState, k: KeyRecord) => unusedDays(s, k) > UNUSED_DAYS },
-  { id: "depends", label: "Something depends on it", test: (_s: AppState, k: KeyRecord) => !!k.dependsOn },
-  { id: "dup", label: "Duplicate", test: isDuplicate },
+  { id: "noowner", label: "No owner", test: liveOnly((_s, k) => !k.owner) },
+  { id: "nopurpose", label: "No purpose", test: liveOnly((_s, k) => !k.purpose.trim()) },
+  { id: "left", label: "Creator left", test: liveOnly((_s, k) => k.creatorStatus === "left") },
+  { id: "unused", label: `Unused over ${UNUSED_DAYS} days`, test: liveOnly((s, k) => unusedDays(s, k) > UNUSED_DAYS) },
+  { id: "depends", label: "Something depends on it", test: liveOnly((_s, k) => !!k.dependsOn) },
+  { id: "dup", label: "Duplicate", test: liveOnly(isDuplicate) },
+  { id: "ended", label: "Ended", test: (_s: AppState, k: KeyRecord) => !isLive(k) },
 ] as const
 export type QuickId = (typeof QUICK)[number]["id"]
 

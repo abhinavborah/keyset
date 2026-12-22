@@ -8,7 +8,7 @@ import { DeclineDialog } from "./decline-dialog"
 import { shownGrant } from "./title"
 import { atText, canDecide, dueAt, hoursBetween, minutesTo, span, spanMin } from "./helpers"
 import { ActionBar, Body, DetailHeader, first, Heading, PurposeBox } from "./parts"
-import { StatusBadge } from "@/components/domain/badges"
+import { requestStatus, StatusBadge } from "@/components/domain/badges"
 import { CheckList } from "@/components/domain/check-list"
 import { GrantCard } from "@/components/domain/grant-card"
 import { PersonName } from "@/components/domain/people"
@@ -30,7 +30,7 @@ function Result({ r }: { r: AccessRequest }) {
   const own = r.waitingOn === state.viewer && state.viewer === r.requester
   return (
     <div role="status" className={cn("flex flex-wrap items-start gap-x-3.5 gap-y-2 rounded-xl px-5 py-4", tone)}>
-      <StatusBadge status={r.status} />
+      <StatusBadge status={requestStatus(r, state.keys)} />
       <div className="type-read min-w-0 flex-1 basis-60">
         {done && (
           <p>

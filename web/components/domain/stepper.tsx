@@ -68,7 +68,7 @@ export function StepperView({ request, draft, className, viewer, now }: { reques
       <ol aria-label="Steps after you send it" className={className}>
         {steps.map((label, i) => {
           const who = i === 0 ? "" : actorOf(request, label)
-          const time = label === "Tool admin" || label === "On-call admin" ? targetText(request.tier, request.targetTime).replace(/^under /, "within ").replace(/ for each person$/, "") : ""
+          const time = label === "Tool admin" || label === "On-call admin" ? targetText(request.tier, request.targetTime).replace(/^under /, "within ").replace(/ for each person$/, "") : label === "Security" ? "within 1 working day" : ""
           return (
             <li key={label} className="relative flex min-h-[52px] gap-3 pb-3 last:min-h-0 last:pb-0 before:absolute before:top-[30px] before:bottom-1 before:left-[13px] before:w-px before:bg-border last:before:hidden">
               {who ? <PersonAvatar name={who} size={26} /> : (
@@ -106,7 +106,7 @@ export function StepperView({ request, draft, className, viewer, now }: { reques
               )}
               <span aria-hidden className={cn("mr-2.5 h-[1.5px] flex-1", done ? "draw bg-primary" : "bg-border", i === steps.length - 1 && "invisible")} style={done ? { animationDelay: `${120 + i * 140}ms` } : undefined} />
             </div>
-            <p className={cn("type-label mt-1.5 pr-1", !current && !done && "text-muted-foreground", failed && current && "text-bad")}>{deciding && request.waitingOn === viewer ? "You decide" : label}<span className="sr-only">{done ? ", done" : current ? ", current step" : ", waiting"}</span></p>
+            <p className={cn("type-label mt-1.5 pr-1 [overflow-wrap:normal]", !current && !done && "text-muted-foreground", failed && current && "text-bad")}>{deciding && request.waitingOn === viewer ? "You decide" : label}<span className="sr-only">{done ? ", done" : current ? ", current step" : ", waiting"}</span></p>
             {text.map((t, n) => (
               <p key={n} className={cn("type-meta pr-3 text-pretty break-words text-muted-foreground", !current && !done && "max-sm:hidden", current && n > 0 && t.startsWith("Moved") && "text-wait")}>{t}</p>
             ))}

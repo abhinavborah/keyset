@@ -12,7 +12,7 @@ import { ToolLogo } from "@/components/domain/tool-logo"
 import { Button } from "@/components/ui/button"
 import { BRAND } from "@/lib/brand"
 import { narrowerReason } from "@/lib/core/rules"
-import { people, waitingOn } from "@/lib/core/state.ts"
+import { roleLabel, waitingOn } from "@/lib/core/state.ts"
 import type { AccessRequest, AppState } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
@@ -49,7 +49,6 @@ function Sidebar({ state }: { state: AppState }) {
   const w = waitingOn(state, state.viewer)
   const approvals = w.requests.length + w.reviews.length
   const n: Record<string, number> = { approvals, claims: w.claims.length, chat: (approvals ? 1 : 0) + (w.claims.length ? 1 : 0) }
-  const me = people.find((p) => p.name === state.viewer)
   const row = "type-meta flex h-8 w-full items-center gap-2 rounded-control px-1.5 text-left text-muted-foreground"
   return (
     <div className="flex h-full w-[236px] flex-none flex-col p-2">
@@ -88,7 +87,7 @@ function Sidebar({ state }: { state: AppState }) {
             <PersonAvatar name={state.viewer} size={32} />
             <span className="min-w-0 flex-1">
               <span className="type-label block truncate">{state.viewer}</span>
-              <span className="type-meta block truncate text-muted-foreground">{me?.role}</span>
+              <span className="type-meta block truncate text-muted-foreground">{roleLabel(state.viewer)}</span>
             </span>
             <ChevronsUpDown aria-hidden size={15} strokeWidth={1.75} className="shrink-0 text-muted-foreground" />
           </span>
@@ -211,7 +210,7 @@ function Banner({ state, r, decide }: { state: AppState; r: AccessRequest; decid
 /** Copy of the closed Context row (approvals/context.tsx). The keys and history counts use the same rules. */
 function ContextRow({ state, r }: { state: AppState; r: AccessRequest }) {
   const theirs = state.keys.filter((k) => k.tool === r.tool && k.id !== r.issuedKeyId && (k.owner === r.requester || (!k.owner && k.createdBy === r.requester)))
-  const bits = [`${theirs.length} ${theirs.length === 1 ? "key" : "keys"} on ${r.tool}`, `${r.history.length} in history`]
+  const bits = [`${r.requester.split(" ")[0]} has ${theirs.length} ${r.tool} ${theirs.length === 1 ? "key" : "keys"}`]
   return (
     <div className="rounded-xl border bg-card shadow-card">
       <div className="flex min-h-11 items-center gap-2.5 rounded-xl px-4 py-3">

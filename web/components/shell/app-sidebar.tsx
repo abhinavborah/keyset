@@ -12,7 +12,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Sidebar, useSidebar } from "@/components/ui/sidebar"
 import { openRenewals } from "@/components/chat/rules"
-import { canDo, nextKeyDate, people, useStore, waitingOn } from "@/lib/store"
+import { canDo, nextKeyDate, roleLabel, useStore, waitingOn } from "@/lib/store"
 import { cn } from "@/lib/utils"
 import { BrandMark } from "@/components/brand-mark"
 import { BRAND } from "@/lib/brand"
@@ -117,14 +117,13 @@ function DemoBox() {
 /** The account card. It opens the "Viewing as" switcher. */
 function AccountCard() {
   const { state } = useStore()
-  const me = people.find((p) => p.name === state.viewer)
   return (
     <ViewerSwitcher>
       <button type="button" data-tour="account" aria-label={`Viewing as ${state.viewer}. Change person`} className="motion-state flex w-full items-center gap-2.5 rounded-[10px] border bg-card p-2.5 text-left shadow-card hover:bg-white/55 aria-expanded:bg-muted max-md:min-h-11">
         <PersonAvatar name={state.viewer} size={32} />
         <span className="min-w-0 flex-1">
           <span className="type-label block truncate">{state.viewer}</span>
-          <span className="type-meta line-clamp-2 block text-muted-foreground">{me?.role}</span>
+          <span className="type-meta line-clamp-2 block text-muted-foreground">{roleLabel(state.viewer)}</span>
         </span>
         <ChevronsUpDown aria-hidden size={15} strokeWidth={1.75} className="shrink-0 text-muted-foreground" />
       </button>

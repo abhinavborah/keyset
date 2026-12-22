@@ -6,7 +6,7 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { score } from "@/lib/search"
 import { openRenewals } from "@/components/chat/rules"
-import { isHere, people, rolesOf, useStore, waitingOn } from "@/lib/store"
+import { isHere, people, roleLabel, rolesOf, useStore, waitingOn } from "@/lib/store"
 
 /** The "Viewing as" switcher. children is the trigger button (it is passed with asChild). */
 export function ViewerSwitcher({ children, side = "top", align = "start" }: { children: React.ReactNode; side?: "top" | "bottom"; align?: "start" | "end" }) {
@@ -38,7 +38,7 @@ export function ViewerSwitcher({ children, side = "top", align = "start" }: { ch
                     <PersonAvatar name={p.name} size={28} />
                     <span className="min-w-0 flex-1">
                       <span className="type-label block truncate">{p.name}{p.name === state.viewer && " (viewing)"}</span>
-                      <span className="type-meta block truncate text-muted-foreground">{p.role}, {p.team}</span>
+                      <span className="type-meta block truncate text-muted-foreground">{roleLabel(p.name)}, {p.team}</span>
                     </span>
                     {n > 0 && <span className="type-tag shrink-0 rounded-full bg-muted px-2 py-1 text-muted-foreground" aria-label={`${n} waiting on ${p.name}`}>{n} waiting</span>}
                   </CommandItem>

@@ -37,7 +37,7 @@ function Decider({ p }: { p: Preset }) {
   )
 }
 
-function useTry(p: Preset) {
+export function useTry(p: Preset) {
   const { dispatch } = useStore()
   const router = useRouter()
   return () => {
