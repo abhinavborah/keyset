@@ -392,3 +392,11 @@
 .tour-pointer { position: fixed; inset: 0 auto auto 0; z-index: 1000000001; pointer-events: none; }
 .tour-pointer svg { display: block; filter: drop-shadow(0 3px 5px #10182b59); }
 .tour-pointer i { position: absolute; left: -17px; top: -17px; width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--primary); opacity: 0; }
+
+/* Dark mode: the linen accent is close to the text colour, so inline links also carry an underline. */
+.dark a.text-primary {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, var(--primary) 55%, transparent);
+}
