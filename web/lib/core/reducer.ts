@@ -311,7 +311,7 @@ function claimKeep(s: AppState, keyId: string, purpose: string, days: number): O
   if (!purpose.trim()) return "Say what the key is for."
   if (days !== 30 && days !== 90) return "Choose 30 or 90 days."
   const mgr = managerOf(s.viewer)
-  return setKey(s, logKey(s, { ...k, owner: s.viewer, purpose: purpose.trim(), fallbackOwner: k.fallbackOwner || mgr, expiresAt: addDays(s.now, days), ...freshEnd(days), claim: "kept", claimWith: "", claimDue: "", handoverFrom: "", status: "active", pausedAt: "" }, s.viewer, `Kept. Purpose added, expires in ${days} days.`))
+  return setKey(s, logKey(s, { ...k, owner: s.viewer, purpose: purpose.trim(), fallbackOwner: k.fallbackOwner || mgr, expiresAt: addDays(s.now, days), ...freshEnd(days), claim: "kept", claimWith: "", claimDue: "", handoverFrom: "", status: "active", pausedAt: "" }, s.viewer, `Kept. Purpose added. It ends in ${days} days.`))
 }
 
 function claimNotMine(s: AppState, keyId: string): Out {
@@ -355,7 +355,7 @@ function expire(s: AppState): AppState {
     // A pause from the 30 day rule (claim "no_answer") turns off in runCampaign, on its own date, with a message.
     else if (k.status === "paused" && !k.owner && k.pausedAt && k.claim !== "no_answer" && addDays(k.pausedAt, 14) <= s.now) out = offAfterPause(out, k)
   }
-  for (const r of s.requests) if (r.status === "emergency_live" && r.expiresAt <= s.now) out = endEmergency(out, r, `Emergency key ${r.issuedKeyId} for ${r.requester} expired.`)
+  for (const r of s.requests) if (r.status === "emergency_live" && r.expiresAt <= s.now) out = endEmergency(out, r, `Emergency key ${r.issuedKeyId} for ${r.requester} ended.`)
   return recheckReuse(out)
 }
 
