@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
 
 import { TryCards } from "./try-cards"
-import { StatusBadge, TierBadge } from "@/components/domain/badges"
+import { requestStatus, StatusBadge, TierBadge } from "@/components/domain/badges"
 import { KeyIdentity } from "@/components/domain/key-identity"
 import { Painting } from "@/components/art/painting"
 import { PageBody, PageHeader, SectionHeading } from "@/components/domain/page"
@@ -126,7 +126,7 @@ export function HomeView() {
               <ToolLogo tool={r.tool} size={28} />
               <Link href={`/approvals?id=${encodeURIComponent(r.id)}`} className="type-label hover:text-primary hover:underline">{(r.granted ?? r.asked).title ?? r.tool}</Link>
               <span className="type-meta text-muted-foreground">{r.tool}</span><TierBadge tier={r.tier} />
-              <StatusBadge status={r.status} who={r.waitingOn || undefined} />
+              <StatusBadge status={requestStatus(r, state.keys)} who={r.waitingOn || undefined} />
             </p>
             <div className="mt-3"><Stepper request={r} /></div>
           </li>

@@ -68,7 +68,7 @@ export function StepperView({ request, draft, className, viewer, now }: { reques
       <ol aria-label="Steps after you send it" className={className}>
         {steps.map((label, i) => {
           const who = i === 0 ? "" : actorOf(request, label)
-          const time = label === "Tool admin" || label === "On-call admin" ? targetText(request.tier, request.targetTime).replace(/^under /, "within ").replace(/ for each person$/, "") : ""
+          const time = label === "Tool admin" || label === "On-call admin" ? targetText(request.tier, request.targetTime).replace(/^under /, "within ").replace(/ for each person$/, "") : label === "Security" ? "within 1 working day" : ""
           return (
             <li key={label} className="relative flex min-h-[52px] gap-3 pb-3 last:min-h-0 last:pb-0 before:absolute before:top-[30px] before:bottom-1 before:left-[13px] before:w-px before:bg-border last:before:hidden">
               {who ? <PersonAvatar name={who} size={26} /> : (

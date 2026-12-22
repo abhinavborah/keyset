@@ -37,7 +37,9 @@ export function ChatView() {
   const router = useRouter()
   const me = state.viewer
   const roles = rolesOf(me)
-  const seesChannel = roles.security || roles.toolAdminOf.length > 0
+  const channelMessages = messagesFor(state, CHANNEL)
+  // Security always has the channel. A tool admin sees it once it has a message.
+  const seesChannel = roles.security || (roles.toolAdminOf.length > 0 && channelMessages.length > 0)
   const [picked, setPicked] = useState<Room>("Keybot")
   const room: Room = picked === CHANNEL && seesChannel ? CHANNEL : "Keybot"
   const [showDetail, setShowDetail] = useState(false)
@@ -49,7 +51,6 @@ export function ChatView() {
   const opener = useRef<HTMLElement | null>(null)
 
   const dmMessages = messagesFor(state, me)
-  const channelMessages = messagesFor(state, CHANNEL)
   const messages: Message[] = room === "Keybot" ? dmMessages : channelMessages
   const openCount = (list: Message[]) => list.filter((m) => isOpen(state, m)).length
 

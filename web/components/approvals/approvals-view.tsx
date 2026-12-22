@@ -7,13 +7,14 @@ import { useRef, useState } from "react"
 import { atText, DONE, dueAt, leftLabel } from "./helpers"
 import { RequestDetail } from "./request-detail"
 import { rowTitle } from "./title"
-import { StatusBadge, TierBadge } from "@/components/domain/badges"
+import { requestStatus, StatusBadge, TierBadge } from "@/components/domain/badges"
 import { CountTabs, EmptyState, SplitPage } from "@/components/domain/page"
 import { Pager, PAGER_H, useFit, usePager } from "@/components/domain/pager"
 import { PersonAvatar } from "@/components/domain/person"
 import { ToolLogo } from "@/components/domain/tool-logo"
 import { Button } from "@/components/ui/button"
-import { useStore, waitingOn } from "@/lib/store"
+import { useTry } from "@/components/home/try-cards"
+import { presets, useStore, waitingOn } from "@/lib/store"
 import type { AccessRequest } from "@/lib/types"
 
 type Tab = "mine" | "waiting" | "decided"
@@ -49,12 +50,19 @@ function Row({ r, selected, waiting }: { r: AccessRequest; selected: boolean; wa
               {leftLabel(state.now, r)}
             </span>
           ) : (
-            <StatusBadge status={r.status} />
+            <StatusBadge status={requestStatus(r, state.keys)} />
           )}
         </span>
       </span>
     </Link>
   )
+}
+
+/** The same sample as the Home card "Admin on the whole org": Lucas asks, then the decider screen is one switch away. */
+function TrySample() {
+  const sample = presets.find((p) => p.id === "R-002")!
+  const go = useTry(sample)
+  return <Button variant="outline" onClick={go} data-tour="appr-try">Try a sample: Lucas asks for admin on the whole GitHub org</Button>
 }
 
 export function ApprovalsView() {
@@ -95,7 +103,7 @@ export function ApprovalsView() {
   const pg = usePager({ total: items.length, size, fallback: at >= 0 ? Math.floor(at / Math.max(1, size ?? 6)) + 1 : 1 })
 
   const empties: Record<Tab, { art: "stamp" | "hourglass" | "mailbox"; title: string; description: string; action?: React.ReactNode }> = {
-    mine: { art: "stamp", title: "Nothing waits on you", description: "Requests and emergency reviews that need you show up here.", action: <Button asChild variant="outline"><Link href="/home" data-tour="appr-try">Try a request from Home</Link></Button> },
+    mine: { art: "stamp", title: "Nothing waits on you", description: "Requests and emergency reviews that need you show up here.", action: <TrySample /> },
     waiting: { art: "hourglass", title: "Nothing waits on others", description: "Requests that wait on someone else show up here, with the time left.", action: <Button asChild variant="outline"><Link href="/home" data-tour="appr-try">Try a request from Home</Link></Button> },
     decided: { art: "mailbox", title: "Nothing decided yet", description: "Approved, declined and reviewed requests stay here for the record.", action: tab === "decided" && lists.mine.length ? <Button variant="outline" onClick={() => setChosen("mine")}>Go to requests for you</Button> : undefined },
   }

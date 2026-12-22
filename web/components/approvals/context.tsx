@@ -41,7 +41,7 @@ export function Context({ r }: { r: AccessRequest }) {
   const { state } = useStore()
   const dups = dupsOf(state.keys, r)
   const theirs = state.keys.filter((k) => k.tool === r.tool && k.id !== r.issuedKeyId && !dups.some((d) => d.id === k.id) && (k.owner === r.requester || (!k.owner && k.createdBy === r.requester)))
-  const bits = [`${theirs.length + dups.length} ${theirs.length + dups.length === 1 ? "key" : "keys"} on ${r.tool}`, dups.length ? `${dups.length} ${dups.length === 1 ? "duplicate" : "duplicates"}` : "", `${r.history.length} in history`].filter(Boolean)
+  const bits = [`${r.requester.split(" ")[0]} has ${theirs.length + dups.length} ${r.tool} ${theirs.length + dups.length === 1 ? "key" : "keys"}`, dups.length ? `${dups.length} ${dups.length === 1 ? "duplicate" : "duplicates"}` : ""].filter(Boolean)
   return (
     <details className="group rounded-xl border bg-card shadow-card">
       <summary className="motion-state flex min-h-11 cursor-pointer list-none items-center gap-2.5 rounded-xl px-4 py-3 hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
