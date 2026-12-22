@@ -188,38 +188,38 @@
   --sh-pop: #10182b66;
 }
 
-/* Dark mode. Graphite with the same hues: green approves, red declines, blue marks what is current.
+/* Dark mode. Graphite with the same hues: green approves, red declines, linen marks what is current (warm umber neutrals).
    Text is at least 4.5:1 and titles 7:1 on every surface below (numbers in status/theme/theme_modes.pdf). The paintings are not filtered. */
 .dark {
-  --background: #0f1115;
-  --foreground: #eceef3;
-  --card: #161920;
-  --card-foreground: #eceef3;
-  --popover: #1b1e27;
-  --popover-foreground: #eceef3;
-  --primary: #86a2ff;
-  --primary-foreground: #0b1020;
-  --secondary: #161920;
-  --secondary-foreground: #eceef3;
-  --muted: #1d212a;
-  --muted-foreground: #a3aab8;
-  --accent: #1d212a;
-  --accent-foreground: #eceef3;
+  --background: #13110f;
+  --foreground: #efeae2;
+  --card: #1b1815;
+  --card-foreground: #efeae2;
+  --popover: #211d19;
+  --popover-foreground: #efeae2;
+  --primary: #e3d3b8;
+  --primary-foreground: #16120d;
+  --secondary: #1b1815;
+  --secondary-foreground: #efeae2;
+  --muted: #221e1a;
+  --muted-foreground: #aaa296;
+  --accent: #221e1a;
+  --accent-foreground: #efeae2;
   --destructive: #f2958c;
-  --border: #2a2f3a;
-  --input: #3a4150;
-  --ring: #9db3ff;
-  --sidebar: #0c0e12;
-  --sidebar-foreground: #eceef3;
-  --sidebar-primary: #86a2ff;
-  --sidebar-primary-foreground: #0b1020;
-  --sidebar-accent: #1d212a;
-  --sidebar-accent-foreground: #eceef3;
-  --sidebar-border: #23272f;
-  --sidebar-muted: #a3aab8;
-  --sidebar-ring: #9db3ff;
-  --paper: #12151a;
-  --selected: #18223f;
+  --border: #302a24;
+  --input: #433b32;
+  --ring: #e3d3b8;
+  --sidebar: #100e0c;
+  --sidebar-foreground: #efeae2;
+  --sidebar-primary: #e3d3b8;
+  --sidebar-primary-foreground: #16120d;
+  --sidebar-accent: #221e1a;
+  --sidebar-accent-foreground: #efeae2;
+  --sidebar-border: #2a2520;
+  --sidebar-muted: #aaa296;
+  --sidebar-ring: #e3d3b8;
+  --paper: #16130f;
+  --selected: #2a231b;
 
   --t1: #6fd3a0;
   --t1-bg: #12271d;
@@ -244,15 +244,15 @@
   --sh-card: 0 1px 2px #00000066, 0 1px 3px #00000040;
   --sh-control: 0 1px 2px #00000066;
   --sh-primary: 0 1px 2px #00000080, 0 3px 8px -3px #00000099;
-  --btn: #2f3a56;
-  --btn-hi: #4a5776;
+  --btn: #3b342b;
+  --btn-hi: #564d40;
   --approve: #11734a;
   --approve-hi: #158054;
   --danger: #b8352c;
   --hover: #ffffff14;
   --wash-a: #ffffff0d;
   --sheen-k: 0.22;
-  --dusk-1: #1b2a44; --dusk-2: #3a2a22; --dusk-3: #11141a; --dusk-4: #14161b; --dusk-5: #1a1613;
+  --dusk-1: #2a2119; --dusk-2: #3a2a22; --dusk-3: #11141a; --dusk-4: #14161b; --dusk-5: #1a1613;
   --sh-pop: #000000b3;
 }
 
