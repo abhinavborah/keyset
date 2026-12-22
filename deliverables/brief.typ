@@ -19,10 +19,10 @@
 // Option 1, Panel: the app's panel look. Serif titles, hairline rules, pill chips with a dot.
 #let chip(t) = {
   let c = tiers.at(t)
-  box(fill: c.bg, radius: 99pt, inset: (x: 5pt, y: 1.8pt), baseline: 1.6pt, {
+  box(fill: c.bg, radius: 99pt, clip: false, inset: (x: 5pt, y: 1.8pt), baseline: 1.6pt, {
     box(width: 4.6pt, height: 4.6pt, radius: 50%, fill: c.fg, baseline: 0.3pt)
     h(3.4pt)
-    text(fill: c.fg, weight: 530, t)
+    text(fill: c.fg, weight: 530, box(t))
   })
 }
 #set page(paper: "a4", margin: (x: 1.9cm, top: 1.5cm, bottom: 1.3cm))
@@ -86,7 +86,7 @@
   [*Requesters*], [A key fast, and a clear next step.], [Ask, then own the key.],
   [*Tool admins* (1 or 2 per tool)], [To see in plain words what a key can do.], [Decide Tier 2 and step one of Tier 3. Backup: security on duty.],
   [*Security* (3 people)], [To know each key's owner and reach.], [Second step of Tier 3. Review emergencies.],
-  [*Managers*], [Their reports' keys, and to take one over on a leaver.], [FYI and default fallback owner. Do not decide: cannot judge scopes.],
+  [*Managers*], [Their reports' keys, and to take one over on a leaver.], [FYI and default fallback owner. Do not decide: cannot judge scopes. Daniel Okafor, an Engineering Manager, decides as GitHub tool admin.],
   [*IT*], [Fewer access tickets.], [Run the Slack bot and the HR leaver feed.],
 )
 
@@ -117,27 +117,28 @@ Nobody can say, for a key, who owns it, why it exists or what it reaches. Approv
 )
 
 #v(0.3em)
-- *Form:* tool, plain actions, target, purpose, duration, owner and fallback (prefilled). A matching key shows its owner. The owner extends it, so no new key is made. The secret is never shared.
-- *Decide:* tool admins create keys today with no review and know what a scope reaches. No one decides their own request. Past the limit it goes to the second admin, then security on duty. The form shows tier, decider and limit first.
+- *Form:* tool, plain actions, target, purpose, duration, owner and fallback (prefilled). "Production is down" asks for an incident link. A matching key shows its owner, who extends it, so no new key is made. If the owner says no or misses the Tier 2 limit, the tool admin gets it as a new key. The secret is never shared.
+- *Outcome:* a Slack DM tracks status. A decline gives the reason and the next step. Keys are app or machine-account keys, never personal, so they outlive the requester.
+- *Decide:* tool admins create keys today with no review and know what a scope reaches. No one decides their own request. Past the limit it goes to the second admin, then security on duty. The limit is per decider. The form shows tier, decider and limit first.
 - *Renew:* unused 90 days needs a reason. A key used in the last 7 days is never stopped silently: 7-day grace, then the tool admin.
 - *Existing keys:* unclaimed after 30 days, paused 14, then off. A key used in the last 7 days or with a dependency is never paused ownerless. It goes to the tool admin and security.
-- *Load:* of 40 requests a month, 8 auto-approve, 32 go to tool admins, 15 also to security (about 5 each). A Tier 2 type approved as asked 10 times in a row can auto-approve.
-- *Designed, not built:* HR and Slack connections, pre-approved list, bypass count, approvers who leave.
+- *Load:* of 40 requests a month, 8 auto-approve, 32 go to tool admins, 15 also to security (about 5 each). Tier 3 stays small because security is 3 people. A Tier 2 type approved as asked 10 times in a row can auto-approve.
+- *Designed, not built:* HR and Slack connections, pre-approved list, bypass count, approvers who leave. The prototype counts working hours as clock hours.
 
 #table(
-  columns: (1.5fr, 4fr, 2.6fr, 1.5fr, 1.4fr),
+  columns: (1.95fr, 3.85fr, 2.5fr, 1.6fr, 1.1fr),
   table.header([*Tier*], [*Rule*], [*Decider*], [*Limit*], [*Key life*]),
   [#chip("1")], [Read-only, no sensitive data, not org-wide], [Auto, logged], [5 minutes], [90 days],
   [#chip("2")], [Other write, or read of sensitive data], [Tool admin], [4 working hours], [90 days],
   [#chip("3")], [Admin or key-creating scope, org-wide, or write to sensitive data], [Tool admin, then security], [1 working day], [30 days],
-  [#chip("Emergency")], [Open incident, no admin. Admin needs the on-call admin in 15 minutes], [Self-serve. Security reviews next day], [Instant], [4 hours],
+  [#chip("Emergency")], [Open incident, link given. Write at most; admin needs the on-call tool admin in 15 minutes], [Self-serve. Security reviews next day], [Instant], [4 hours],
 )
 
 #block(breakable: false)[#table(
   columns: (2.6fr, 1.9fr, 2.4fr, 6.3fr),
   table.header([*Request*], [*Tier*], [*Decider*], [*Outcome*]),
   [R-001 read-only Salesforce dashboard], [#chip("1")], [None], [Approved in under 5 minutes. Shown own unused key K-007.],
-  [R-002 GitHub `admin:org` to move 6 repos], [#chip("3")], [Daniel Okafor, then Aisha Khan], [Approved narrower: admin on the 6 repos, 14 days, no org admin.],
+  [R-002 GitHub `admin:org` to move 6 repos], [#chip("3")], [Daniel Okafor, then Aisha Khan], [Approved narrower: admin on the 6 repos and repo creation in the main org, 14 days, no org admin.],
   [R-003 Slack deploy alerts to \#deploys], [#chip("2")], [Arjun Mehta, key owner], [Reuse: added to bot K-002, no new key. K-004, a duplicate, is in use so never paused. The tool admin gets it at 30 days.],
   [R-004 Stripe webhook down, INC-2291], [#chip("Emergency")], [None. Marcus Reid reviews next day.], [Granted at once, `webhook_endpoints:write`, 4 hours. Ownerless K-027 is shown, not reused. The review gives it an owner.],
 )]
@@ -156,7 +157,7 @@ Nobody can say, for a key, who owns it, why it exists or what it reaches. Approv
 
 #grid(columns: (1fr,) * 3, column-gutter: 5pt,
   metric("Owner drill time", [under 15 minutes per key, timed monthly on 5 random keys. Today 3 days (n = 1).], [*Fails when* a key takes longer.]),
-  metric("Time to decision", [Tier 1 under 5 minutes. Tier 2: 8 in 10 within 4 hours. Tier 3: half within 1 day.], [*Fails when* a request is open past its time.]),
+  metric("Time to decision", [Tier 1 under 5 minutes. Tier 2: 8 in 10 within 4 hours, 9 in 10 within 1 day. Tier 3: half within 1 day, 9 in 10 within 2.], [*Fails when* a request is open past its time.]),
   metric("Bypass rate", [under 5% by end of quarter one. Share of bot tokens made with no approved request.], [*Failure threshold:* above 10% in any month, or rising two months running. The process is too slow or too hard.]),
 )
 #v(0.3em)
