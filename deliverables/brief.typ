@@ -1,6 +1,6 @@
-#set page(paper: "a4", margin: 2cm)
+#set page(paper: "a4", margin: (x: 2cm, y: 1.7cm))
 #set text(size: 10pt, font: ("Helvetica Neue", "Arial"), lang: "en")
-#set par(justify: false, leading: 0.55em, spacing: 0.7em)
+#set par(justify: false, leading: 0.55em, spacing: 0.6em)
 #set heading(numbering: "1")
 #show heading.where(level: 1): set text(size: 11.5pt)
 #show heading.where(level: 1): set block(above: 0.9em, below: 0.5em)
@@ -18,7 +18,7 @@ Prototype (Keyset): [link]
 - *Requesters* (engineers, analysts) need a key fast, and a clear answer on what happens next. If it takes days, they go around the process.
 - *Tool admins* (1 or 2 per tool; with one, the security person on duty is the backup) need to see in plain words what a key can do, so they can decide Tier 2 and the first step of Tier 3.
 - *Security* (3 people) need to know which keys exist, who owns them and what they reach. They cannot review every request.
-- *Managers* get an FYI on each request and are the default fallback owner. *IT* runs the tooling and the leaver feed from HR. Neither decides.
+- People decide as a tool admin, whatever their job title (Daniel Okafor, an Engineering Manager, is the GitHub tool admin). *Managers* as such get an FYI and are the default fallback owner. *IT* as such runs the tooling and the HR leaver feed.
 
 = Problem
 
@@ -39,18 +39,20 @@ The real problem is not a missing approval step. Nobody can say, for a given key
   [Emergency], [Open incident, link given; write at most, no admin. Admin scope needs the on-call tool admin's approval within 15 minutes], [Self-serve, security reviews next working day], [instant], [4 hours],
 )
 
-At 40 requests a month (using the Table A tier mix as an assumption), 8 are auto-approved in minutes, 32 go to tool admins and 15 of those also go to security, which is about 5 a month for each of the 3 security people. Security keeps a pre-approved list: a Tier 2 request type approved as asked 10 times in a row can move to auto-approve.
+At 40 requests a month (using the Table A tier mix as an assumption), 8 are auto-approved in minutes, 32 go to tool admins and 15 of those also go to security, which is about 5 a month for each of the 3 security people. Security keeps a pre-approved list: a Tier 2 request type approved as asked 10 times in a row can move to auto-approve. Tier 3 stays small because security is 3 people.
 
-*Working to turned off.* Every key has an expiry and a request id in its name. Reminders go to the owner and fallback owner 14 days and 1 day before. Renewal is one click and shows last use. A key unused for 90 days needs a reason to renew. A key used in the last 7 days is never stopped silently: with no answer it gets a 7-day grace and goes to the tool admin. When someone leaves, the HR list of leavers moves the key to the fallback owner, who keeps or turns it off within 7 days.
+Designed, not built: the HR and Slack connections, the pre-approved list, the bypass count, approvers who leave. The prototype counts working hours as clock hours.
 
-*Existing keys.* Each goes to a likely owner (the creator if still here, else the tool admin), who picks keep (add purpose and expiry), turn off, or not mine (then the tool admin). Unclaimed after 30 days: paused for 14 days, then turned off. A key used in the last 7 days, or with a known dependency, is never paused without a named owner. It goes to the tool admin and security.
+*Working to turned off.* Every new key has an expiry and a request id in its name. Reminders go to the owner and fallback owner 14 days and 1 day before. Renewal is one click and shows last use. A key unused for 90 days needs a reason to renew. A key used in the last 7 days is never stopped silently: with no answer it gets a 7-day grace and goes to the tool admin. When someone leaves, the HR list of leavers moves the key to the fallback owner, who keeps or turns it off within 7 days.
+
+*Existing keys.* Each goes to a likely owner (the creator if still here, else the tool admin), who picks keep (add purpose and expiry), turn off, or not mine (then the tool admin). Unclaimed after 30 days: paused for 14 days, then turned off. A key used in the last 7 days, or with a known dependency, is never paused without a named owner; it goes to the tool admin and security.
 
 #table(
   columns: (2.3fr, 1.6fr, 1.7fr, 2.4fr, 4fr, 1.6fr),
   table.header([*Request*], [*Tier*], [*Path*], [*Decider*], [*Outcome*], [*Time*]),
   [R-001 read-only Salesforce dashboard], [1], [Auto-approve], [None], [Approved and logged. Shown own unused key K-007 to claim or turn off.], [under 5 minutes],
   [R-002 GitHub `admin:org` to move 6 repos], [3], [Tool admin, then security], [Daniel Okafor, then Aisha Khan], [Approved narrower: admin on the 6 repos and repo creation in the main org, 14 days, no org admin.], [Limit: 1 working day per decider],
-  [R-003 Slack deploy alerts to \#deploys], [2], [Duplicate match, reuse], [Key owner Arjun Mehta], [Owner adds the service to bot K-002. No new key. K-004, a duplicate of K-002, goes to the claim campaign to be turned off.], [No key to issue],
+  [R-003 Slack deploy alerts to \#deploys], [2], [Duplicate match, reuse], [Key owner Arjun Mehta], [Owner adds the service to bot K-002. No new key. K-004, a duplicate of K-002, is in use, so never paused; at 30 days it goes to the tool admin, who owns it until an owner is named.], [No key to issue],
   [R-004 Stripe webhook down, INC-2291], [Emergency], [Self-serve], [None. Marcus Reid reviews next working day.], [Granted at once, write only as asked (`webhook_endpoints:write`), 4 hours, no renewal. Duplicate check shows K-027, the ownerless payments webhook key; it is not reused. Next-day review assigns K-027 an owner.], [instant],
 )
 
@@ -68,8 +70,8 @@ Left out for now: automatic scanning of every tool (a monthly audit-log check is
 = Success
 
 + *Owner drill time.* Each month security picks 5 live keys at random and times how long it takes to name the owner, purpose and reach. Target under 15 minutes per key. Today: 3 days (one case, n = 1). The drill samples existing keys too, so it also tracks the claim campaign.
-+ *Time to decision*, by tier. Tier 1 under 5 minutes. Tier 2: 8 in 10 decided before the 4-hour limit, so before they move on, and 9 in 10 within 1 working day. Tier 3 (two deciders): half within 1 working day, 9 in 10 within 2. A request still open past its time is a miss.
-+ *Bypass rate*, the failure warning: monthly share of integration and bot tokens created with no approved request. Target under 5% by the end of the first quarter. Failure threshold: above 10% in any month, or rising two months in a row. A rising bypass rate means the process is too slow or too hard, even if every other number looks good.
++ *Time to decision*, by tier. Tier 1 under 5 minutes. Tier 2: 8 in 10 decided inside the 4-hour limit and 9 in 10 within 1 working day. Tier 3 (two deciders): half within 1 working day, 9 in 10 within 2. A request still open past its time is a miss.
++ *Bypass rate*, the failure warning: monthly share of integration and bot tokens created with no approved request. Target under 5% by the end of the first quarter. Failure threshold: above 10% in any month, or rising two months in a row. A rising bypass rate means the process is too slow or too hard, whatever the other numbers say.
 
 Guardrails: expired unused keys stopped on time, 98% or more; rubber-stamp signal, 100% approvals over 20 or more decisions or a median under 10 seconds triggers a re-check of a sample; emergency share under 5% of grants and no one using it more than twice a month, each reviewed the next working day.
 
@@ -79,7 +81,7 @@ Guardrails: expired unused keys stopped on time, 98% or more; rubber-stamp signa
 - Personal tokens may not show in org audit logs, so the bypass rate may undercount. A quarterly manual scan checks it.
 - Tool admins own a per-tool catalog, and every tool gets a second admin at rollout.
 - An incident tool exists and its links can be checked.
-- Open: will engineers accept tool admins as deciders? Do my starting targets hold after a quarter of data?
+- Open: will engineers accept tool admins as deciders? Will my targets hold after a quarter of data?
 
-#v(0.6em)
+#v(0.2em)
 AI use: I used Claude for research, mock data, drafting and the prototype code; the decisions are mine.

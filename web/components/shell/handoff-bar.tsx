@@ -42,12 +42,20 @@ function cardHandoff(before: Seen, after: Seen, viewer: string): Handoff | undef
   const known = new Set(before.messages.map((m) => m.id))
   const fresh = after.messages.filter((m) => !known.has(m.id) && !m.to.startsWith("#") && ((m.kind === "renewal") || (m.kind === "claim" && moved)))
   if (fresh.length === 0) return undefined
-  // The person who acts is the viewer: the page shows it already.
-  if (fresh.some((m) => m.to === viewer)) return null
   const m = fresh[0]
   const keys = (m.keyIds ?? []).map((id) => after.keys.find((k) => k.id === id)).filter((k): k is KeyRecord => !!k)
   const k = keys[0]
   if (!k) return undefined
+  // A reminder names everyone it went to, also the viewer: a clock jump must change something on the page.
+  if (m.kind === "renewal" && k.renewal === "reminded" && !k.graceUntil && !k.renewalBy) {
+    const to = [...new Set(fresh.filter((x) => x.kind === "renewal" && x.keyIds?.includes(k.id)).map((x) => x.to))]
+    const list = to.length > 1 ? `${to.slice(0, -1).join(", ")} and ${to[to.length - 1]}` : to[0]
+    const text = `Reminder sent to ${list}. ${k.id} ends on ${day(after.now, k.expiresAt)}.`
+    const other = to.find((n) => n !== viewer)
+    return other ? { person: other, text, to: "/chat" } : { person: viewer, text, button: "Got it" }
+  }
+  // The person who acts is the viewer: the page shows it already.
+  if (fresh.some((x) => x.to === viewer)) return null
   if (m.kind === "claim") {
     const text = keys.length > 1 ? `${keys.length} keys now wait on ${m.to}.` : after.left.length > before.left.length ? `${after.left[after.left.length - 1]} left. ${k.id} now waits on ${m.to}.` : `Nobody answered about ${k.id} in 7 days. It now waits on ${m.to}.`
     return { person: m.to, text, to: "/claims" }

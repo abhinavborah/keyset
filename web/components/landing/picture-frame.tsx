@@ -1,4 +1,4 @@
-import { Check, ChevronLeft, ChevronRight, ChevronDown, ChevronsUpDown, Clock, Home, Inbox, KeyRound, Menu, MessageSquare, RotateCcw, Route, Sparkles, Undo2, UserCheck, X } from "lucide-react"
+import { Check, ChevronLeft, ChevronRight, ChevronDown, ChevronsUpDown, Clock, Home, Inbox, KeyRound, Menu, MessageSquare, RotateCcw, Route, Undo2, UserCheck, X } from "lucide-react"
 
 import { atText, DONE, dueAt, hoursBetween, leftLabel, span } from "@/components/approvals/helpers"
 import { ActionBar, Body, Heading, PurposeBox } from "@/components/approvals/parts"
@@ -12,7 +12,7 @@ import { ToolLogo } from "@/components/domain/tool-logo"
 import { Button } from "@/components/ui/button"
 import { BRAND } from "@/lib/brand"
 import { narrowerReason } from "@/lib/core/rules"
-import { people, waitingOn } from "@/lib/core/state.ts"
+import { roleLabel, waitingOn } from "@/lib/core/state.ts"
 import type { AccessRequest, AppState } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
@@ -49,7 +49,6 @@ function Sidebar({ state }: { state: AppState }) {
   const w = waitingOn(state, state.viewer)
   const approvals = w.requests.length + w.reviews.length
   const n: Record<string, number> = { approvals, claims: w.claims.length, chat: (approvals ? 1 : 0) + (w.claims.length ? 1 : 0) }
-  const me = people.find((p) => p.name === state.viewer)
   const row = "type-meta flex h-8 w-full items-center gap-2 rounded-control px-1.5 text-left text-muted-foreground"
   return (
     <div className="flex h-full w-[236px] flex-none flex-col p-2">
@@ -88,7 +87,7 @@ function Sidebar({ state }: { state: AppState }) {
             <PersonAvatar name={state.viewer} size={32} />
             <span className="min-w-0 flex-1">
               <span className="type-label block truncate">{state.viewer}</span>
-              <span className="type-meta block truncate text-muted-foreground">{me?.role}</span>
+              <span className="type-meta block truncate text-muted-foreground">{roleLabel(state.viewer)}</span>
             </span>
             <ChevronsUpDown aria-hidden size={15} strokeWidth={1.75} className="shrink-0 text-muted-foreground" />
           </span>
@@ -151,7 +150,7 @@ function ListPane({ state, r }: { state: AppState; r: AccessRequest }) {
       </div>
       <p className="type-meta flex items-start gap-2.5 border-t px-5 py-4 pb-4 text-muted-foreground">
         <Undo2 aria-hidden size={15} strokeWidth={1.75} className="mt-0.5 shrink-0" />
-        <span>If nobody answers by the target, the request moves to the backup.</span>
+        <span>If nobody answers by the time limit, the request moves to the backup.</span>
       </p>
     </div>
   )
@@ -169,13 +168,14 @@ function Header({ state, r }: { state: AppState; r: AccessRequest }) {
     <header className="flex items-start gap-x-4">
       <ToolLogo tool={r.tool} size={52} className="shrink-0 rounded-xl" />
       <div className="min-w-0 flex-1">
-        <h2 className="type-title max-w-none leading-[1.05]">{requestTitle(r)}</h2>
+        <h2 className="type-section max-w-none leading-[1.05]">{requestTitle(r)}</h2>
         <p className="type-read mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-muted-foreground">
-          <span className="inline-flex items-center gap-1.5"><PersonAvatar name={r.requester} size={20} />{r.requester}, {r.team}</span>
-          <span aria-hidden>·</span>
-          <span className="type-id">{r.id}</span>
-          <span aria-hidden>·</span>
-          <span>asked <span className="type-id">{day === state.now.slice(0, 10) ? r.submittedAt.slice(11, 16) : day}</span></span>
+          <span className="inline-flex items-center gap-1.5"><PersonAvatar name={r.requester} size={20} />{r.requester}, {r.team}<span aria-hidden className="ml-2">·</span></span>
+          <span className="inline-flex items-center gap-x-2">
+            <span className="type-id">{r.id}</span>
+            <span aria-hidden>·</span>
+            <span>asked <span className="type-id">{day === state.now.slice(0, 10) ? r.submittedAt.slice(11, 16) : day}</span></span>
+          </span>
         </p>
       </div>
       <span className="shrink-0"><TierBadge tier={r.tier} /></span>
@@ -210,7 +210,7 @@ function Banner({ state, r, decide }: { state: AppState; r: AccessRequest; decid
 /** Copy of the closed Context row (approvals/context.tsx). The keys and history counts use the same rules. */
 function ContextRow({ state, r }: { state: AppState; r: AccessRequest }) {
   const theirs = state.keys.filter((k) => k.tool === r.tool && k.id !== r.issuedKeyId && (k.owner === r.requester || (!k.owner && k.createdBy === r.requester)))
-  const bits = [`${theirs.length} ${theirs.length === 1 ? "key" : "keys"} on ${r.tool}`, `${r.history.length} in history`]
+  const bits = [`${r.requester.split(" ")[0]} has ${theirs.length} ${r.tool} ${theirs.length === 1 ? "key" : "keys"}`]
   return (
     <div className="rounded-xl border bg-card shadow-card">
       <div className="flex min-h-11 items-center gap-2.5 rounded-xl px-4 py-3">
@@ -264,7 +264,7 @@ function Detail({ state, r, compact }: Props & { r: AccessRequest }) {
             <Heading>{decide ? "Choose what the key can do" : r.granted ? "What the key can do" : "What the key could do"}</Heading>
             {cards}
             {decide && r.narrower && !r.toolAdminApproved && (
-              <p className="type-read flex items-center gap-2 text-muted-foreground"><Sparkles aria-hidden size={15} strokeWidth={1.75} className="shrink-0" />{narrowerReason(r.target).split(". ")[0]}.</p>
+              <p className="type-read flex items-center gap-2 text-muted-foreground"><Route aria-hidden size={15} strokeWidth={1.75} className="shrink-0" />{narrowerReason(r.target).split(". ")[0]}.</p>
             )}
           </div>
           <ContextRow state={state} r={r} />

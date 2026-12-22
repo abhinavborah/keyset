@@ -39,7 +39,7 @@ function KeyRow({ k }: { k: KeyRecord }) {
   )
 }
 
-const FACTS = [["Who asked", "The person who needs the key"], ["Who said yes", "Named, with the time"], ["What it can do", "Listed in plain words"], ["When it ends", "Every key has a date"]]
+const FACTS = [["Who asked", "The person who needs the key"], ["Who said yes, or the rule that did", "Named, with the time"], ["What it can do", "Listed in plain words"], ["When it ends", "Every new key has a date"]]
 
 /** The three sections under the hero: #walkthrough, #old-keys, #key-record. */
 export function Below() {

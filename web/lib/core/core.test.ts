@@ -49,7 +49,7 @@ test("seed state: 32 keys, no requests, claims sent for every key with no owner"
   const s = seedState()
   assert.equal(s.keys.length, 32)
   assert.equal(s.requests.length, 0)
-  assert.equal(s.viewer, "Lucas Ferreira")
+  assert.equal(s.viewer, "Daniel Okafor")
   assert.equal(s.now, "2026-12-21T09:00:00")
   const noOwner = s.keys.filter((k) => !k.owner)
   assert.equal(noOwner.length, 15)

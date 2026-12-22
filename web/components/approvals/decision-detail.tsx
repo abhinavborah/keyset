@@ -1,5 +1,5 @@
 "use client"
-import { Check, KeyRound, Lock, Siren, Sparkles, X } from "lucide-react"
+import { Check, KeyRound, Lock, Siren, Route, X } from "lucide-react"
 import Link from "next/link"
 import { useState } from "react"
 
@@ -8,7 +8,7 @@ import { DeclineDialog } from "./decline-dialog"
 import { shownGrant } from "./title"
 import { atText, canDecide, dueAt, hoursBetween, minutesTo, span, spanMin } from "./helpers"
 import { ActionBar, Body, DetailHeader, first, Heading, PurposeBox } from "./parts"
-import { StatusBadge } from "@/components/domain/badges"
+import { requestStatus, StatusBadge } from "@/components/domain/badges"
 import { CheckList } from "@/components/domain/check-list"
 import { GrantCard } from "@/components/domain/grant-card"
 import { PersonName } from "@/components/domain/people"
@@ -30,7 +30,7 @@ function Result({ r }: { r: AccessRequest }) {
   const own = r.waitingOn === state.viewer && state.viewer === r.requester
   return (
     <div role="status" className={cn("flex flex-wrap items-start gap-x-3.5 gap-y-2 rounded-xl px-5 py-4", tone)}>
-      <StatusBadge status={r.status} />
+      <StatusBadge status={requestStatus(r, state.keys)} />
       <div className="type-read min-w-0 flex-1 basis-60">
         {done && (
           <p>
@@ -151,7 +151,7 @@ export function DecisionDetail({ r }: { r: AccessRequest }) {
             <Heading>{decide ? "Choose what the key can do" : r.granted ? "What the key can do" : "What the key could do"}</Heading>
             {cards}
             {r.narrower && decide && !r.toolAdminApproved && (
-              <p className="type-read flex items-center gap-2 text-muted-foreground"><Sparkles aria-hidden size={15} strokeWidth={1.75} className="shrink-0" />{narrowerReason(r.target).split(". ")[0]}.</p>
+              <p className="type-read flex items-center gap-2 text-muted-foreground"><Route aria-hidden size={15} strokeWidth={1.75} className="shrink-0" />{narrowerReason(r.target).split(". ")[0]}.</p>
             )}
           </div>
           <Context r={r} />

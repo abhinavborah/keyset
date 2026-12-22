@@ -34,11 +34,11 @@ const COLS: SortCol[] = [
 ]
 /** Fixed column shares, so a sort or a page never moves a header. Each is the longest content of any page, as a share of the table minimum. They add up to less than 100, because the Actions column is a fixed 3rem. */
 const SHARE: Record<string, string> = {
-  name: "w-[37.5%] xl:w-[32%]",
-  owner: "w-[26.9%] xl:w-[23.2%]",
-  tier: "w-[12.2%] xl:w-[11.1%]",
-  used: "w-[16.3%] xl:w-[14.4%]",
-  expires: "xl:w-[13.3%]",
+  name: "w-[30%] xl:w-[32%]",
+  owner: "w-[22%] xl:w-[23.2%]",
+  tier: "w-[11%] xl:w-[11.1%]",
+  used: "w-[14.5%] xl:w-[14.4%]",
+  expires: "w-[14.5%] xl:w-[13.3%]",
 }
 const time = (iso: string): Cell => (iso ? parseIso(iso).getTime() : null)
 
@@ -165,7 +165,6 @@ export function KeysView() {
         ) : (
           <PageHeader
             figure={gaps}
-            figureTone="risk"
             figureOf={live.length}
             title="keys have no owner or no purpose on record"
             below={<GapSummary keys={live} />}
@@ -180,7 +179,7 @@ export function KeysView() {
         <div className="md:hidden"><SortMenu cols={COLS} sort={sort} onSort={sortBy} /></div>
         {filtered && <Button variant="ghost" onClick={clear}><X aria-hidden />Clear</Button>}
       </div>
-      <div data-tour="keys-tabs" className="mb-4 max-w-full overflow-x-auto overflow-y-hidden [scrollbar-width:none]">
+      <div data-tour="keys-tabs" className="mb-4 max-w-full overflow-x-auto overflow-y-hidden [scrollbar-width:none] max-xl:[mask-image:linear-gradient(to_right,#000_calc(100%-24px),transparent)]">
         <CountTabs
           className="w-max"
           value={quick || "all"}
@@ -210,7 +209,7 @@ export function KeysView() {
                       col={c}
                       sort={sort}
                       onSort={sortBy}
-                      className={cn("sticky top-0 z-10 border-b px-3 xl:px-4", SHARE[c.id], c.id === "expires" && "hidden xl:table-cell")}
+                      className={cn("sticky top-0 z-10 border-b px-3 xl:px-4", SHARE[c.id])}
                     />
                   ))}
                   <th scope="col" className="sticky top-0 z-10 h-11 w-12 rounded-tr-xl border-b bg-paper"><span className="sr-only">Actions</span></th>
@@ -228,7 +227,7 @@ export function KeysView() {
                     <td className="max-w-[12rem] border-b px-3 py-2 xl:px-4 group-last:border-b-0"><PersonName name={k.owner} avatar empty="No owner" emptyAlert /></td>
                     <td className="border-b px-3 py-2 xl:px-4 group-last:border-b-0"><TierBadge tier={k.tier} /></td>
                     <td className="border-b px-3 py-2 xl:px-4 whitespace-nowrap group-last:border-b-0"><DateCell iso={k.lastUsedAt} empty="Not used yet" /></td>
-                    <td className="hidden border-b px-3 py-2 xl:px-4 whitespace-nowrap group-last:border-b-0 xl:table-cell"><DateCell iso={k.status === "expired" ? "" : k.expiresAt} empty={k.status === "expired" ? "Expired" : "No end date"} /></td>
+                    <td className="border-b px-3 py-2 xl:px-4 whitespace-nowrap group-last:border-b-0"><DateCell iso={k.status === "expired" ? "" : k.expiresAt} empty={k.status === "expired" ? "Expired" : "No end date"} /></td>
                     <td className="border-b px-2 py-2 text-right group-last:border-b-0"><RowMenu k={k} onOwner={() => setOwnerFor(k.id)} onOff={() => setOffFor(k.id)} /></td>
                   </tr>
                 ))}
@@ -246,6 +245,7 @@ export function KeysView() {
                     {k.status !== "active" && <StatusBadge status={k.status} />}
                     <PersonName name={k.owner} avatar size={16} empty="No owner" emptyAlert />
                     <span>{k.lastUsedAt ? <>Used <DateCell iso={k.lastUsedAt} empty="" /></> : "Not used yet"}</span>
+                    <span>{k.status === "expired" ? "Expired" : k.expiresAt ? <>Ends <DateCell iso={k.expiresAt} empty="" /></> : "No end date"}</span>
                   </span>
                 </Link>
                 <RowMenu k={k} onOwner={() => setOwnerFor(k.id)} onOff={() => setOffFor(k.id)} />

@@ -17,7 +17,7 @@ import { ToolLogo } from "@/components/domain/tool-logo"
 import { When } from "@/components/domain/when"
 import { Button } from "@/components/ui/button"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
-import { canDo, people, rolesOf, scopeText, useStore } from "@/lib/store"
+import { canDo, people, rolesOf, scopeText, useStore, waitingOn } from "@/lib/store"
 import type { AppState, KeyRecord } from "@/lib/types"
 
 const card = "rounded-xl border bg-card shadow-card"
@@ -83,13 +83,14 @@ export function RecordView() {
           art="key"
           level="h1"
           title={id ? `No key with the id ${id}` : "No key id given"}
-          description="The id may be mistyped, or the key is not in this list."
+          description={id ? "The id may be mistyped, or the key is not in this list." : "Open a key from the Keys page."}
           action={<Button asChild variant="outline"><Link href="/keys">Back to all keys</Link></Button>}
         />
       </PageBody>
     )
   }
 
+  const claimOpen = waitingOn(state, state.viewer).claims.some((c) => c.id === k.id)
   const off = canDo(state, { type: "turn_off_key", keyId: k.id })
   const on = canDo(state, { type: "turn_on_key", keyId: k.id })
   const canOwn = people.some((p) => allowed(state, { type: "set_owner", keyId: k.id, owner: p.name }))
@@ -129,6 +130,7 @@ export function RecordView() {
         {!ended && (
           <div className="flex max-w-xs flex-col items-end gap-1.5 max-md:max-w-none max-md:items-start">
             <div className="flex flex-wrap items-center gap-2 md:justify-end" role="group" aria-label="Actions" data-tour="rec-actions">
+              {claimOpen && (!k.purpose || !k.expiresAt) && <Button asChild variant="outline"><Link href="/claims">Answer the claim</Link></Button>}
               {canOwn && !!k.owner && <Button variant="outline" onClick={() => setOwnerOpen(true)}><UserPlus aria-hidden />Change owner</Button>}
               {on.ok && <Button variant="outline" onClick={() => dispatch({ type: "turn_on_key", keyId: k.id })}>Turn key back on</Button>}
               {off.ok ? (
@@ -173,7 +175,7 @@ export function RecordView() {
           <ul>
             <Detail icon={<UserRound />} label="Owner"><PersonName name={k.owner} avatar size={20} empty="No owner" emptyAlert /></Detail>
             <Detail icon={<Users />} label="Fallback owner"><PersonName name={k.fallbackOwner} avatar size={20} empty="None on record" /></Detail>
-            <Detail icon={<PenLine />} label="Made by"><span className="flex flex-wrap items-center gap-x-2"><PersonName name={k.createdBy} avatar size={20} /><span className="text-muted-foreground">made <When iso={k.createdAt} /></span></span></Detail>
+            <Detail icon={<PenLine />} label="Made by"><PersonName name={k.createdBy} avatar size={20} empty="Unknown" /><p className="type-meta text-muted-foreground">Made <When iso={k.createdAt} /></p></Detail>
             {req && (
               <Detail icon={<ShieldCheck />} label="Approved by">
                 {approvers.length === 0 ? "Approved at once, no one had to decide" : (

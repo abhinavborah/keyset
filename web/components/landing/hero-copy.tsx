@@ -4,12 +4,19 @@ import { Fragment } from "react"
 
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
+import "./hero-marks.css"
 
-/** A word set apart like a selection: a green band is wiped in behind it, once, left to right. */
-function Marked({ children, delay }: { children: React.ReactNode; delay: number }) {
+// Rough felt-tip stroke, stretched to the word. Ends are uneven, edges are roughened by a small displacement.
+const MARKER = "M2.5 11 C10 7 24 9.5 44 8 C66 6.5 84 9.5 97.5 7.5 C99.5 14 96 21 98 29 C99 33 97 36 95 37 C78 35 60 38 40 36 C24 34.5 10 37 4 35.5 C1 28 4.5 20 2.5 11 Z"
+
+/** A key word set apart like a highlighter pass: an ink stroke is drawn behind it once, left to right. */
+function Marked({ children, delay }: { children: string; delay: number }) {
   return (
-    <span className="relative isolate whitespace-nowrap text-white">
-      <span aria-hidden className="absolute -inset-x-[0.1em] inset-y-[0.04em] -z-10 origin-left rounded-[0.1em] bg-[#124d33]/85 ring-[#7fe0b0]/30 ring-1 ring-inset" style={{ animation: "draw 620ms var(--ease) backwards", animationDelay: `${delay}ms` }} />
+    <span className="hm" style={{ "--hm-d": `${delay}ms` } as React.CSSProperties}>
+      <svg aria-hidden className="hm-art" viewBox="0 0 100 44" preserveAspectRatio="none">
+        <defs><filter id="hm-rough" x="-5%" y="-20%" width="110%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.09 0.5" numOctaves="2" seed="4" result="n" /><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" /></filter></defs>
+        <path d={MARKER} filter="url(#hm-rough)" />
+      </svg>
       {children}
     </span>
   )
@@ -29,28 +36,31 @@ function OpenApp({ className }: { className?: string }) {
 }
 
 export function HeroCopy() {
-  return (
+  const side = (
     <>
-          <h1 className="text-[#f3ece0]/84 max-w-[15em] text-balance font-display text-[clamp(34px,5.6vw,64px)] font-normal leading-[1.06] tracking-[-0.025em]">
-            {TITLE.map((t, i) => (
-              <Fragment key={i}>
-                <span className="word" style={{ animationDelay: `${120 + i * 45}ms` }}>
-                  {typeof t === "string" ? t : <Marked delay={t.delay}>{t.m}</Marked>}
-                </span>
-                {i < TITLE.length - 1 ? " " : "."}
-              </Fragment>
-            ))}
-          </h1>
-          <p className="enter [animation-delay:520ms] type-read mt-5 max-w-[38em] text-pretty text-[17px] text-[#f3ece0]/70">
-            Say what you need. You see what the key could do, who decides and by when.
-          </p>
-          <div className="enter [animation-delay:620ms] mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
-            <OpenApp />
-            <a href="#walkthrough" className="group motion-state inline-flex min-h-11 items-center gap-1.5 text-[14.5px] text-white/90 underline-offset-4 hover:text-white hover:underline">
-              See how a request moves<ArrowDown className="size-4 transition-transform duration-200 group-hover:translate-y-0.5" strokeWidth={1.75} />
-            </a>
-          </div>
-          <p className="enter [animation-delay:700ms] type-meta mt-4 text-white/80">This is a prototype. The data is made up and stays in your browser.</p>
+      <p className="hl-sub enter [animation-delay:520ms]">Say what you need. You see what the key could do, who decides and by when.</p>
+      <div className="hl-cta enter [animation-delay:620ms]">
+        <OpenApp />
+        <a href="#walkthrough" className="group motion-state inline-flex min-h-11 items-center gap-1.5 text-[15.5px] text-white underline-offset-4 hover:underline">
+          See how a request moves<ArrowDown className="size-4 transition-transform duration-200 group-hover:translate-y-0.5" strokeWidth={1.75} />
+        </a>
+      </div>
+      <p className="hl-note enter [animation-delay:700ms]">This is a prototype. The data is made up and stays in your browser.</p>
     </>
+  )
+  return (
+    <div className="hl">
+      <h1 className="hl-title font-display font-normal">
+        {TITLE.map((t, i) => (
+          <Fragment key={i}>
+            <span className="word" style={{ animationDelay: `${120 + i * 45}ms` }}>
+              {typeof t === "string" ? t : <Marked delay={t.delay}>{t.m}</Marked>}
+            </span>
+            {i < TITLE.length - 1 ? " " : "."}
+          </Fragment>
+        ))}
+      </h1>
+      {side}
+    </div>
   )
 }

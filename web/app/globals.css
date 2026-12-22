@@ -115,6 +115,12 @@
   --sidebar-accent-foreground: #14161b;
   --sidebar-border: #e4e6eb;
   --sidebar-ring: #3257e0;
+  /* Muted text on the dusk gradient: 4.5:1 at the darkest blue corner, which --muted-foreground misses. */
+  --sidebar-muted: #444956;
+  /* The hero is the same in both modes, so its colours are fixed values that .dark does not change. */
+  --hero-on: #ffffff;
+  --hero-marker: #8a5300;
+  --hero-cream: #fdf1d8;
   --paper: #f7f8fa;
   --selected: #eef2fe;
 
@@ -210,6 +216,7 @@
   --sidebar-accent: #1d212a;
   --sidebar-accent-foreground: #eceef3;
   --sidebar-border: #23272f;
+  --sidebar-muted: #a3aab8;
   --sidebar-ring: #9db3ff;
   --paper: #12151a;
   --selected: #18223f;

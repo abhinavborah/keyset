@@ -46,7 +46,7 @@ export function RenewActions({ k }: { k: KeyRecord }) {
   if (asAdmin) {
     return (
       <div className="space-y-3">
-        {saying && field("Say why you say no", "The owner reads this.")}
+        {saying && field("Give a reason for saying no", "The owner reads this.")}
         <div className="flex flex-wrap items-center gap-2">
           {saying ? (
             <>

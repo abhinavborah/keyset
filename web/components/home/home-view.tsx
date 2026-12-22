@@ -1,18 +1,20 @@
 "use client"
-import { targetText } from "@/components/chat/rules"
+import { dueAt } from "@/components/approvals/helpers"
+import { requestTitle } from "@/components/approvals/title"
 import { Plus } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
 
 import { TryCards } from "./try-cards"
-import { StatusBadge, TierBadge } from "@/components/domain/badges"
+import { requestStatus, StatusBadge, TierBadge } from "@/components/domain/badges"
 import { KeyIdentity } from "@/components/domain/key-identity"
 import { Painting } from "@/components/art/painting"
 import { PageBody, PageHeader, SectionHeading } from "@/components/domain/page"
 import { PersonName } from "@/components/domain/people"
 import { Stepper } from "@/components/domain/stepper"
 import { ToolLogo } from "@/components/domain/tool-logo"
+import { When } from "@/components/domain/when"
 import { Button } from "@/components/ui/button"
 import { SortHead, SortStatus, type SortCol } from "@/components/domain/sort-head"
 import { Table, TableBody, TableCell, TableHeader, TableRow } from "@/components/ui/table"
@@ -97,16 +99,18 @@ export function HomeView() {
           <li key={r.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
             <ToolLogo tool={r.tool} size={32} />
             <div className="min-w-0 flex-1">
-              <p className="flex flex-wrap items-center gap-x-2"><span className="type-label">{r.tool}</span><TierBadge tier={r.tier} /></p>
-              <p className="type-meta text-muted-foreground">From <PersonName name={r.requester} />. Waiting {ago(state, r.stageSince).replace(/ ago$/, "")}, target {targetText(r.tier, r.targetTime)}</p>
+              <p className="flex flex-wrap items-center gap-x-2"><span className="type-label">{requestTitle(r)}</span><TierBadge tier={r.tier} /></p>
+              <p className="type-meta text-muted-foreground">From <PersonName name={r.requester} />, {r.tool}. Answer by <When iso={dueAt(r)} exact /></p>
             </div>
             <Button asChild variant="outline"><Link href={`/approvals?id=${encodeURIComponent(r.id)}`}>{r.status === "emergency_ended" ? "Review" : "Decide"}</Link></Button>
           </li>
         ))}
         {w.claims.map((k) => (
           <li key={k.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
-            <KeyIdentity keyRecord={k} />
-            <p className="type-meta min-w-[12rem] flex-1 text-muted-foreground">Is this key still yours? {k.lastUsedAt ? `Last used ${ago(state, k.lastUsedAt)}.` : "Not used yet."}</p>
+            <div className="min-w-[12rem] flex-1">
+              <KeyIdentity keyRecord={k} />
+              <p className="type-meta text-muted-foreground">Is this key still yours? {k.lastUsedAt ? `Last used ${ago(state, k.lastUsedAt)}.` : "Not used yet."}</p>
+            </div>
             <Button asChild variant="outline"><Link href="/claims">Answer</Link></Button>
           </li>
         ))}
@@ -122,7 +126,7 @@ export function HomeView() {
               <ToolLogo tool={r.tool} size={28} />
               <Link href={`/approvals?id=${encodeURIComponent(r.id)}`} className="type-label hover:text-primary hover:underline">{(r.granted ?? r.asked).title ?? r.tool}</Link>
               <span className="type-meta text-muted-foreground">{r.tool}</span><TierBadge tier={r.tier} />
-              <StatusBadge status={r.status} who={r.waitingOn || undefined} />
+              <StatusBadge status={requestStatus(r, state.keys)} who={r.waitingOn || undefined} />
             </p>
             <div className="mt-3"><Stepper request={r} /></div>
           </li>

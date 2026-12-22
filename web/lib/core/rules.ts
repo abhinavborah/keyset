@@ -137,7 +137,7 @@ export function askedGrant(draft: RequestDraft, scopes: string[], tier: Tier): G
   const duration = isEmergency(tier) ? "4 hours" : draft.duration
   return {
     can,
-    ...(isEmergency(tier) ? { cannot: `${tier === "Emergency" ? "Use admin power, or be renewed." : "Be renewed."} If you need it longer, make a normal request.` } : {}),
+    ...(isEmergency(tier) ? { cannot: `${tier === "Emergency" ? "It cannot have admin power or be renewed." : "It cannot be renewed."} If you need it longer, make a normal request.` } : {}),
     scopes: joinScopes(scopes),
     target: draft.target,
     duration,

@@ -20,8 +20,8 @@ export function Body({ children }: { children: React.ReactNode }) {
 export function ActionBar({ note, children }: { note?: React.ReactNode; children?: React.ReactNode }) {
   return (
     <div role="group" aria-label="Decision" data-tour="appr-decision" className="flex shrink-0 flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t bg-card px-5 py-3 pb-3 md:px-[44px]">
-      <p className="type-meta min-w-0 flex-1 basis-60 text-muted-foreground">{note}</p>
-      <div className="flex items-center gap-2 max-md:w-full max-md:[&>*]:flex-1">{children}</div>
+      <p className="type-meta min-w-0 flex-1 basis-60 text-muted-foreground max-md:line-clamp-2">{note}</p>
+      <div className="flex items-center gap-2 max-md:w-full max-md:[&>*]:min-h-11 max-md:[&>*]:flex-1">{children}</div>
     </div>
   )
 }
@@ -31,7 +31,7 @@ export function DetailHeader({ r }: { r: AccessRequest }) {
     <header className="flex items-start gap-x-4">
       <ToolLogo tool={r.tool} size={52} className="shrink-0 rounded-xl" />
       <div className="min-w-0 flex-1">
-        <h2 className="type-title max-w-none leading-[1.05]">{requestTitle(r)}</h2>
+        <h2 className="type-section max-w-none leading-[1.05]">{requestTitle(r)}</h2>
         <p className="type-read mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-muted-foreground">
           <span className="inline-flex items-center gap-1.5"><PersonAvatar name={r.requester} size={20} />{r.requester}, {r.team}</span>
           <span aria-hidden className="max-md:hidden">·</span>

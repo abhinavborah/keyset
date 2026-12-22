@@ -87,7 +87,7 @@ export function seedState(): AppState {
     text: `${keyIds.length} ${keyIds.length === 1 ? "key needs" : "keys need"} an owner: ${keyIds.join(", ")}. Keep, turn off, or say it is not yours.`,
     keyIds,
   }))
-  return { now: START, viewer: "Lucas Ferreira", requests: [], keys, messages, left: [], draft: null }
+  return { now: START, viewer: "Daniel Okafor", requests: [], keys, messages, left: [], draft: null }
 }
 
 /** Which hat a person wears, for the switcher and page access. */
@@ -97,6 +97,13 @@ export function rolesOf(person: string): { toolAdminOf: string[]; security: bool
     security: personByName(person)?.team === "Security",
     ownsKeys: seed.table_a.some((k) => k.owner === person || (!k.owner && (k.creator_status === "active" ? k.created_by : adminsOf(k.tool)[0]) === person)),
   }
+}
+
+/** The role that decides, first. Tool admins decide, so the job title would mislead. */
+export function roleLabel(person: string): string {
+  const t = rolesOf(person).toolAdminOf
+  if (!t.length) return personByName(person)?.role ?? ""
+  return `${t.length > 1 ? `${t.slice(0, -1).join(", ")} and ${t[t.length - 1]}` : t[0]} tool admin`
 }
 
 const WAITING = ["with_tool_admin", "with_security", "with_key_owner", "with_oncall_admin"]
@@ -115,7 +122,7 @@ export const messagesFor = (state: AppState, to: string): Message[] => state.mes
 /** Decline choices that fit this request, each with the next step the requester sees. */
 export function declineReasons(state: AppState, request: AccessRequest): { reason: string; nextStep: string }[] {
   const out: { reason: string; nextStep: string }[] = []
-  if (request.narrower) out.push({ reason: "Asks for more than the purpose needs", nextStep: "Edit the request to ask for less, for example the narrower scope Keybot suggested, then send it again." })
+  if (request.narrower) out.push({ reason: "Asks for more than the purpose needs", nextStep: "Edit the request to ask for less, for example only the repos or channels you need, then send it again." })
   const dup = state.keys.find((k) => k.id === request.duplicateOf[0])
   if (dup) out.push({ reason: "A key already does this", nextStep: `Ask the owner of ${dup.id}${dup.owner ? ` (${dup.owner})` : ""} to add your service. No new key is needed.` })
   out.push({ reason: "Missing detail on target or purpose", nextStep: "Edit the target and purpose, then send the request again." })
@@ -143,7 +150,7 @@ export function ago(state: AppState, iso: string): string {
 }
 
 /** Version of the saved state. Raise it when the shape of AppState changes, so an old save is dropped. */
-export const STATE_VERSION = 5
+export const STATE_VERSION = 6
 export const saveState = (state: AppState): string => JSON.stringify({ version: STATE_VERSION, state })
 /** The saved state, or null when it is missing, broken or from another version. */
 export function loadState(raw: string | null): AppState | null {

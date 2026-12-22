@@ -16,7 +16,7 @@ export function PersonAvatar({ name, size = 28, className }: { name: string; siz
       className={cn("sheen inline-grid shrink-0 place-items-center rounded-full font-semibold tracking-[0.01em] select-none", className)}
       style={{ width: size, height: size, backgroundColor: bg, color: fg, fontSize: size * 0.38 }}
     >
-      {initials}
+      {size >= 24 && initials}
     </span>
   )
 }
