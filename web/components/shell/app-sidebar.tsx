@@ -14,7 +14,7 @@ import { Sidebar, useSidebar } from "@/components/ui/sidebar"
 import { openRenewals } from "@/components/chat/rules"
 import { canDo, nextKeyDate, roleLabel, useStore, waitingOn } from "@/lib/store"
 import { cn } from "@/lib/utils"
-import { ThemeSwitch } from "@/components/theme-switch"
+import { ThemeMenu } from "@/components/theme-switch"
 import { BrandMark } from "@/components/brand-mark"
 import { BRAND } from "@/lib/brand"
 
@@ -180,7 +180,7 @@ export function AppSidebar() {
         </nav>
         <section aria-label="Demo controls and account" className="px-1 pb-1">
           <DemoBox />
-          <ThemeSwitch className="mb-2.5" />
+          <ThemeMenu className="mb-2" />
           <AccountCard />
         </section>
       </div>
