@@ -5,11 +5,11 @@ A prototype of an API key request process for Kestrel, a fictional company. A re
 Built for the Oleria Product Intern assignment.
 
 **Live:** https://keyset-snowy.vercel.app
-<!-- VIDEO -->
+**Video:** https://youtu.be/areXDXi88_U (48 s walkthrough)
 
 | | |
 |---|---|
-| ![Landing page](docs/screenshots/landing.webp) | ![Home with four sample requests](docs/screenshots/home.webp) |
+| [![Landing page, click to watch the video](docs/screenshots/landing.webp)](https://youtu.be/areXDXi88_U) | ![Home with four sample requests](docs/screenshots/home.webp) |
 | ![Request form with tier and deciders](docs/screenshots/request.webp) | ![Key inventory](docs/screenshots/keys.webp) |
 
 ## Run it

@@ -104,7 +104,7 @@
   #text(font: serif, size: 22pt, weight: 500)[Requesting API keys at Kestrel]
   #v(0.5em)
   #par(leading: 0.75em)[#text(fill: muted)[Abhinav Borah, Product Intern assignment, Oleria] \
-  #text(fill: muted)[Prototype (Keyset): ]#link("https://keyset-snowy.vercel.app")[#text(fill: blue, weight: 530)[keyset-snowy.vercel.app]]]
+  #text(fill: muted)[Prototype (Keyset): ]#link("https://keyset-snowy.vercel.app")[#text(fill: blue, weight: 530)[keyset-snowy.vercel.app]]#h(1.2em)#text(fill: muted)[Video: ]#link("https://youtu.be/areXDXi88_U")[#text(fill: blue, weight: 530)[youtu.be/areXDXi88_U]]]
 ]
 
 #section("1", "Users", [Tool admins decide; everyone else needs speed or a record.])
