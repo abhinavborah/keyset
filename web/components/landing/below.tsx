@@ -39,7 +39,8 @@ function KeyRow({ k }: { k: KeyRecord }) {
   )
 }
 
-const FACTS = [["Who asked", "The person who needs the key"], ["Who said yes, or the rule that did", "Named, with the time"], ["What it can do", "Listed in plain words"], ["When it ends", "Every new key has a date"]]
+// Four parallel facts: a one-line title and a one-line note each, so the row keeps one height.
+const FACTS = [["Who asked", "The person who needs the key"], ["Who approved", "A person or a rule, with the time"], ["What it can do", "Each action in plain words"], ["When it ends", "Every new key has an end date"]]
 
 /** The three sections under the hero: #walkthrough, #old-keys, #key-record. */
 export function Below() {
@@ -85,11 +86,10 @@ export function Below() {
       <section id="key-record" className="mx-auto max-w-[1320px] px-5 pt-16 pb-20 sm:px-8 sm:pt-28 sm:pb-32">
         <Label n="III">The record</Label>
         <Painting name="keys" y={0.86} motion="settle" alt="Perugino, Delivery of the Keys. In an open square, one man gives a key to another while a crowd looks on." className="aspect-[4/3] sm:aspect-[21/8]" />
-        <p className="type-meta mt-3 text-muted-foreground">Plate. Pietro Perugino, Delivery of the Keys, 1481 to 1482. Public domain.</p>
         <h2 className={`${H2} mt-10 max-w-[14em] text-[clamp(30px,4vw,52px)] sm:mt-12`}>One key, one giver, one receiver, and everyone can see it</h2>
         <dl className="mt-8 grid gap-x-8 sm:mt-10 sm:grid-cols-2 lg:grid-cols-4">
           {FACTS.map(([t, d]) => (
-            <div key={t} className="border-t border-foreground/25 py-4"><dt className="font-display text-[22px] leading-tight">{t}</dt><dd className="type-meta mt-1 text-muted-foreground">{d}</dd></div>
+            <div key={t} className="border-t border-foreground/25 py-4"><dt className="whitespace-nowrap font-display text-[22px] leading-tight">{t}</dt><dd className="type-meta mt-1 text-muted-foreground">{d}</dd></div>
           ))}
         </dl>
       </section>
