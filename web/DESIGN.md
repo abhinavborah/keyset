@@ -96,3 +96,4 @@ Earlier lines stay for history. Where they disagree, this addendum holds.
 - Tour: "Show the tour" runs a short tour of the page you are on. Only Home starts one by itself on the first visit.
 - Scrollbar: an overlay thumb that shows only while scrolling, over the landing page and the app scrollers; no strip at rest.
 - Content width 1320 px on the landing page (header 1280); app page content up to 1240 px.
+- Landing page (22 Dec, the user): always light, whatever the stored mode. The head script skips dark on "/", and `ThemeRoute` in the root layout applies the theme again after each client-side page change. The footer has no theme switch; the choice is only in the app sidebar ("Theme" row with a small menu).
