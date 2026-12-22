@@ -10,6 +10,7 @@ import { rowTitle } from "./title"
 import { requestStatus, StatusBadge, TierBadge } from "@/components/domain/badges"
 import { CountTabs, EmptyState, SplitPage } from "@/components/domain/page"
 import { cn } from "@/lib/utils"
+import { useIsMobile } from "@/hooks/use-mobile"
 import { Pager, PAGER_H, useFit, usePager } from "@/components/domain/pager"
 import { PersonAvatar } from "@/components/domain/person"
 import { ToolLogo } from "@/components/domain/tool-logo"
@@ -109,13 +110,15 @@ export function ApprovalsView() {
     decided: { art: "mailbox", title: "Nothing decided yet", description: "Approved, declined and reviewed requests stay here for the record.", action: tab === "decided" && lists.mine.length ? <Button variant="outline" onClick={() => setChosen("mine")}>Go to requests for you</Button> : undefined },
   }
   const e = empties[tab]
+  // One layout for every tab: on wide screens the empty state sits in the detail pane, on phones in the list.
+  const phone = useIsMobile()
+  const empty = <EmptyState art={e.art} title={e.title} description={e.description} action={e.action} className="my-auto pb-[12vh]" />
 
   const list = (
     <>
       <div data-tour="appr-tabs" className="px-5 pt-6 md:pt-[26px]">
         <h1 className="type-title mb-4">Approvals</h1>
         <CountTabs
-          className="max-w-[520px]"
           value={tab}
           onChange={(v) => { setChosen(v as Tab); setPin({ viewer: "", id: "" }); if (id) router.push("/approvals"); else pg.go(1) }}
           items={[
@@ -126,13 +129,13 @@ export function ApprovalsView() {
         />
       </div>
       <div ref={boxRef} className="flex min-h-0 flex-1 flex-col">
-        <nav aria-label="Requests" data-tour={items.length ? undefined : "appr-empty"} className={cn("mt-3 min-h-0 flex-1 overflow-y-auto px-3 pb-3", !items.length && "flex flex-col")}>
+        <nav aria-label="Requests" data-tour={items.length || !phone ? undefined : "appr-empty"} className={cn("mt-3 min-h-0 flex-1 overflow-y-auto px-3 pb-3", !items.length && phone && "flex flex-col")}>
           {items.length ? (
             <div data-tour="appr-rows" className="grid gap-1">
               {items.slice(pg.start, pg.end).map((r) => <Row key={r.id} r={r} selected={r.id === shown?.id} waiting={tab !== "decided"} />)}
             </div>
           ) : (
-            <EmptyState art={e.art} title={e.title} description={e.description} action={e.action} className="my-auto pb-[12vh]" />
+            phone ? empty : <p className="type-meta px-2 py-3 text-muted-foreground">No requests here.</p>
           )}
         </nav>
         {pg.pages > 1 && <Pager {...pg} total={items.length} onPage={pg.go} noun="Requests" compact className="px-5" />}
@@ -150,9 +153,9 @@ export function ApprovalsView() {
     <RequestDetail key={shown.id} r={shown} />
   ) : id ? (
     <EmptyState art="stamp" title="No request with that id" description="It may be from an earlier session. Pick one from the list." />
-  ) : null
+  ) : phone ? null : (
+    <div data-tour="appr-empty" className="flex min-h-0 flex-1 flex-col overflow-y-auto">{empty}</div>
+  )
 
-  // Nothing to open: no empty detail pane, the list empty state takes the whole panel, centred.
-  if (!detail) return <div className="flex min-h-0 w-full flex-1 flex-col md:px-3.5">{list}</div>
   return <SplitPage list={list} detail={detail} showDetail={!!id} listWidth={320} onBack={() => router.push("/approvals")} />
 }
