@@ -19,7 +19,7 @@ export const tourSteps: Record<string, TourStep[]> = {
     { at: "chat-start", title: "Start with a sample", text: "A sample fills in a request for you to check. You can also type / below." },
     { at: "chat-log", title: "Every update is here", text: "Each step of a request is posted in this chat, so nobody has to ask for the status." },
     { at: "chat-new", title: "Request a key", text: "The form asks for the purpose, an owner and a fallback owner. Before you send, it shows the risk level, who decides and the time limit.", side: "bottom" },
-    { at: "chat-composer", title: "Type or use a command", text: "Type / to see the commands. /newkey starts a request." },
+    { at: "chat-composer", title: "Type or use a command", text: "Type a slash to see the commands. /newkey starts a request." },
   ],
   "/approvals": [
     { at: "appr-tabs", title: "Three lists", text: "For you waits on your decision. Waiting waits on someone else, and Decided is the record." },
@@ -46,7 +46,7 @@ export const tourSteps: Record<string, TourStep[]> = {
   ],
   "/claims": [
     { at: "claims-progress", title: "Old keys, one answer each", text: "A key that nobody claims in 30 days is paused for 14 days, then turned off.", side: "bottom" },
-    { at: "claims-clock", title: "See the 30 day pause", text: "Open the clock menu and choose Go to the claim limit. A key nobody claimed is paused for 14 days.", side: "bottom" },
+    { at: "claims-clock", title: "See the 30-day limit", text: "Open the clock menu and choose Go to the claim limit. A key nobody claimed is paused for 14 days.", side: "bottom" },
     { at: "claims-card", title: "Is this key yours?", text: "The card shows its last use, who made it and what stops if it is turned off.", side: "top" },
     { at: "claims-answer", title: "Give an answer", text: "Keep it and you become its owner. Turn it off, or say it is not yours and it goes to the tool admin.", side: "top" },
     { at: "claims-others", title: "Waiting on others", text: "Keys that wait on someone else. The eye shows the page as that person.", side: "top" },

@@ -155,7 +155,7 @@ export function ChatView() {
             <EmptyState
               art="mailbox"
               title="No messages yet"
-              description={room === "Keybot" ? "Start with one of these, or type / below." : "Emergency keys and their reviews show here."}
+              description={room === "Keybot" ? "Start with one of these, or type a slash below." : "Emergency keys and their reviews show here."}
               action={room === "Keybot" && (
                 <div className="flex flex-wrap justify-center gap-2">
                   {presets.slice(0, 3).map((p) => <Button key={p.id} variant="outline" onClick={() => openForm(p.draft)}>{p.title}</Button>)}
