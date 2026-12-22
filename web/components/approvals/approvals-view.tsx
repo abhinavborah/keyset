@@ -62,7 +62,7 @@ function Row({ r, selected, waiting }: { r: AccessRequest; selected: boolean; wa
 function TrySample() {
   const sample = presets.find((p) => p.id === "R-002")!
   const go = useTry(sample)
-  return <Button variant="outline" onClick={go} data-tour="appr-try">Try a sample: Lucas asks for admin on the whole GitHub org</Button>
+  return <Button variant="outline" onClick={go} data-tour="appr-try" className="h-auto max-w-full py-2 whitespace-normal text-left">Try a sample: Lucas asks for admin on the whole GitHub org</Button>
 }
 
 export function ApprovalsView() {
