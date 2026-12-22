@@ -18,7 +18,8 @@ Prototype (Keyset): [link]
 - *Requesters* (engineers, analysts) need a key fast, and a clear answer on what happens next. If it takes days, they go around the process.
 - *Tool admins* (1 or 2 per tool; with one, the security person on duty is the backup) need to see in plain words what a key can do, so they can decide Tier 2 and the first step of Tier 3.
 - *Security* (3 people) need to know which keys exist, who owns them and what they reach. They cannot review every request.
-- People decide as a tool admin, whatever their job title (Daniel Okafor, an Engineering Manager, is the GitHub tool admin). *Managers* as such get an FYI and are the default fallback owner. *IT* as such runs the tooling and the HR leaver feed.
+- *Managers* need to know their reports' keys and to take one over when someone leaves. They get an FYI and are the default fallback owner, but do not decide: they cannot judge what a scope reaches. Daniel Okafor, an Engineering Manager, decides as the GitHub tool admin.
+- *IT* needs fewer access tickets. They run the Slack bot and the HR leaver feed.
 
 = Problem
 
