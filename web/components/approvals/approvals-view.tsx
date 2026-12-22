@@ -9,6 +9,7 @@ import { RequestDetail } from "./request-detail"
 import { rowTitle } from "./title"
 import { requestStatus, StatusBadge, TierBadge } from "@/components/domain/badges"
 import { CountTabs, EmptyState, SplitPage } from "@/components/domain/page"
+import { cn } from "@/lib/utils"
 import { Pager, PAGER_H, useFit, usePager } from "@/components/domain/pager"
 import { PersonAvatar } from "@/components/domain/person"
 import { ToolLogo } from "@/components/domain/tool-logo"
@@ -114,6 +115,7 @@ export function ApprovalsView() {
       <div data-tour="appr-tabs" className="px-5 pt-6 md:pt-[26px]">
         <h1 className="type-title mb-4">Approvals</h1>
         <CountTabs
+          className="max-w-[520px]"
           value={tab}
           onChange={(v) => { setChosen(v as Tab); setPin({ viewer: "", id: "" }); if (id) router.push("/approvals"); else pg.go(1) }}
           items={[
@@ -124,13 +126,13 @@ export function ApprovalsView() {
         />
       </div>
       <div ref={boxRef} className="flex min-h-0 flex-1 flex-col">
-        <nav aria-label="Requests" data-tour={items.length ? undefined : "appr-empty"} className="mt-3 min-h-0 flex-1 overflow-y-auto px-3 pb-3">
+        <nav aria-label="Requests" data-tour={items.length ? undefined : "appr-empty"} className={cn("mt-3 min-h-0 flex-1 overflow-y-auto px-3 pb-3", !items.length && "flex flex-col")}>
           {items.length ? (
             <div data-tour="appr-rows" className="grid gap-1">
               {items.slice(pg.start, pg.end).map((r) => <Row key={r.id} r={r} selected={r.id === shown?.id} waiting={tab !== "decided"} />)}
             </div>
           ) : (
-            <EmptyState art={e.art} title={e.title} description={e.description} action={e.action} />
+            <EmptyState art={e.art} title={e.title} description={e.description} action={e.action} className="my-auto pb-[12vh]" />
           )}
         </nav>
         {pg.pages > 1 && <Pager {...pg} total={items.length} onPage={pg.go} noun="Requests" compact className="px-5" />}
@@ -150,7 +152,7 @@ export function ApprovalsView() {
     <EmptyState art="stamp" title="No request with that id" description="It may be from an earlier session. Pick one from the list." />
   ) : null
 
-  // Nothing to open: no empty detail pane, the list empty state takes the whole panel.
-  if (!detail) return <div className="flex min-h-0 w-full max-w-[560px] flex-1 flex-col md:px-3.5">{list}</div>
+  // Nothing to open: no empty detail pane, the list empty state takes the whole panel, centred.
+  if (!detail) return <div className="flex min-h-0 w-full flex-1 flex-col md:px-3.5">{list}</div>
   return <SplitPage list={list} detail={detail} showDetail={!!id} listWidth={320} onBack={() => router.push("/approvals")} />
 }
