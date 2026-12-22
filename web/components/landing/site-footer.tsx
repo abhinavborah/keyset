@@ -4,7 +4,6 @@ import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { BRAND } from "@/lib/brand"
 
-import { ThemeSwitch } from "@/components/theme-switch"
 import { WideWordmark } from "./wide-wordmark"
 
 // Every link goes somewhere. No invented pages.
@@ -24,10 +23,7 @@ export function SiteFooter() {
           </div>
         </div>
         <div className="mt-14 flex flex-wrap justify-between gap-x-12 gap-y-5 border-t border-white/14 pt-6 text-[14px] text-white/65 sm:mt-20">
-          <div className="flex flex-col gap-4">
-            <p>{BRAND} is where people at Kestrel ask for, approve and turn off API keys.</p>
-            <ThemeSwitch onDark className="w-60 max-sm:w-full" />
-          </div>
+          <p>{BRAND} is where people at Kestrel ask for, approve and turn off API keys.</p>
           <nav aria-label="Footer" className="-my-1.5 flex flex-wrap gap-x-6 max-sm:-my-3">
             {links.map(([label, href]) => (
               <Link key={href} href={href} className="inline-flex min-h-8 items-center underline-offset-4 transition-colors hover:text-white hover:underline max-sm:min-h-11">{label}</Link>

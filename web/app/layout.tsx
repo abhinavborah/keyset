@@ -6,6 +6,7 @@ import "./globals.css"
 import { cn } from "@/lib/utils"
 import { BRAND } from "@/lib/brand"
 import { themeScript } from "@/components/theme-script"
+import { ThemeRoute } from "@/components/theme-switch"
 
 const sans = localFont({ src: "./fonts/Switzer-Variable.woff2", variable: "--font-sans", weight: "100 900", display: "swap" })
 const serif = Newsreader({ subsets: ["latin"], variable: "--font-serif", axes: ["opsz"], weight: "variable", display: "swap" })
@@ -30,6 +31,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body>
+        <ThemeRoute />
         {children}
       </body>
     </html>
