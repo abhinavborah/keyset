@@ -18,7 +18,7 @@ const buttonVariants = cva(
         // Decline and turn off: red text on a white button. Never a red fill.
         destructive: "border-bad/25 bg-card text-destructive shadow-control hover:border-bad/40 hover:bg-bad-bg",
         // Only the final confirm of a destructive action.
-        danger: "bg-linear-to-b bg-origin-border from-no to-destructive text-white shadow-primary hover:from-destructive",
+        danger: "bg-linear-to-b bg-origin-border from-no to-danger text-white shadow-primary hover:from-danger",
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {

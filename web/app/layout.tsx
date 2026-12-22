@@ -5,6 +5,7 @@ import localFont from "next/font/local"
 import "./globals.css"
 import { cn } from "@/lib/utils"
 import { BRAND } from "@/lib/brand"
+import { themeScript } from "@/components/theme-script"
 
 const sans = localFont({ src: "./fonts/Switzer-Variable.woff2", variable: "--font-sans", weight: "100 900", display: "swap" })
 const serif = Newsreader({ subsets: ["latin"], variable: "--font-serif", axes: ["opsz"], weight: "variable", display: "swap" })
@@ -19,11 +20,15 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 }
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1 }
+// Both schemes, so form controls and scrollbars match the page before the stylesheet loads.
+export const viewport: Viewport = { width: "device-width", initialScale: 1, colorScheme: "light dark" }
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={cn(mono.variable, serif.variable, mark.variable, sans.variable, "font-sans")}>
+    <html lang="en" className={cn(mono.variable, serif.variable, mark.variable, sans.variable, "font-sans")} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body>
         {children}
       </body>
