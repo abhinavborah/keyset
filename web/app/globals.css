@@ -130,9 +130,10 @@
   --wait: #8a5300;
   --wait-bar: #d9a441;
   --wait-bg: #fdf1d8;
-  --ok: #12704a;
+  --ok: #0f6641;
   --ok-bg: #e3f5eb;
-  --bad: #b3261e;
+  /* 7:1 on white, for the large figure on Keys. */
+  --bad: #a5201a;
   --bad-bg: #fdeae8;
   --yes: #178a5b;
   --no: #c5483d;

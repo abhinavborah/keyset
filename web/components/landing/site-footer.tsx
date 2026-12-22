@@ -18,7 +18,7 @@ export function SiteFooter() {
           <p className="font-display text-[clamp(38px,5vw,60px)] leading-[1.06] tracking-[-0.02em]">Every key<br />has a sunset</p>
           <div className="flex items-center gap-6 sm:pb-1.5">
             <a href="#walkthrough" className="text-[14.5px] text-white/90 underline-offset-4 hover:text-white hover:underline">See how it works</a>
-            <Button asChild size="lg" variant="outline" className="group h-11 border-white [--card:#ffffff] [--muted:#f1f2f5] [--foreground:#14161b]">
+            <Button asChild size="lg" variant="outline" className="group h-11 border-white text-foreground [--card:#ffffff] [--muted:#f1f2f5] [--foreground:#14161b]">
               <Link href="/home">Open the app<ArrowRight className="transition-transform duration-200 group-hover:translate-x-0.5" strokeWidth={1.75} /></Link>
             </Button>
           </div>

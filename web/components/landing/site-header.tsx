@@ -91,7 +91,7 @@ export function SiteHeader() {
             ))}
           </Menu.List>
         </Menu.Root>
-        <Button asChild variant={scrolled ? "default" : "outline"} className={cn("group h-10 text-[14.5px] max-md:ml-auto", !scrolled && "border-white [--card:#ffffff] [--muted:#f1f2f5] [--foreground:#14161b] max-md:invisible max-md:opacity-0")}>
+        <Button asChild variant={scrolled ? "default" : "outline"} className={cn("group h-10 text-[14.5px] max-md:ml-auto", !scrolled && "border-white text-foreground [--card:#ffffff] [--muted:#f1f2f5] [--foreground:#14161b] max-md:invisible max-md:opacity-0")}>
           <Link href="/home">Open the app<ArrowRight className="transition-transform duration-200 group-hover:translate-x-0.5" strokeWidth={1.75} /></Link>
         </Button>
         <Sheet open={open} onOpenChange={setOpen}>
