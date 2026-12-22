@@ -4,7 +4,7 @@ A prototype of an API key request process for Kestrel, a fictional company. A re
 
 Built for the Oleria Product Intern assignment.
 
-<!-- LIVE_URL -->
+**Live:** https://keyset-snowy.vercel.app
 <!-- VIDEO -->
 
 | | |
