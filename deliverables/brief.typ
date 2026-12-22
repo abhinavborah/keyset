@@ -28,7 +28,7 @@
 }
 #let ai-line = [AI use: I used Claude for research, mock data, drafting and the prototype code; the decisions are mine.]
 // The AI line sits in the last page footer, under the page number row, so it is the last text in the file.
-#set page(paper: "a4", margin: (x: 1.8cm, top: 1.4cm, bottom: 2.1cm), footer-descent: 0.4cm,
+#set page(paper: "a4", margin: (x: 1.8cm, top: 1.3cm, bottom: 1.95cm), footer-descent: 0.4cm,
   footer: context [
     #set text(size: 7.5pt, fill: muted)
     #line(length: 100%, stroke: 0.5pt + hair)
@@ -40,46 +40,46 @@
     }
   ])
 #set text(size: 9.5pt, font: sans, weight: 420, lang: "en", fill: ink, features: ("tnum",))
-#set par(justify: false, leading: 0.52em, spacing: 0.55em)
+#set par(justify: false, leading: 0.62em, spacing: 0.68em)
 #show strong: set text(weight: 560)
 #show raw: set text(font: "Fragment Mono", size: 7.8pt)
 #show regex("\d+ of 32|\b\d+(\.\d+)?%|[RK]-\d{3}"): set text(weight: 560)
-#set list(spacing: 0.4em, marker: text(fill: muted)[•])
-#set enum(spacing: 0.35em)
-#set table(inset: (x: 4.5pt, y: 3.3pt), stroke: (x, y) => (bottom: 0.4pt + hair), align: top + left,
+#set list(spacing: 0.45em, marker: text(fill: muted)[•], body-indent: 0.55em)
+#set enum(spacing: 0.55em, body-indent: 0.7em, numbering: n => text(fill: blue, weight: 600)[#n.])
+#set table(inset: (x: 4.5pt, y: 3.8pt), stroke: (x, y) => (bottom: 0.4pt + hair), align: top + left,
   fill: (x, y) => if y == 0 { soft })
 #show table: set text(size: 9pt)
 #show table.cell.where(y: 0): set text(fill: muted, weight: 530)
 
 // Section: a pill label (number and name, the name the checker reads) and a one-line serif claim.
-#let section(n, name, claim) = block(above: 1em, below: 0.5em, sticky: true, {
+#let section(n, name, claim) = block(above: 1.5em, below: 0.85em, sticky: true, {
   box(fill: bluebg, radius: 99pt, inset: (x: 6pt, y: 2pt), text(size: 7.8pt, weight: 560, fill: blue)[#n #name])
-  v(0.3em)
+  v(0.2em)
   text(font: serif, size: 14.5pt, weight: 500, claim)
 })
-#let fig(n, label) = block(width: 100%, height: 62pt, inset: (x: 6pt, y: 5pt), stroke: 0.5pt + hair, radius: 5pt, {
-  text(font: serif, size: 18pt, weight: 500, fill: blue, n)
-  linebreak()
-  text(size: 8pt, fill: muted, label)
+#let fig(n, label) = block(width: 100%, height: 70pt, inset: (x: 5.5pt, y: 6pt), stroke: 0.5pt + hair, radius: 5pt, {
+  text(font: serif, size: 16.5pt, weight: 500, fill: blue, box(n))
+  v(0.35em)
+  par(leading: 0.62em, text(size: 8pt, fill: muted, label))
 })
 #let box-cell(t, hot: false) = block(width: 100%, height: 27pt, inset: (x: 5pt, y: 4pt), radius: 4pt,
   stroke: 0.5pt + (if hot { blue } else { hair }), fill: if hot { bluebg } else { white }, align(horizon, text(size: 8pt, t)))
-#let node(title, body) = block(width: 100%, inset: (x: 5pt, y: 4pt), stroke: 0.6pt + ink, radius: 4pt, {
+#let node(title, body) = block(width: 100%, height: 36pt, inset: (x: 5pt, y: 4pt), stroke: 0.6pt + ink, radius: 4pt, {
   text(weight: 600, size: 8.5pt, title)
   if body != [] { linebreak(); text(size: 8pt, fill: muted, body) }
 })
-#let side(title, body) = block(width: 100%, inset: (x: 5pt, y: 4pt), stroke: (dash: "dashed", paint: muted, thickness: 0.6pt), radius: 4pt, {
+#let side(title, body) = block(width: 100%, height: 36pt, inset: (x: 5pt, y: 4pt), stroke: (dash: "dashed", paint: muted, thickness: 0.6pt), radius: 4pt, {
   text(weight: 600, size: 8.5pt, title)
   if body != [] { linebreak(); text(size: 8pt, fill: muted, body) }
 })
 #let arr = align(center + horizon, polygon(fill: muted, (0pt, 0pt), (5pt, 3pt), (0pt, 6pt)))
-#let shot(path, w, cap) = block(breakable: false, width: w, {
-  block(clip: true, radius: 6pt, stroke: 0.6pt + hair, image(path, width: 100%))
+#let shot(path, w, cap) = block(breakable: false, {
+  block(clip: true, radius: 6pt, stroke: 0.6pt + hair, image(path, height: 112pt))
   v(0.1em)
   text(size: 7.8pt, fill: muted, cap)
 })
 // Metric card: large serif figure, text, then a quiet footnote under a rule.
-#let metric(name, big, target, fail) = block(width: 100%, height: 104pt, inset: (x: 7pt, y: 6pt), stroke: 0.5pt + hair, radius: 5pt, {
+#let metric(name, big, target, fail) = block(width: 100%, height: 90pt, inset: (x: 7pt, y: 6pt), stroke: 0.5pt + hair, radius: 5pt, {
   text(size: 8pt, fill: muted, weight: 530, name)
   linebreak()
   text(font: serif, size: 20pt, weight: 500, fill: blue, big)
@@ -97,25 +97,29 @@
   #v(-0.15em)
   #line(length: 100%, stroke: 0.6pt + hair)
   #v(0.2em)
-  #text(font: serif, size: 22pt, weight: 500)[Requesting API keys at Kestrel] \
-  #text(fill: muted)[Abhinav Borah, Product Intern assignment, Oleria] \
-  #text(fill: muted)[Prototype (Keyset): ]#text(fill: blue, weight: 530)[[link]]
+  #text(font: serif, size: 22pt, weight: 500)[Requesting API keys at Kestrel]
+  #v(0.5em)
+  #par(leading: 0.75em)[#text(fill: muted)[Abhinav Borah, Product Intern assignment, Oleria] \
+  #text(fill: muted)[Prototype (Keyset): ]#text(fill: blue, weight: 530)[[link]]]
 ]
 
-#section("1", "Users", [Admins decide.])
+#section("1", "Users", [Tool admins decide; everyone else needs speed or a record.])
 #show table.cell.where(y: 0): set text(fill: ink, weight: 420)
 #table(
-  columns: (2fr, 7fr),
+  columns: (1.9fr, 3.4fr, 4.4fr),
   fill: none,
-    [*Requesters*], [Ask, then own the key.],
-  [*Tool admins* (1 or 2)], [Decide Tier 2 and step one of Tier 3. Backup: security on duty.],
-  [*Security* (3 people)], [Step two of Tier 3, kept small. Review emergencies.],
-  [*Managers*], [Fallback owner, no vote: cannot judge scopes. Daniel Okafor, an Engineering Manager, decides as GitHub tool admin.],
-  [*IT*], [Run the bot and HR feed.],
+  table.header([Who], [Needs], [Part in the process]),
+  [*Requesters*], [A key fast, and a clear next step.], [Ask, then own the key.],
+  [*Tool admins* (1 or 2)], [To see in plain words what a key can do.], [Decide Tier 2 and step one of Tier 3. Backup: security on duty.],
+  [*Security* (3 people)], [To know each key's owner and reach.], [Step two of Tier 3, kept small. Review emergencies.],
+  [*Managers*], [Their reports' keys, and to take one over on a leaver.], [FYI and fallback owner; do not decide: cannot judge scopes. Daniel Okafor, an Engineering Manager, decides as GitHub tool admin.],
+  [*IT*], [Fewer access tickets.], [Run the Slack bot and the HR leaver feed.],
 )
 
 #show table.cell.where(y: 0): set text(fill: muted, weight: 530)
-#section("2", "Problem", [Owners are unknown.])
+#section("2", "Problem", [Nobody can say who owns a key, why it exists or what it reaches.])
+Approval is the cheap moment to capture that answer.
+#v(0.2em)
 #grid(columns: (1fr,) * 6, column-gutter: 4pt,
   fig("19 of 32", [no owner or purpose. About 356 of roughly 600]),
   fig("10 of 32", [made by leavers]),
@@ -125,21 +129,21 @@
   fig("5 days", [old IT process. Personal key: 2 minutes]),
 )
 
-#section("3", "Solution", [Rules tier, people decide.])
-#grid(columns: (1fr, 8pt, 1fr, 8pt, 1fr, 8pt, 1fr, 8pt, 1fr, 8pt, 1fr), row-gutter: 5pt,
-  node("Request", []), arr,
-  node("Tier", []), arr,
-  node("Decide", []), arr,
-  node("Key issued", []), arr,
-  node("Remind", [14, 1 days]), arr,
-  node("Renew or off", []),
-  side("Emergency", []), [], [], [], [], [], [], [], side("Existing keys", [Keep, turn off, not mine]), [], side("Leaver", [7 days]),
+#section("3", "Solution", [Rules set the tier; a named person decides within a time limit.])
+#grid(columns: (1fr, 8pt, 1fr, 8pt, 1fr, 8pt, 1fr, 8pt, 1fr, 8pt, 1fr), row-gutter: 7pt,
+  node("Request", [/newkey in Slack]), arr,
+  node("Tier", [Set by rules]), arr,
+  node("Decide", [By name, with a limit]), arr,
+  node("Key issued", [Expiry, request id]), arr,
+  node("Remind", [14 and 1 days before]), arr,
+  node("Renew or off", [One click]),
+  side("Emergency", [At once, 4 hours]), [], [], [], [], [], [], [], side("Existing keys", [Keep, off, not mine]), [], side("Leaver", [Fallback, 7 days]),
 )
 #v(0.4em)
-#grid(columns: (2.05fr, 1fr), column-gutter: 10pt, align: top,
+#align(center, grid(columns: (auto, auto), column-gutter: 14pt, align: top + left,
   shot("shots/form.png", 100%, [Form shows tier, decider, limit first.]),
-  shot("shots/decide.png", 100%, [Decider screen.]),
-)
+  shot("shots/decide.png", 100%, [Decider screen: Suggested next to As asked.]),
+))
 #v(0.2em)
 - *Form:* a matching key's owner extends it. Owner says no or misses the Tier 2 limit: the tool admin gets a new key. Secret never shared.
 - *Decide:* nobody decides their own request. Past the limit: second admin, then security on duty. The limit is per decider.
@@ -162,12 +166,12 @@
   columns: (3.9fr, 2.7fr, 6fr),
   table.header([Request], [Decider], [Outcome]),
   [R-001 Salesforce, read-only], [None], [Approved under 5 minutes. Shown unused key K-007.],
-  [R-002 GitHub `admin:org`, 6 repos], [Daniel Okafor, Aisha Khan], [Approved narrower: 6 repos, 14 days, no org admin.],
-  [R-003 Slack alerts to \#deploys], [Arjun Mehta, key owner], [Added to bot K-002. Duplicate K-004 is used, so never paused.],
+  [R-002 GitHub `admin:org`, 6 repos], [Daniel Okafor, Aisha Khan], [Approved narrower: admin on the 6 repos and repo creation in the main org, 14 days, no org admin.],
+  [R-003 Slack alerts to \#deploys], [Arjun Mehta, key owner], [Reuse: added to bot K-002, no new key. Duplicate K-004 is in use, so never paused; the tool admin gets it at 30 days.],
   [R-004 Stripe down, INC-2291], [None. Marcus Reid reviews], [Granted at once, 4 hours. Ownerless K-027 shown, not reused.],
 )]
 
-#section("4", "Priorities", [Own, then expire.])
+#section("4", "Priorities", [First stop new keys without owners, then clean up the old ones.])
 + *Request flow* with owner, purpose, scope, expiry. Stops about 40 keys a month.
 + *Emergency path.* A slow one drives bypass.
 + *Claim campaign* for the roughly 600 old keys. Leak came from one.
@@ -176,18 +180,17 @@
 
 *Left out:* tool-wide scanning (monthly audit-log check), personal token rules (v2), bulk approve, AI risk scoring.
 
-#section("5", "Success", [Three failure signals.])
+#section("5", "Success", [Three numbers; the bypass rate warns first.])
 #grid(columns: (1fr,) * 3, column-gutter: 6pt,
-  metric("Owner drill time", [15 min], [5 random keys monthly. Today 3 days (n = 1).], [Fails: longer.]),
-  metric("Time to decision", [4 h], [Tier 1: 5 minutes. Tier 2: 8 in 10 in 4 hours, 9 in 10 in 1 day. Tier 3: half in 1 day, 9 in 10 in 2.], [Fails: past the limit.]),
-  metric("Bypass rate", [under 5%], [Bot tokens with no approved request.], [Failure threshold: above 10% in a month, or rising two months running.]),
+  metric("Owner drill time", [15 min], [5 random keys monthly. Today 3 days (n = 1).], [Fails when a key takes longer than 15 minutes.]),
+  metric("Time to decision", [4 h], [Tier 1: 5 minutes. Tier 2: 8 in 10 in 4 hours, 9 in 10 in 1 day. Tier 3: half in 1 day, 9 in 10 in 2.], [Fails when a request is open past its limit.]),
+  metric("Bypass rate", [under 5%], [Bot tokens with no approved request.], [Failure threshold, the warning: above 10% in a month, or rising two months running.]),
 )
 #v(0.3em)
 *Guardrails:* 98% of expired unused keys stopped on time. 100% approvals over 20 decisions, or median under 10 seconds: re-check. Emergency grants under 5%, max 2 a month each.
 
-#section("6", "Assumptions and open questions", [Mock data.])
+#section("6", "Assumptions and open questions", [The numbers come from a mock sample.])
 - The 32-key sample is mock. About 600 is an estimate.
 - Personal tokens may miss audit logs, so bypass may undercount. Quarterly scan checks.
-- Tool admins own a per-tool catalog. Each tool gets a second admin.
-- An incident tool exists. Its links can be checked.
+- Tool admins own a per-tool catalog, and each tool gets a second admin. An incident tool exists, with links that can be checked.
 - Open: will engineers accept tool admins as deciders? Will targets hold after a quarter?
