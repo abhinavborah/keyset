@@ -13,6 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 TYP = ROOT / "deliverables" / "brief.typ"
 PDF = ROOT / "deliverables" / "brief.pdf"
+FONTS = ROOT / "deliverables" / "fonts"
 HEADINGS = ["Users", "Problem", "Solution", "Priorities", "Success", "Assumptions and open questions"]
 AI_LINE = "AI use: I used Claude for research, mock data, drafting and the prototype code; the decisions are mine."
 errors = []
@@ -33,7 +34,7 @@ def has(num, text):  # bounded: "2 of 32" must not match "12 of 32", "8%" not "1
 
 src = TYP.read_text(encoding="utf-8")
 tmp = Path(tempfile.mkdtemp()) / "brief.pdf"
-r = subprocess.run(["typst", "compile", str(TYP), str(tmp)], capture_output=True, text=True)
+r = subprocess.run(["typst", "compile", "--font-path", str(FONTS), str(TYP), str(tmp)], capture_output=True, text=True)
 check(r.returncode == 0, "typst compile failed: " + r.stderr.strip()[:300])
 
 pages, text = 0, ""
@@ -88,7 +89,7 @@ for bad in ("\u2014", "\u2013", "--"):
 if "--release" in sys.argv:
     check("[link]" not in ft, "placeholder [link] still present")
     out = Path(tempfile.mkdtemp())
-    subprocess.run(["typst", "compile", str(TYP), str(out / "p{n}.png"), "--ppi", "80"], capture_output=True)
+    subprocess.run(["typst", "compile", "--font-path", str(FONTS), str(TYP), str(out / "p{n}.png"), "--ppi", "80"], capture_output=True)
     print(f"Layout is not machine checked: look at the PNGs in {out}")
 
 if errors:
