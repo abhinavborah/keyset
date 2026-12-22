@@ -80,3 +80,19 @@ All pictures are WebP. Each painting has a small file for phones (`_sm`). Logos 
 - Filled buttons have one edge: no border colour and no inner light line (`bg-origin-border`, transparent border). Two edges on one curve look jagged at the corners. Controls use a 10 px radius.
 - Long lists (over about 10 items) always have a search field. Use `Picker` (`components/domain/picker.tsx`) in forms and `score` (`lib/search.ts`) to filter a page. It finds starts of words in any order, one small typo, and related words (billing finds Stripe).
 - Tour: `components/shell/tour.ts`, on driver.js (MIT). It starts on the first visit to Home, has Skip, Back and Escape, and opens again from the demo box. A target has a `data-tour` name; a step without a visible target is left out.
+
+## Addendum 2026-12-22: decisions of 22 Dec
+
+Earlier lines stay for history. Where they disagree, this addendum holds.
+
+- Theme: System, Light and Dark. The switch is in the sidebar (also the phone menu) and in the landing footer; System is the default. Class `dark` on html, set by an inline script in head before paint (`components/theme-script.ts`), so there is no flash of the wrong theme. Every token in `:root` has a `.dark` value in `app/globals.css`. This replaces "one light theme" and "No `dark:` styling": screens still use tokens only, and the `dark:` classes inside `components/ui` follow the class. Text 4.5:1, large figures 7:1 in both modes.
+- Hero: the same in both modes, with fixed tokens `--hero-on`, `--hero-marker`, `--hero-cream`. The key words "owner" and "end date" get a felt-tip marker stroke drawn once from left to right (`components/landing/hero-marks.css`), no box or border. Title in a warm cream. Other studied options are kept in the git tag `herohl-study`.
+- Page header (`PageHeader`, components/domain/page.tsx): one pattern. A page with a count shows one large figure, in ink, 56 to 80 px, with the whole after a slash in grey (19/32). Red only for a risk count. With a count of 0 the title says all is well and shows no figure. Lists without a count (Chat, Approvals) use the plain serif title.
+- Share line: under the Keys figure, one line in several colours splits the gap by kind (no owner, no purpose, both).
+- Long lists use pages (`components/domain/pager.tsx`): the bar is 48 px with a 12 px gap; a list measures its room and turns it into a page size; 6 rows on phones.
+- Sort headers (`components/domain/sort-head.tsx`): every sortable column shows a muted mark at rest and has three states, none, ascending, descending, with `aria-sort`. Column widths do not move when sorting.
+- Empty states: small muted crops of the paintings, about 104 px, one per state. The 3D icons in public/art are no longer used.
+- First viewer: Daniel Okafor, who decides as GitHub tool admin. Account cards show the decision role first ("Slack and GitHub tool admin").
+- Tour: "Show the tour" runs a short tour of the page you are on. Only Home starts one by itself on the first visit.
+- Scrollbar: an overlay thumb that shows only while scrolling, over the landing page and the app scrollers; no strip at rest.
+- Content width 1320 px on the landing page (header 1280); app page content up to 1240 px.

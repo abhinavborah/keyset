@@ -34,3 +34,7 @@ Key, request, tier, tool admin, owner, fallback owner, reuse, narrower grant, cl
 ## Addendum 2026-12-22: tool logos
 
 The user approved tool logos in the app (see docs/decisions/app_architecture.md). The line above, "No logos of real companies. Tool names appear as text", no longer holds for tool logos. The tool name is still written next to each logo.
+
+## Addendum 2026-12-22: theme
+
+The app and landing page now have System, Light and Dark modes (the user asked for it on 22 Dec 2026). The line "Light mode only" above no longer holds. The other limits in that line stay.
