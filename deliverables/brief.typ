@@ -132,6 +132,8 @@ Approval is the cheap moment to capture that answer.
   fig("3 days", [to trace the leak]),
   fig("5 days", [old IT process. Personal key: 2 minutes]),
 )
+#v(-0.15em)
+#text(size: 7.5pt, fill: muted)[First four: a mock sample of 32 keys I made up; 356 scales it to about 600, an estimate. Last two: from the assignment.]
 #v(0.4em)
 #let ba(lbl, hot, cells) = (align(horizon, text(size: 8pt, weight: 560, fill: if hot { blue } else { muted }, lbl)),) + cells.map(c => box-cell(c, hot: hot))
 #block(breakable: false, grid(columns: (52pt, 1fr, 1fr, 1fr, 1fr), column-gutter: 5pt, row-gutter: 4pt,
