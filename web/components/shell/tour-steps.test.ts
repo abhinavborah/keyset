@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import test from "node:test"
-import { MAX_STEPS, tourSteps } from "./tour-steps.ts"
+import { MAX_STEPS, tourIntro, tourSteps } from "./tour-steps.ts"
 
 const pages = ["/home", "/chat", "/approvals", "/keys", "/keys/record", "/claims"]
 
@@ -24,5 +24,13 @@ test("step text is short, plain and has no dash or emoji", () => {
       assert.ok(!/[\u2013\u2014]|--|\p{Extended_Pictographic}/u.test(all), `${p} ${s.at}: dash or emoji`)
       if (p !== "/home") assert.ok(s.text.split(/(?<=\.)\s/).length <= 2, `${p} ${s.at}: over two sentences`)
     }
+  }
+})
+
+test("every page with a tour has a short offer, plain and without dashes", () => {
+  assert.deepEqual(Object.keys(tourIntro).sort(), Object.keys(tourSteps).sort())
+  for (const [p, { text }] of Object.entries(tourIntro)) {
+    assert.ok(text.length <= 90, `${p}: offer too long`)
+    assert.ok(!/[\u2013\u2014]|--|\p{Extended_Pictographic}/u.test(text), `${p}: dash or emoji`)
   }
 })

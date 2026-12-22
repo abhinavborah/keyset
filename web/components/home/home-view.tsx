@@ -4,7 +4,7 @@ import { requestTitle } from "@/components/approvals/title"
 import { Plus } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { useEffect, useState } from "react"
+import { useState } from "react"
 
 import { TryCards } from "./try-cards"
 import { requestStatus, StatusBadge, TierBadge } from "@/components/domain/badges"
@@ -19,7 +19,6 @@ import { Button } from "@/components/ui/button"
 import { SortHead, SortStatus, type SortCol } from "@/components/domain/sort-head"
 import { Table, TableBody, TableCell, TableHeader, TableRow } from "@/components/ui/table"
 import { lastUsedText, tierRank } from "@/components/keys/model"
-import { startTour, tourSeen } from "@/components/shell/tour"
 import { cn } from "@/lib/utils"
 import { ago, emptyDraft, useStore, waitingOn } from "@/lib/store"
 import { nextSort, sortRows, type Cell, type SortState } from "@/lib/sort"
@@ -75,12 +74,6 @@ function headline(requests: number, claims: number): { lead?: string; title: str
 export function HomeView() {
   const { state, dispatch } = useStore()
   const router = useRouter()
-  useEffect(() => {
-    if (tourSeen()) return
-    let stop = () => {}
-    const wait = setTimeout(() => { stop = startTour() }, 700)
-    return () => { clearTimeout(wait); stop() }
-  }, [])
   const me = state.viewer
   const w = waitingOn(state, me)
   const mine = state.requests.filter((r) => r.requester === me)

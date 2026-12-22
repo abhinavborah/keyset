@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react"
 import { HandoffBar, HandoffProvider } from "./handoff-bar"
 import { AppSidebar } from "./app-sidebar"
 import { TopBar } from "./top-bar"
+import { TourInvite } from "./tour-invite"
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
 import { TooltipProvider } from "@/components/ui/tooltip"
 
@@ -87,7 +88,7 @@ function Panel({ children }: { children: React.ReactNode }) {
       className="min-h-0 min-w-0 overflow-hidden md:peer-data-[variant=inset]:rounded-panel md:peer-data-[variant=inset]:border md:peer-data-[variant=inset]:bg-card md:peer-data-[variant=inset]:shadow-[0_1px_2px_#1018280f,0_12px_32px_-12px_#2a3a5a2e] max-md:bg-card"
     >
       <TopBar />
-      <div id="content" className="flex min-h-0 flex-1 flex-col overflow-y-auto">{children}</div>
+      <div id="content" tabIndex={-1} className="flex min-h-0 flex-1 flex-col overflow-y-auto outline-none">{children}</div>
       <HandoffBar />
     </SidebarInset>
   )
@@ -105,6 +106,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <HandoffProvider>
           <AppSidebar />
           <Panel>{children}</Panel>
+          <TourInvite />
         </HandoffProvider>
       </SidebarProvider>
     </TooltipProvider>

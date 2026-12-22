@@ -2,7 +2,9 @@ import { driver, type DriveStep } from "driver.js"
 import "driver.js/dist/driver.css"
 import { MAX_STEPS, tourSteps } from "./tour-steps"
 
+// "keyset-tour" set means: offer no tours. "keyset-tours" lists the pages whose tour was already offered.
 const SEEN = "keyset-tour"
+const OFFERED = "keyset-tours"
 
 const find = (at: string) => [...document.querySelectorAll(`[data-tour="${at}"]`)].find((el) => el.getClientRects().length > 0)
 
@@ -32,7 +34,7 @@ function pointer(still: boolean) {
   }
 }
 
-/** Starts the tour of a page. `page` is the path key, for example "/keys". Returns a function that stops it. Only the Home tour is marked as seen. */
+/** Starts the tour of a page. `page` is the path key, for example "/keys". Returns a function that stops it. */
 export function startTour(page = "/home") {
   const list = tourSteps[page]
   if (!list) return () => {}
@@ -80,7 +82,6 @@ export function startTour(page = "/home") {
     onDestroyStarted: () => finish(),
   })
   function finish() {
-    if (home) localStorage.setItem(SEEN, "1")
     stop()
   }
   function stop() {
@@ -94,4 +95,16 @@ export function startTour(page = "/home") {
   return stop
 }
 
-export const tourSeen = () => localStorage.getItem(SEEN) !== null
+const offered = (): string[] => {
+  try { return JSON.parse(localStorage.getItem(OFFERED) ?? "[]") } catch { return [] }
+}
+/** True when this page's tour was offered once, or when tours are turned off. */
+export const tourOffered = (page: string) => {
+  try { return localStorage.getItem(SEEN) !== null || offered().includes(page) } catch { return true }
+}
+export const markOffered = (page: string) => {
+  try { localStorage.setItem(OFFERED, JSON.stringify([...new Set([...offered(), page])])) } catch {}
+}
+export const stopOffers = () => {
+  try { localStorage.setItem(SEEN, "1") } catch {}
+}

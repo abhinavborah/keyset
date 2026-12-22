@@ -52,3 +52,13 @@ export const tourSteps: Record<string, TourStep[]> = {
     { at: "claims-others", title: "Waiting on others", text: "Keys that wait on someone else. The eye shows the page as that person.", side: "top" },
   ],
 }
+
+/** The short offer shown the first time a page opens: the page name and what it is for. */
+export const tourIntro: Record<string, { name: string; text: string }> = {
+  "/home": { name: "Home", text: "Start here. Try a sample request, and see what waits on you." },
+  "/chat": { name: "Chat", text: "Ask Keybot for a key in plain words. It works out the risk and who decides." },
+  "/approvals": { name: "Approvals", text: "Requests that wait on your decision, on someone else, or are decided." },
+  "/keys": { name: "Keys", text: "Every key in the company, with its owner, purpose and end date." },
+  "/keys/record": { name: "the key record", text: "One key: what it can do, who approved it, and its history." },
+  "/claims": { name: "Claims", text: "Old keys that need an owner or a purpose before they are paused." },
+}
