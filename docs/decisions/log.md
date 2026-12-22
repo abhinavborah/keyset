@@ -6,6 +6,9 @@ tags: [log]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-20T21:34:07Z }
 ---
 
+## 2026-12-22
+* **Update**: [brand_and_look](brand_and_look.md) addendum 2026-12-22: hero highlighter, System/Light/Dark, first viewer, painting crops.
+
 ## 2026-12-21
 * **Update**: Added the chosen hero end and footer name to [brand and look](brand_and_look.md).
 * **Update**: Added an addendum to [v1 scope](v1_scope.md): reminders, renewal and handover are built in the prototype.

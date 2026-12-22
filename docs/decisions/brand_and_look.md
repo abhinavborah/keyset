@@ -35,3 +35,10 @@ Product rules stay as in [v1 scope](v1_scope.md), [decision roles](decision_role
 
 ## Addendum 2026-12-22: content width, chosen by the user
 - The landing page content is 1320 px wide (option B), up from 1200. The header bar before scrolling is 1280 px. The scrolled bar stays 1000 px. Options A 1200 and C 1440 were shown in a PDF; C was the agent proposal.
+
+## Addendum 2026-12-22: hero, theme and app look (user choices)
+
+- Hero key words: a highlighter (marker) stroke, not boxes; the hero text block was redone with it (study herohl, option 1 chosen by the agent under the user's grant; PDF in the swarm run folder).
+- System, Light and Dark modes, asked for by the user; System is the default.
+- First viewer Daniel Okafor; empty states use painting crops; the key record links to its claim.
+- Details are in web/DESIGN.md, addendum of the same date.
