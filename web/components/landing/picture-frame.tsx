@@ -151,7 +151,7 @@ function ListPane({ state, r }: { state: AppState; r: AccessRequest }) {
       </div>
       <p className="type-meta flex items-start gap-2.5 border-t px-5 py-4 pb-4 text-muted-foreground">
         <Undo2 aria-hidden size={15} strokeWidth={1.75} className="mt-0.5 shrink-0" />
-        <span>If nobody answers by the target, the request moves to the backup.</span>
+        <span>If nobody answers by the time limit, the request moves to the backup.</span>
       </p>
     </div>
   )
@@ -171,11 +171,12 @@ function Header({ state, r }: { state: AppState; r: AccessRequest }) {
       <div className="min-w-0 flex-1">
         <h2 className="type-section max-w-none leading-[1.05]">{requestTitle(r)}</h2>
         <p className="type-read mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-muted-foreground">
-          <span className="inline-flex items-center gap-1.5"><PersonAvatar name={r.requester} size={20} />{r.requester}, {r.team}</span>
-          <span aria-hidden>·</span>
-          <span className="type-id">{r.id}</span>
-          <span aria-hidden>·</span>
-          <span>asked <span className="type-id">{day === state.now.slice(0, 10) ? r.submittedAt.slice(11, 16) : day}</span></span>
+          <span className="inline-flex items-center gap-1.5"><PersonAvatar name={r.requester} size={20} />{r.requester}, {r.team}<span aria-hidden className="ml-2">·</span></span>
+          <span className="inline-flex items-center gap-x-2">
+            <span className="type-id">{r.id}</span>
+            <span aria-hidden>·</span>
+            <span>asked <span className="type-id">{day === state.now.slice(0, 10) ? r.submittedAt.slice(11, 16) : day}</span></span>
+          </span>
         </p>
       </div>
       <span className="shrink-0"><TierBadge tier={r.tier} /></span>
