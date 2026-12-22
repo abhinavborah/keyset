@@ -16,7 +16,8 @@
 #let serif = "Newsreader 16pt"
 #let tight(body) = text(features: ("tnum",), body)
 
-// Option 1, Panel: the app's panel look. Serif titles, hairline rules, pill chips with a dot.
+#let soft = rgb("#f4f5f8")
+#let bluebg = rgb("#eaeffd")
 #let chip(t) = {
   let c = tiers.at(t)
   box(fill: c.bg, radius: 99pt, clip: false, inset: (x: 5pt, y: 1.8pt), baseline: 1.6pt, {
@@ -25,151 +26,168 @@
     text(fill: c.fg, weight: 530, box(t))
   })
 }
-#set page(paper: "a4", margin: (x: 1.9cm, top: 1.5cm, bottom: 1.3cm))
+#let ai-line = [AI use: I used Claude for research, mock data, drafting and the prototype code; the decisions are mine.]
+// The AI line sits in the last page footer, under the page number row, so it is the last text in the file.
+#set page(paper: "a4", margin: (x: 1.8cm, top: 1.4cm, bottom: 2.1cm), footer-descent: 0.4cm,
+  footer: context [
+    #set text(size: 7.5pt, fill: muted)
+    #line(length: 100%, stroke: 0.5pt + hair)
+    #v(-0.3em)
+    Keyset, page #counter(page).display()
+    #if counter(page).get().first() == counter(page).final().first() {
+      v(0.15em)
+      text(size: 8.5pt, fill: ink, ai-line)
+    }
+  ])
 #set text(size: 9.5pt, font: sans, weight: 420, lang: "en", fill: ink, features: ("tnum",))
-#set par(justify: false, leading: 0.54em, spacing: 0.6em)
-#set heading(numbering: "1")
+#set par(justify: false, leading: 0.52em, spacing: 0.55em)
 #show strong: set text(weight: 560)
-#show heading.where(level: 1): it => block(above: 0.85em, below: 0.4em, sticky: true, {
-  text(font: serif, size: 14pt, weight: 500, fill: blue, counter(heading).display("1"))
-  h(0.55em)
-  text(font: serif, size: 14pt, weight: 500, fill: ink, it.body)
-})
 #show raw: set text(font: "Fragment Mono", size: 7.8pt)
 #show regex("\d+ of 32|\b\d+(\.\d+)?%|[RK]-\d{3}"): set text(weight: 560)
-#set list(spacing: 0.45em, marker: text(fill: muted)[•])
-#set enum(spacing: 0.4em)
-#set table(inset: (x: 4pt, y: 3.6pt), stroke: (x, y) => (bottom: if y == 0 { 0.7pt + ink } else { 0.4pt + hair }), align: top + left)
-#show table: set text(size: 8.2pt)
+#set list(spacing: 0.4em, marker: text(fill: muted)[•])
+#set enum(spacing: 0.35em)
+#set table(inset: (x: 4.5pt, y: 3.3pt), stroke: (x, y) => (bottom: 0.4pt + hair), align: top + left,
+  fill: (x, y) => if y == 0 { soft })
+#show table: set text(size: 9pt)
 #show table.cell.where(y: 0): set text(fill: muted, weight: 530)
-#block(below: 0.9em)[
+
+// Section: a pill label (number and name, the name the checker reads) and a one-line serif claim.
+#let section(n, name, claim) = block(above: 1em, below: 0.5em, sticky: true, {
+  box(fill: bluebg, radius: 99pt, inset: (x: 6pt, y: 2pt), text(size: 7.8pt, weight: 560, fill: blue)[#n #name])
+  v(0.3em)
+  text(font: serif, size: 14.5pt, weight: 500, claim)
+})
+#let fig(n, label) = block(width: 100%, height: 62pt, inset: (x: 6pt, y: 5pt), stroke: 0.5pt + hair, radius: 5pt, {
+  text(font: serif, size: 18pt, weight: 500, fill: blue, n)
+  linebreak()
+  text(size: 8pt, fill: muted, label)
+})
+#let box-cell(t, hot: false) = block(width: 100%, height: 27pt, inset: (x: 5pt, y: 4pt), radius: 4pt,
+  stroke: 0.5pt + (if hot { blue } else { hair }), fill: if hot { bluebg } else { white }, align(horizon, text(size: 8pt, t)))
+#let node(title, body) = block(width: 100%, inset: (x: 5pt, y: 4pt), stroke: 0.6pt + ink, radius: 4pt, {
+  text(weight: 600, size: 8.5pt, title)
+  if body != [] { linebreak(); text(size: 8pt, fill: muted, body) }
+})
+#let side(title, body) = block(width: 100%, inset: (x: 5pt, y: 4pt), stroke: (dash: "dashed", paint: muted, thickness: 0.6pt), radius: 4pt, {
+  text(weight: 600, size: 8.5pt, title)
+  if body != [] { linebreak(); text(size: 8pt, fill: muted, body) }
+})
+#let arr = align(center + horizon, polygon(fill: muted, (0pt, 0pt), (5pt, 3pt), (0pt, 6pt)))
+#let shot(path, w, cap) = block(breakable: false, width: w, {
+  block(clip: true, radius: 6pt, stroke: 0.6pt + hair, image(path, width: 100%))
+  v(0.1em)
+  text(size: 7.8pt, fill: muted, cap)
+})
+// Metric card: large serif figure, text, then a quiet footnote under a rule.
+#let metric(name, big, target, fail) = block(width: 100%, height: 104pt, inset: (x: 7pt, y: 6pt), stroke: 0.5pt + hair, radius: 5pt, {
+  text(size: 8pt, fill: muted, weight: 530, name)
+  linebreak()
+  text(font: serif, size: 20pt, weight: 500, fill: blue, big)
+  v(-0.2em)
+  text(size: 9pt, target)
+  v(1fr)
+  line(length: 100%, stroke: 0.4pt + hair)
+  v(0.1em)
+  text(size: 7.8pt, fill: muted, fail)
+})
+
+#block(below: 0.6em)[
   #grid(columns: (auto, 1fr), column-gutter: 5pt, align: horizon,
     mark(15pt), text(font: "Gambarino", size: 14pt, tracking: -0.2pt)[Keyset])
   #v(-0.15em)
   #line(length: 100%, stroke: 0.6pt + hair)
   #v(0.2em)
   #text(font: serif, size: 22pt, weight: 500)[Requesting API keys at Kestrel] \
-  #text(fill: muted)[Abhinav Borah, Product Intern assignment, Oleria, 23 December 2026] \
+  #text(fill: muted)[Abhinav Borah, Product Intern assignment, Oleria] \
   #text(fill: muted)[Prototype (Keyset): ]#text(fill: blue, weight: 530)[[link]]
 ]
 
-
-#let fig(n, label) = block(width: 100%, inset: (x: 6pt, y: 5pt), stroke: 0.5pt + hair, radius: 3pt, {
-  text(font: serif, size: 17pt, weight: 500, fill: blue, n)
-  linebreak()
-  text(size: 8pt, fill: muted, label)
-})
-#let node(title, body) = block(width: 100%, inset: (x: 5pt, y: 4pt), stroke: 0.6pt + ink, radius: 3pt, {
-  text(weight: 600, size: 8.5pt, title)
-  linebreak()
-  text(size: 8pt, fill: muted, body)
-})
-#let side(title, body) = block(width: 100%, inset: (x: 5pt, y: 4pt), stroke: (dash: "dashed", paint: muted, thickness: 0.6pt), radius: 3pt, {
-  text(weight: 600, size: 8.5pt, title)
-  linebreak()
-  text(size: 8pt, fill: muted, body)
-})
-#let arr = align(center + horizon, polygon(fill: muted, (0pt, 0pt), (5pt, 3pt), (0pt, 6pt)))
-#let metric(name, target, fail) = block(width: 100%, height: 92pt, inset: (x: 6pt, y: 5pt), stroke: 0.5pt + hair, radius: 3pt, {
-  text(font: serif, size: 11pt, weight: 500, name)
-  linebreak()
-  text(size: 8.5pt)[*Target:* #target]
-  linebreak()
-  text(size: 8.5pt)[#fail]
-})
-
-= Users
-
+#section("1", "Users", [Admins decide.])
+#show table.cell.where(y: 0): set text(fill: ink, weight: 420)
 #table(
-  columns: (1.5fr, 3fr, 3.6fr),
-  table.header([*Who*], [*Needs*], [*Part in the process*]),
-  [*Requesters*], [A key fast, and a clear next step.], [Ask, then own the key.],
-  [*Tool admins* (1 or 2 per tool)], [To see in plain words what a key can do.], [Decide Tier 2 and step one of Tier 3. Backup: security on duty.],
-  [*Security* (3 people)], [To know each key's owner and reach.], [Second step of Tier 3. Review emergencies.],
-  [*Managers*], [Their reports' keys, and to take one over on a leaver.], [FYI and default fallback owner. Do not decide: cannot judge scopes. Daniel Okafor, an Engineering Manager, decides as GitHub tool admin.],
-  [*IT*], [Fewer access tickets.], [Run the Slack bot and the HR leaver feed.],
+  columns: (2fr, 7fr),
+  fill: none,
+    [*Requesters*], [Ask, then own the key.],
+  [*Tool admins* (1 or 2)], [Decide Tier 2 and step one of Tier 3. Backup: security on duty.],
+  [*Security* (3 people)], [Step two of Tier 3, kept small. Review emergencies.],
+  [*Managers*], [Fallback owner, no vote: cannot judge scopes. Daniel Okafor, an Engineering Manager, decides as GitHub tool admin.],
+  [*IT*], [Run the bot and HR feed.],
 )
 
-= Problem
-
-Nobody can say, for a key, who owns it, why it exists or what it reaches. Approval is the cheap moment to capture that.
-
-#v(0.2em)
+#show table.cell.where(y: 0): set text(fill: muted, weight: 530)
+#section("2", "Problem", [Owners are unknown.])
 #grid(columns: (1fr,) * 6, column-gutter: 4pt,
-  fig("19 of 32", [no owner or purpose. About 356 of the roughly 600 (estimate)]),
-  fig("10 of 32", [made by someone who left]),
-  fig("6 of 32", [unused over 180 days]),
+  fig("19 of 32", [no owner or purpose. About 356 of roughly 600]),
+  fig("10 of 32", [made by leavers]),
+  fig("6 of 32", [unused 180 days]),
   fig("3 of 32", [depended on, no owner. K-027 runs Stripe]),
-  fig("3 days", [to trace the leaked key]),
-  fig("5 days", [old IT process. A personal key takes 2 minutes]),
+  fig("3 days", [to trace the leak]),
+  fig("5 days", [old IT process. Personal key: 2 minutes]),
 )
 
-= Solution
-
+#section("3", "Solution", [Rules tier, people decide.])
 #grid(columns: (1fr, 8pt, 1fr, 8pt, 1fr, 8pt, 1fr, 8pt, 1fr, 8pt, 1fr), row-gutter: 5pt,
-  node("Request", [/newkey in Slack]), arr,
-  node("Tier", [Set by rules, not the requester]), arr,
-  node("Decide", [By name, with a limit]), arr,
-  node("Key issued", [Expiry, request id]), arr,
-  node("Remind", [14 days and 1 day before]), arr,
-  node("Renew or off", [One click, shows last use]),
-  side("Emergency", [Granted at once, 4 hours]), [], [], [], [], [], [], [], side("Existing keys", [Keep, turn off, not mine]), [], side("Leaver", [Fallback owner has 7 days]),
+  node("Request", []), arr,
+  node("Tier", []), arr,
+  node("Decide", []), arr,
+  node("Key issued", []), arr,
+  node("Remind", [14, 1 days]), arr,
+  node("Renew or off", []),
+  side("Emergency", []), [], [], [], [], [], [], [], side("Existing keys", [Keep, turn off, not mine]), [], side("Leaver", [7 days]),
 )
-
-#v(0.3em)
-- *Form:* tool, plain actions, target, purpose, duration, owner and fallback (prefilled). "Production is down" asks for an incident link. A matching key shows its owner, who extends it, so no new key is made. If the owner says no or misses the Tier 2 limit, the tool admin gets it as a new key. The secret is never shared.
-- *Outcome:* a Slack DM tracks status. A decline gives the reason and the next step. Keys are app or machine-account keys, never personal, so they outlive the requester.
-- *Decide:* tool admins create keys today with no review and know what a scope reaches. No one decides their own request. Past the limit it goes to the second admin, then security on duty. The limit is per decider. The form shows tier, decider and limit first.
-- *Renew:* unused 90 days needs a reason. A key used in the last 7 days is never stopped silently: 7-day grace, then the tool admin.
-- *Existing keys:* unclaimed after 30 days, paused 14, then off. A key used in the last 7 days or with a dependency is never paused ownerless. It goes to the tool admin and security.
-- *Load:* of 40 requests a month, 8 auto-approve, 32 go to tool admins, 15 also to security (about 5 each). Tier 3 stays small because security is 3 people. A Tier 2 type approved as asked 10 times in a row can auto-approve.
-- *Designed, not built:* HR and Slack connections, pre-approved list, bypass count, approvers who leave. The prototype counts working hours as clock hours.
+#v(0.4em)
+#grid(columns: (2.05fr, 1fr), column-gutter: 10pt, align: top,
+  shot("shots/form.png", 100%, [Form shows tier, decider, limit first.]),
+  shot("shots/decide.png", 100%, [Decider screen.]),
+)
+#v(0.2em)
+- *Form:* a matching key's owner extends it. Owner says no or misses the Tier 2 limit: the tool admin gets a new key. Secret never shared.
+- *Decide:* nobody decides their own request. Past the limit: second admin, then security on duty. The limit is per decider.
+- *Outcome:* a Slack DM tracks status. A decline gives reason and next step. Keys are app or machine-account keys, never personal.
+- *Renew:* unused 90 days needs a reason. A key used in the last 7 days is never stopped silently (7-day grace).
+- *Existing keys:* unclaimed after 30 days: paused 14, then off, never if used or depended on. Leaver: fallback owner in 7 days.
+- *Load:* 40 requests a month: 8 auto, 32 to tool admins, 15 also to security (about 5 each). 10 in a row approved as asked pre-approves a Tier 2 type.
+- *Designed, not built:* HR and Slack links, pre-approved list, bypass count, approvers who leave. Prototype counts working hours as clock hours.
 
 #table(
-  columns: (1.95fr, 3.85fr, 2.5fr, 1.6fr, 1.1fr),
-  table.header([*Tier*], [*Rule*], [*Decider*], [*Limit*], [*Key life*]),
-  [#chip("1")], [Read-only, no sensitive data, not org-wide], [Auto, logged], [5 minutes], [90 days],
-  [#chip("2")], [Other write, or read of sensitive data], [Tool admin], [4 working hours], [90 days],
-  [#chip("3")], [Admin or key-creating scope, org-wide, or write to sensitive data], [Tool admin, then security], [1 working day], [30 days],
-  [#chip("Emergency")], [Open incident, link given. Write at most; admin needs the on-call tool admin in 15 minutes], [Self-serve. Security reviews next day], [Instant], [4 hours],
+  columns: (1.75fr, 3.6fr, 2.5fr, 2fr, 1.2fr),
+  table.header([Tier], [Rule], [Decider], [Limit], [Key life]),
+  [#chip("1")], [Read-only, not sensitive, not org-wide], [Auto], [5 minutes], [90 days],
+  [#chip("2")], [Other write, or sensitive read], [Tool admin], [4 working hours], [90 days],
+  [#chip("3")], [Admin, key-creating, org-wide, or sensitive write], [Tool admin, then security], [1 working day], [30 days],
+  [#chip("Emergency")], [Open incident, link given. Admin: on-call admin in 15 minutes], [Self-serve. Reviewed next day], [Instant], [4 hours],
 )
-
+#v(0.3em)
 #block(breakable: false)[#table(
-  columns: (2.6fr, 1.9fr, 2.4fr, 6.3fr),
-  table.header([*Request*], [*Tier*], [*Decider*], [*Outcome*]),
-  [R-001 read-only Salesforce dashboard], [#chip("1")], [None], [Approved in under 5 minutes. Shown own unused key K-007.],
-  [R-002 GitHub `admin:org` to move 6 repos], [#chip("3")], [Daniel Okafor, then Aisha Khan], [Approved narrower: admin on the 6 repos and repo creation in the main org, 14 days, no org admin.],
-  [R-003 Slack deploy alerts to \#deploys], [#chip("2")], [Arjun Mehta, key owner], [Reuse: added to bot K-002, no new key. K-004, a duplicate, is in use so never paused. The tool admin gets it at 30 days.],
-  [R-004 Stripe webhook down, INC-2291], [#chip("Emergency")], [None. Marcus Reid reviews next day.], [Granted at once, `webhook_endpoints:write`, 4 hours. Ownerless K-027 is shown, not reused. The review gives it an owner.],
+  columns: (3.9fr, 2.7fr, 6fr),
+  table.header([Request], [Decider], [Outcome]),
+  [R-001 Salesforce, read-only], [None], [Approved under 5 minutes. Shown unused key K-007.],
+  [R-002 GitHub `admin:org`, 6 repos], [Daniel Okafor, Aisha Khan], [Approved narrower: 6 repos, 14 days, no org admin.],
+  [R-003 Slack alerts to \#deploys], [Arjun Mehta, key owner], [Added to bot K-002. Duplicate K-004 is used, so never paused.],
+  [R-004 Stripe down, INC-2291], [None. Marcus Reid reviews], [Granted at once, 4 hours. Ownerless K-027 shown, not reused.],
 )]
 
-= Priorities
-
-+ *Request flow* with owner, purpose, scope, expiry. Stops growth of about 40 keys a month.
+#section("4", "Priorities", [Own, then expire.])
++ *Request flow* with owner, purpose, scope, expiry. Stops about 40 keys a month.
 + *Emergency path.* A slow one drives bypass.
-+ *Claim campaign* for the roughly 600 old keys. The leak came from one.
-+ *Expiry with renewal.* Keys do not live forever.
-+ *Leaver handover.* Ownership follows people out.
++ *Claim campaign* for the roughly 600 old keys. Leak came from one.
++ *Expiry with renewal.* Keys end.
++ *Leaver handover.* Ownership follows people.
 
-*Left out:* tool-wide scanning (monthly audit-log check instead), personal token rules (v2), bulk approve (rubber-stamping), AI risk scoring (rules suffice).
+*Left out:* tool-wide scanning (monthly audit-log check), personal token rules (v2), bulk approve, AI risk scoring.
 
-= Success
-
-#grid(columns: (1fr,) * 3, column-gutter: 5pt,
-  metric("Owner drill time", [under 15 minutes per key, timed monthly on 5 random keys. Today 3 days (n = 1).], [*Fails when* a key takes longer.]),
-  metric("Time to decision", [Tier 1 under 5 minutes. Tier 2: 8 in 10 within 4 hours, 9 in 10 within 1 day. Tier 3: half within 1 day, 9 in 10 within 2.], [*Fails when* a request is open past its time.]),
-  metric("Bypass rate", [under 5% by end of quarter one. Share of bot tokens made with no approved request.], [*Failure threshold:* above 10% in any month, or rising two months running. The process is too slow or too hard.]),
+#section("5", "Success", [Three failure signals.])
+#grid(columns: (1fr,) * 3, column-gutter: 6pt,
+  metric("Owner drill time", [15 min], [5 random keys monthly. Today 3 days (n = 1).], [Fails: longer.]),
+  metric("Time to decision", [4 h], [Tier 1: 5 minutes. Tier 2: 8 in 10 in 4 hours, 9 in 10 in 1 day. Tier 3: half in 1 day, 9 in 10 in 2.], [Fails: past the limit.]),
+  metric("Bypass rate", [under 5%], [Bot tokens with no approved request.], [Failure threshold: above 10% in a month, or rising two months running.]),
 )
 #v(0.3em)
-*Guardrails:* expired unused keys stopped on time, 98% or more. Rubber-stamp signal (100% approvals over 20 decisions, or a median under 10 seconds) triggers a re-check. Emergency grants under 5%, none over 2 a month per person.
+*Guardrails:* 98% of expired unused keys stopped on time. 100% approvals over 20 decisions, or median under 10 seconds: re-check. Emergency grants under 5%, max 2 a month each.
 
-= Assumptions and open questions
-
-- The 32-key sample is mock. Scaling to about 600 is an estimate, not a measurement.
-- Personal tokens may miss audit logs, so the bypass rate may undercount. A quarterly scan checks it.
-- Tool admins own a per-tool catalog. Every tool gets a second admin at rollout.
+#section("6", "Assumptions and open questions", [Mock data.])
+- The 32-key sample is mock. About 600 is an estimate.
+- Personal tokens may miss audit logs, so bypass may undercount. Quarterly scan checks.
+- Tool admins own a per-tool catalog. Each tool gets a second admin.
 - An incident tool exists. Its links can be checked.
-- Open: will engineers accept tool admins as deciders? Will my targets hold after a quarter of data?
-
-#v(0.2em)
-AI use: I used Claude for research, mock data, drafting and the prototype code; the decisions are mine.
+- Open: will engineers accept tool admins as deciders? Will targets hold after a quarter?
