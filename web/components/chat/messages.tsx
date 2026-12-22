@@ -7,7 +7,7 @@ import { atText, DECIDING, dueAt, reasonsFor } from "@/components/approvals/help
 import { shownGrant } from "@/components/approvals/title"
 import { ConfirmWide } from "./confirm-wide"
 import { allowed, clockOf, isOpen } from "./rules"
-import { StatusBadge, TierBadge } from "@/components/domain/badges"
+import { RiskMark, StatusBadge, TierBadge } from "@/components/domain/badges"
 import { CheckList } from "@/components/domain/check-list"
 import { KeyIdentity } from "@/components/domain/key-identity"
 import { KeyRef, PersonName } from "@/components/domain/people"
@@ -71,7 +71,7 @@ const useRequest = (m: Message) => {
   return state.requests.find((r) => r.id === m.requestId)
 }
 
-const canOf = (g: Grant) => g.can.map((c) => (c.risk ? <span key={c.text}>{c.text} <span className="type-meta text-t3">({c.risk})</span></span> : c.text))
+const canOf = (g: Grant) => g.can.map((c) => (c.risk ? <span key={c.text}>{c.text} <RiskMark risk={c.risk} /></span> : c.text))
 const grantList = (g: Grant) => <CheckList can={canOf(g)} cannot={g.cannot ? [g.cannot] : []} />
 
 const Fallback = ({ m }: { m: Message }) => <Msg m={m} text={m.text} />

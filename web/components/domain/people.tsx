@@ -17,7 +17,7 @@ export function PersonName({ name, empty = "No one", emptyAlert, avatar, size = 
       {avatar && <PersonAvatar name={name} size={size} />}
       <span className="truncate">{name}</span>
       {you && name === state.viewer && <span className="type-regular text-muted-foreground">(you)</span>}
-      {showLeft && people.some((p) => p.name === name) && !isHere(state, name) && <span className="type-regular text-muted-foreground">left</span>}
+      {showLeft && people.some((p) => p.name === name) && !isHere(state, name) && <span className="type-regular text-muted-foreground">(left)</span>}
     </span>
   )
 }

@@ -87,7 +87,7 @@ export function seedState(): AppState {
     text: `${keyIds.length} ${keyIds.length === 1 ? "key needs" : "keys need"} an owner: ${keyIds.join(", ")}. Keep, turn off, or say it is not yours.`,
     keyIds,
   }))
-  return { now: START, viewer: "Lucas Ferreira", requests: [], keys, messages, left: [], draft: null }
+  return { now: START, viewer: "Daniel Okafor", requests: [], keys, messages, left: [], draft: null }
 }
 
 /** Which hat a person wears, for the switcher and page access. */
@@ -143,7 +143,7 @@ export function ago(state: AppState, iso: string): string {
 }
 
 /** Version of the saved state. Raise it when the shape of AppState changes, so an old save is dropped. */
-export const STATE_VERSION = 5
+export const STATE_VERSION = 6
 export const saveState = (state: AppState): string => JSON.stringify({ version: STATE_VERSION, state })
 /** The saved state, or null when it is missing, broken or from another version. */
 export function loadState(raw: string | null): AppState | null {
