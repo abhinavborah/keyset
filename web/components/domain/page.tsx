@@ -52,7 +52,7 @@ export function SectionHeading({ children, className }: { children: React.ReactN
 
 /** The scrolling body of a page inside the panel, with the page padding. */
 export function PageBody({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <div className={cn("enter min-h-0 flex-1 overflow-y-auto px-5 pt-6 pb-6 md:px-[34px] md:pt-[26px]", className)}><div className="max-w-[1240px]">{children}</div></div>
+  return <div className={cn("enter min-h-0 flex-1 overflow-y-auto px-5 pt-6 pb-6 md:px-[34px] md:pt-[26px]", className)}><div className="mx-auto max-w-[1440px]">{children}</div></div>
 }
 
 /**
