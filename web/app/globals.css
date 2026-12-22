@@ -2,8 +2,8 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-/* The app has one light theme. Without this line, dark: classes follow the system setting of the visitor. */
-@custom-variant dark (&:is(.dark *));
+/* Three modes: System, Light, Dark. theme-script.ts puts the class "dark" on <html> before first paint. dark: classes follow that class, not the system. */
+@custom-variant dark (&:is(.dark, .dark *));
 
 @theme inline {
   --font-heading: var(--font-sans);
@@ -40,6 +40,8 @@
   --color-foreground: var(--foreground);
   --color-background: var(--background);
   /* Risk and status families: each has a pale fill, a strong text colour and a dot. */
+  --color-danger: var(--danger);
+  --color-hover: var(--hover);
   --color-btn: var(--btn);
   --color-btn-hi: var(--btn-hi);
   --color-approve: var(--approve);
@@ -97,7 +99,8 @@
   --secondary: #f7f8fa;
   --secondary-foreground: #14161b;
   --muted: #f1f2f5;
-  --muted-foreground: #5a5f6b;
+  /* 7:1 on white, so a large grey number also passes. */
+  --muted-foreground: #535866;
   --accent: #f1f2f5;
   --accent-foreground: #14161b;
   --destructive: #b3261e;
@@ -114,6 +117,10 @@
   --sidebar-ring: #3257e0;
   /* Muted text on the dusk gradient: 4.5:1 at the darkest blue corner, which --muted-foreground misses. */
   --sidebar-muted: #444956;
+  /* The hero is the same in both modes, so its colours are fixed values that .dark does not change. */
+  --hero-on: #ffffff;
+  --hero-marker: #8a5300;
+  --hero-cream: #fdf1d8;
   --paper: #f7f8fa;
   --selected: #eef2fe;
 
@@ -129,14 +136,16 @@
   --wait: #8a5300;
   --wait-bar: #d9a441;
   --wait-bg: #fdf1d8;
-  --ok: #12704a;
+  --ok: #0f6641;
   --ok-bg: #e3f5eb;
-  --bad: #b3261e;
+  /* 7:1 on white, for the large figure on Keys. */
+  --bad: #a5201a;
   --bad-bg: #fdeae8;
   --yes: #178a5b;
   --no: #c5483d;
   --noowner: #b3261e;
-  --risk: #b3261e;
+  /* 7:1 on white: the big count on Keys is set in it. */
+  --risk: #a5201a;
 
   --radius: 8px;
   --r-chip: 5px;
@@ -169,6 +178,82 @@
   --btn-hi: #3a4358;
   --approve: #11734a;
   --approve-hi: #158054;
+  --danger: #b3261e;
+  /* Hover wash on the framed sidebar, and the light that lies over tinted notices and pills. */
+  --hover: #ffffff8c;
+  --wash-a: #ffffffb3;
+  --sheen-k: 1;
+  /* The frame sky: dusk blue to warm light. */
+  --dusk-1: #cfdcec; --dusk-2: #f8dcc0; --dusk-3: #e2e9f2; --dusk-4: #efedf1; --dusk-5: #f7ebdf;
+  --sh-pop: #10182b66;
+}
+
+/* Dark mode. Graphite with the same hues: green approves, red declines, blue marks what is current.
+   Text is at least 4.5:1 and titles 7:1 on every surface below (numbers in status/theme/theme_modes.pdf). The paintings are not filtered. */
+.dark {
+  --background: #0f1115;
+  --foreground: #eceef3;
+  --card: #161920;
+  --card-foreground: #eceef3;
+  --popover: #1b1e27;
+  --popover-foreground: #eceef3;
+  --primary: #86a2ff;
+  --primary-foreground: #0b1020;
+  --secondary: #161920;
+  --secondary-foreground: #eceef3;
+  --muted: #1d212a;
+  --muted-foreground: #a3aab8;
+  --accent: #1d212a;
+  --accent-foreground: #eceef3;
+  --destructive: #f2958c;
+  --border: #2a2f3a;
+  --input: #3a4150;
+  --ring: #9db3ff;
+  --sidebar: #0c0e12;
+  --sidebar-foreground: #eceef3;
+  --sidebar-primary: #86a2ff;
+  --sidebar-primary-foreground: #0b1020;
+  --sidebar-accent: #1d212a;
+  --sidebar-accent-foreground: #eceef3;
+  --sidebar-border: #23272f;
+  --sidebar-muted: #a3aab8;
+  --sidebar-ring: #9db3ff;
+  --paper: #12151a;
+  --selected: #18223f;
+
+  --t1: #6fd3a0;
+  --t1-bg: #12271d;
+  --t2: #e8b45f;
+  --t2-bg: #2a2113;
+  --t3: #f2958c;
+  --t3-bg: #2d1717;
+  --em: #ffffff;
+  --em-bg: #c93a31;
+  --wait: #e8b45f;
+  --wait-bar: #c8922f;
+  --wait-bg: #2a2113;
+  --ok: #6fd3a0;
+  --ok-bg: #12271d;
+  --bad: #f2958c;
+  --bad-bg: #2d1717;
+  --yes: #3fbf8a;
+  --no: #c8463c;
+  --noowner: #f2958c;
+  --risk: #e0675c;
+
+  --sh-card: 0 1px 2px #00000066, 0 1px 3px #00000040;
+  --sh-control: 0 1px 2px #00000066;
+  --sh-primary: 0 1px 2px #00000080, 0 3px 8px -3px #00000099;
+  --btn: #2f3a56;
+  --btn-hi: #4a5776;
+  --approve: #11734a;
+  --approve-hi: #158054;
+  --danger: #b8352c;
+  --hover: #ffffff14;
+  --wash-a: #ffffff0d;
+  --sheen-k: 0.22;
+  --dusk-1: #1b2a44; --dusk-2: #3a2a22; --dusk-3: #11141a; --dusk-4: #14161b; --dusk-5: #1a1613;
+  --sh-pop: #000000b3;
 }
 
 @layer base {
@@ -179,6 +264,7 @@
     @apply font-sans;
     color-scheme: light;
   }
+  html.dark { color-scheme: dark; }
   /* Option B: the landing page draws its own overlay thumb (smooth-scroll.tsx), so the native bar takes no room. */
   html.overlay-scroll { scrollbar-width: none; }
   /* The app: the inner scrollers get an overlay thumb from app-shell.tsx. */
@@ -217,7 +303,7 @@
 /* The look of the frame around the work: dusk blue to warm light, the sky of the seaport painting, with paper grain. */
 @utility dusk {
   background-color: var(--sidebar);
-  background-image: url("/grain.webp"), radial-gradient(90% 60% at 0% 0%, #cfdcec 0%, #cfdcec00 70%), radial-gradient(80% 55% at 0% 100%, #f8dcc0 0%, #f8dcc000 72%), linear-gradient(165deg, #e2e9f2 0%, #efedf1 48%, #f7ebdf 100%);
+  background-image: url("/grain.webp"), radial-gradient(90% 60% at 0% 0%, var(--dusk-1) 0%, transparent 70%), radial-gradient(80% 55% at 0% 100%, var(--dusk-2) 0%, transparent 72%), linear-gradient(165deg, var(--dusk-3) 0%, var(--dusk-4) 48%, var(--dusk-5) 100%);
   background-size: 128px, auto, auto, auto;
 }
 /* Fine grain over a picture. */
@@ -234,9 +320,9 @@
   color: #ffffff;
 }
 /* Light from the left across a coloured notice. */
-@utility wash { background-image: url("/grain.webp"), linear-gradient(100deg, #ffffffb3 0%, #ffffff00 65%); background-size: 128px, auto; }
+@utility wash { background-image: url("/grain.webp"), linear-gradient(100deg, var(--wash-a) 0%, transparent 65%); background-size: 128px, auto; }
 /* Light from above on a tinted pill or avatar. */
-@utility sheen { background-image: linear-gradient(180deg, color-mix(in srgb, #ffffff var(--sheen, 60%), transparent) 0%, #ffffff00 85%); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 11%, transparent); }
+@utility sheen { background-image: linear-gradient(180deg, color-mix(in srgb, #ffffff calc(var(--sheen, 60%) * var(--sheen-k)), transparent) 0%, #ffffff00 85%); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 11%, transparent); }
 
 @utility type-title { font-family: var(--font-display); font-optical-sizing: auto; font-size: var(--size-title); font-weight: var(--weight-title); letter-spacing: -0.022em; line-height: 1.12; text-wrap: balance; max-width: 19em; @media (max-width: 639px) { font-size: var(--size-title-phone); } }
 @utility type-section { font-family: var(--font-display); font-optical-sizing: auto; font-size: var(--size-section); font-weight: var(--weight-section); letter-spacing: -0.014em; line-height: 1.25; }
@@ -292,14 +378,14 @@
 @utility sink { @supports (animation-timeline: scroll()) { @media (prefers-reduced-motion: no-preference) { animation: sink linear both; animation-timeline: scroll(root); animation-range: 0px 800px; } } }
 
 /* The tour: driver.js parts in the look of the app. Outside a layer, because driver.css is too. */
-.driver-popover.tour { max-width: 320px; min-width: 288px; padding: 18px; border-radius: 14px; color: var(--foreground); background: var(--card); font-family: var(--font-sans); box-shadow: 0 0 0 1px #1018280f, 0 18px 44px -12px #10182b66; }
+.driver-popover.tour { max-width: 320px; min-width: 288px; padding: 18px; border-radius: 14px; color: var(--foreground); background: var(--card); font-family: var(--font-sans); box-shadow: 0 0 0 1px var(--border), 0 18px 44px -12px var(--sh-pop); }
 .driver-popover.tour .driver-popover-title { font: 500 20px/1.25 var(--font-serif); letter-spacing: -0.01em; }
 .driver-popover.tour .driver-popover-description { font-size: 14.5px; line-height: 1.5; color: var(--muted-foreground); }
 .driver-popover.tour .driver-popover-footer { margin-top: 16px; }
 .driver-popover.tour .driver-popover-progress-text { font-size: 13px; color: var(--muted-foreground); }
 .driver-popover.tour :is(.driver-popover-footer-btn, .tour-skip) { all: unset; box-sizing: border-box; cursor: pointer; display: inline-grid; place-items: center; height: 34px; padding: 0 12px; border-radius: 8px; font-size: 14px; font-weight: 530; color: var(--muted-foreground); }
 .driver-popover.tour :is(.driver-popover-footer-btn, .tour-skip):hover { background: var(--muted); color: var(--foreground); }
-.driver-popover.tour .driver-popover-next-btn, .driver-popover.tour .driver-popover-next-btn:hover { margin-left: 4px; color: #fff; background: linear-gradient(180deg, #363d50, #171a24); }
+.driver-popover.tour .driver-popover-next-btn, .driver-popover.tour .driver-popover-next-btn:hover { margin-left: 4px; color: #fff; background: linear-gradient(180deg, var(--btn-hi), var(--btn)); }
 .driver-popover.tour button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .driver-popover.tour .driver-popover-btn-disabled { display: none; }
 @media (max-width: 767px) { .driver-popover.tour :is(.driver-popover-footer-btn, .tour-skip) { height: 44px; } }

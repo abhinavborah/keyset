@@ -49,7 +49,7 @@ export function SiteHeader() {
   return (
     <header className="enter fixed inset-x-0 top-0 z-40 px-3 pt-3 sm:px-5">
       <div inert={atEnd} className={cn("transition-[translate,opacity] duration-300 ease-(--ease) motion-reduce:transition-none", atEnd && "-translate-y-24 opacity-0")}>
-      <div className={cn("mx-auto flex h-14 items-center rounded-[14px] border transition-[max-width,padding,background-color,border-color,box-shadow,color] duration-400 ease-(--ease) motion-reduce:transition-none", scrolled ? "max-w-[1000px] border-border bg-white pr-2 pl-4 text-foreground shadow-[0_10px_30px_-12px_#1a26444d] backdrop-blur-xl backdrop-saturate-150" : "max-w-[1280px] border-transparent px-2 text-white sm:px-3")}>
+      <div className={cn("mx-auto flex h-14 items-center rounded-[14px] border transition-[max-width,padding,background-color,border-color,box-shadow,color] duration-400 ease-(--ease) motion-reduce:transition-none", scrolled ? "max-w-[1000px] border-border bg-card pr-2 pl-4 text-foreground shadow-[0_10px_30px_-12px_#1a26444d] backdrop-blur-xl backdrop-saturate-150" : "max-w-[1280px] border-transparent px-2 text-white sm:px-3")}>
         <a href="#top" className="flex min-h-11 items-center gap-2.5 rounded-control type-wordmark text-[25px] leading-none whitespace-nowrap">
           <BrandMark className="size-[29px]" />
           {BRAND}
@@ -91,12 +91,12 @@ export function SiteHeader() {
             ))}
           </Menu.List>
         </Menu.Root>
-        <Button asChild variant={scrolled ? "default" : "outline"} className={cn("group h-10 text-[14.5px] max-md:ml-auto", !scrolled && "border-white text-foreground max-md:invisible max-md:opacity-0")}>
+        <Button asChild variant={scrolled ? "default" : "outline"} className={cn("group h-10 text-[14.5px] max-md:ml-auto", !scrolled && "border-white text-foreground [--card:#ffffff] [--muted:#f1f2f5] [--foreground:#14161b] max-md:invisible max-md:opacity-0")}>
           <Link href="/home">Open the app<ArrowRight className="transition-transform duration-200 group-hover:translate-x-0.5" strokeWidth={1.75} /></Link>
         </Button>
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild>
-            <button type="button" aria-label="Menu" className={cn("ml-2 grid size-11 shrink-0 place-items-center rounded-control border transition-colors duration-200 md:hidden", scrolled ? "border-border bg-white text-foreground active:bg-muted" : "border-white/70 bg-[#0f1a3066] text-white backdrop-blur-sm active:bg-[#0f1a3099]")}>
+            <button type="button" aria-label="Menu" className={cn("ml-2 grid size-11 shrink-0 place-items-center rounded-control border transition-colors duration-200 md:hidden", scrolled ? "border-border bg-card text-foreground active:bg-muted" : "border-white/70 bg-[#0f1a3066] text-white backdrop-blur-sm active:bg-[#0f1a3099]")}>
               <MenuIcon aria-hidden className="size-5" strokeWidth={1.75} />
             </button>
           </SheetTrigger>
