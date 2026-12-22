@@ -24,8 +24,8 @@ export function GapSummary({ keys }: { keys: KeyRecord[] }) {
   const noPurpose = (k: KeyRecord) => !k.purpose.trim()
   const groups = [
     { id: "both", n: keys.filter((k) => noOwner(k) && noPurpose(k)).length, label: "lack both", said: "lack both", color: PALETTE.both },
-    { id: "owner", n: keys.filter((k) => noOwner(k) && !noPurpose(k)).length, label: "only no owner", said: "have only no owner", color: PALETTE.ownerOnly },
-    { id: "purpose", n: keys.filter((k) => !noOwner(k) && noPurpose(k)).length, label: "only no purpose", said: "have only no purpose", color: PALETTE.purposeOnly },
+    { id: "owner", n: keys.filter((k) => noOwner(k) && !noPurpose(k)).length, label: "no owner only", said: "have no owner only", color: PALETTE.ownerOnly },
+    { id: "purpose", n: keys.filter((k) => !noOwner(k) && noPurpose(k)).length, label: "no purpose only", said: "have no purpose only", color: PALETTE.purposeOnly },
     { id: "complete", n: keys.filter((k) => !noOwner(k) && !noPurpose(k)).length, label: "complete", said: "are complete", color: PALETTE.complete },
   ].filter((g) => g.n > 0)
 
