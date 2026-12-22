@@ -105,6 +105,7 @@ const arts = {
   mailbox: ["lorrain_seaport_sm", "30% 60%", 1.8],
   stamp: ["friedrich_wanderer_sm", "50% 35%", 1.6],
   hourglass: ["turner_temeraire_sm", "35% 60%", 2],
+  handover: ["perugino_keys_sm", "47% 75%", 2.4],
   vault: ["perugino_keys_sm", "20% 40%", 2],
   padlock: ["friedrich_wanderer_sm", "50% 80%", 1.8],
 } as const satisfies Record<string, readonly [string, string, number]>

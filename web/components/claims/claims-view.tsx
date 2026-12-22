@@ -158,7 +158,7 @@ function Claims() {
           {pg.pages > 1 && <Pager {...pg} total={total} onPage={pg.go} noun="Claims" topRef={gridRef} className="mt-3" />}
         </div>
       ) : (
-        <EmptyState art="hourglass" title="Nothing waits on you" description="Keys that ask you to keep, turn off or hand back show up here." />
+        <EmptyState art="handover" title="Nothing waits on you" description="Keys that ask you to keep, turn off or hand back show up here." />
       )}
       <section data-tour="claims-others" className="mt-9" aria-labelledby="others-h">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">

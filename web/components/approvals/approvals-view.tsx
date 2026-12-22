@@ -151,6 +151,6 @@ export function ApprovalsView() {
   ) : null
 
   // Nothing to open: no empty detail pane, the list empty state takes the whole panel.
-  if (!detail) return <div className="mx-auto flex min-h-0 w-full max-w-[520px] flex-1 flex-col">{list}</div>
+  if (!detail) return <div className="flex min-h-0 w-full max-w-[560px] flex-1 flex-col md:px-3.5">{list}</div>
   return <SplitPage list={list} detail={detail} showDetail={!!id} listWidth={320} onBack={() => router.push("/approvals")} />
 }
