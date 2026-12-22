@@ -99,6 +99,13 @@ export function rolesOf(person: string): { toolAdminOf: string[]; security: bool
   }
 }
 
+/** The role that decides, first. Tool admins decide, so the job title would mislead. */
+export function roleLabel(person: string): string {
+  const t = rolesOf(person).toolAdminOf
+  if (!t.length) return personByName(person)?.role ?? ""
+  return `${t.length > 1 ? `${t.slice(0, -1).join(", ")} and ${t[t.length - 1]}` : t[0]} tool admin`
+}
+
 const WAITING = ["with_tool_admin", "with_security", "with_key_owner", "with_oncall_admin"]
 /** Requests, emergency reviews and claims waiting on this person. */
 export function waitingOn(state: AppState, person: string): { requests: AccessRequest[]; reviews: AccessRequest[]; claims: KeyRecord[] } {
@@ -115,7 +122,7 @@ export const messagesFor = (state: AppState, to: string): Message[] => state.mes
 /** Decline choices that fit this request, each with the next step the requester sees. */
 export function declineReasons(state: AppState, request: AccessRequest): { reason: string; nextStep: string }[] {
   const out: { reason: string; nextStep: string }[] = []
-  if (request.narrower) out.push({ reason: "Asks for more than the purpose needs", nextStep: "Edit the request to ask for less, for example the narrower scope Keybot suggested, then send it again." })
+  if (request.narrower) out.push({ reason: "Asks for more than the purpose needs", nextStep: "Edit the request to ask for less, for example only the repos or channels you need, then send it again." })
   const dup = state.keys.find((k) => k.id === request.duplicateOf[0])
   if (dup) out.push({ reason: "A key already does this", nextStep: `Ask the owner of ${dup.id}${dup.owner ? ` (${dup.owner})` : ""} to add your service. No new key is needed.` })
   out.push({ reason: "Missing detail on target or purpose", nextStep: "Edit the target and purpose, then send the request again." })

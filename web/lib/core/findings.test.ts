@@ -315,3 +315,9 @@ test("F6: an issued key name is cut at a word boundary", () => {
   assert.equal(name.includes("pipeli-"), false)
   assert.ok(name.replace("-R-001", "").split("-").every((w) => ["salesforce", "revenue", "dashboard", "pipeline", "jira"].includes(w)))
 })
+
+test("roleLabel: a tool admin shows the decision role first, others keep the job title", async () => {
+  const { roleLabel } = await import("./state.ts")
+  assert.equal(roleLabel("Daniel Okafor"), "Slack and GitHub tool admin")
+  assert.equal(roleLabel("Nikhil Bhatt"), "Sales Analyst")
+})

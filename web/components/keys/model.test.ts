@@ -42,3 +42,12 @@ test("gapCount: fresh data is 19 of 32; a turned off key leaves both numbers", a
   assert.equal(g2.gaps, 18)
   assert.equal(g2.live.length, 31)
 })
+
+test("quick chips count live keys only; Ended counts the rest", () => {
+  const s = seedState()
+  const off = s.keys.find((k) => !k.owner)!
+  const s2 = { ...s, keys: s.keys.map((k) => (k === off ? { ...k, status: "off" as const } : k)) }
+  const n = (id: string, st = s2) => st.keys.filter((k) => QUICK.find((f) => f.id === id)!.test(st, k)).length
+  assert.equal(n("noowner"), s.keys.filter((k) => !k.owner).length - 1)
+  assert.equal(n("ended"), 1)
+})

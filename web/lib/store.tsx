@@ -8,7 +8,7 @@ export { canDo } from "./core/reducer.ts"
 export { canRenew, isHere, needsRenewalReason, nextKeyDate, renewalDays } from "./core/lifecycle.ts"
 export { durationsFor } from "./core/rules.ts"
 export { verbPhrase } from "./core/catalog.ts"
-export { ago, catalog, declineReasons, emptyDraft, messagesFor, people, presets, rolesOf, tools, waitingOn } from "./core/state.ts"
+export { ago, catalog, declineReasons, emptyDraft, messagesFor, people, presets, roleLabel, rolesOf, tools, waitingOn } from "./core/state.ts"
 export { scopeText } from "./core/catalog.ts"
 export { preview as previewRequest } from "./core/rules.ts"
 
