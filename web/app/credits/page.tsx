@@ -11,7 +11,7 @@ const paintings = [
   ["Caspar David Friedrich", "Wanderer above the Sea of Fog, about 1818", "Kunsthalle, Hamburg"],
 ]
 
-/** The licence of the small illustrations asks for a credit. It lives here, away from the landing page. */
+/** Picture and type credits. They live here, away from the landing page. */
 export default function Credits() {
   return (
     <main className="mx-auto min-h-svh max-w-[720px] px-6 py-14">
@@ -23,8 +23,8 @@ export default function Credits() {
           <li key={who} className="grid gap-x-6 py-3.5 sm:grid-cols-[1fr_auto]"><span><span className="type-label">{who}</span>, {what}</span><span className="text-muted-foreground">{where}</span></li>
         ))}
       </ul>
-      <h2 className="type-label mt-9 text-[15px]">Small illustrations in the app</h2>
-      <p className="mt-2 text-muted-foreground"><a href="https://www.thiings.co" className="text-primary underline-offset-4 hover:underline">thiings.co</a></p>
+      <h2 className="type-label mt-9 text-[15px]">Typefaces</h2>
+      <p className="mt-2 text-muted-foreground">Switzer and Gambarino by Indian Type Foundry, from Fontshare. Newsreader and Fragment Mono under the SIL Open Font License.</p>
     </main>
   )
 }
