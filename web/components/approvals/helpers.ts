@@ -29,10 +29,10 @@ export function spanMin(m: number): string {
   return `${Math.floor(a / 1440)} d`
 }
 
-/** Short label for a list row: "8 h left", or "Over target by 2 h". */
+/** Short label for a list row: "8 h left", or "Over the time limit by 2 h". */
 export function leftLabel(now: string, r: AccessRequest): string {
   const m = minutesTo(now, dueAt(r))
-  return m >= 0 ? `${spanMin(m)} left` : `Over target by ${spanMin(m)}`
+  return m >= 0 ? `${spanMin(m)} left` : `Over the time limit by ${spanMin(m)}`
 }
 
 /** A time on the mock clock in words: "today at 13:00", "tomorrow at 09:00", "Tue at 09:00". */
