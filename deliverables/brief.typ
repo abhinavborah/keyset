@@ -128,7 +128,7 @@ Approval is the cheap moment to capture that answer.
   fig("19 of 32", [no owner or purpose. About 356 of roughly 600]),
   fig("10 of 32", [made by leavers]),
   fig("6 of 32", [unused 180 days]),
-  fig("3 of 32", [depended on, no owner. K-027 runs Stripe]),
+  fig("3 of 32", [depended on, no owner. One runs Stripe payments]),
   fig("3 days", [to trace the leak]),
   fig("5 days", [old IT process. Personal key: 2 minutes]),
 )
@@ -138,7 +138,7 @@ Approval is the cheap moment to capture that answer.
 #let ba(lbl, hot, cells) = (align(horizon, text(size: 8pt, weight: 560, fill: if hot { blue } else { muted }, lbl)),) + cells.map(c => box-cell(c, hot: hot))
 #block(breakable: false, grid(columns: (52pt, 1fr, 1fr, 1fr, 1fr), column-gutter: 5pt, row-gutter: 4pt,
   ..ba("Today", false, ([Ticket to IT, about 5 days], [Or a personal key in 2 minutes], [No owner, purpose or end date], [Leak traced in 3 days])),
-  ..ba("With Keyset", true, ([/newkey in Slack, decider named], [Tier 1 key in 5 minutes], [Owner, purpose, expiry on every key], [Owner drill in 15 minutes])),
+  ..ba("With Keyset", true, ([/newkey in Slack, decider named], [Tier 1 key in 5 minutes], [Owner, purpose, expiry on every key], [Any key's owner found in 15 minutes])),
 ))
 #v(0.2em)
 
@@ -155,17 +155,17 @@ Approval is the cheap moment to capture that answer.
 #v(0.4em)
 #align(center, grid(columns: (auto, auto), column-gutter: 14pt, align: top + left,
   shot("shots/form_next.png", 140pt, [Requester sees tier and deciders first.]),
-  shot("shots/decide_cards.png", 140pt, [Decider (R-002): the narrower grant is suggested next to the one asked for.]),
+  shot("shots/decide_cards.png", 140pt, [Decider: a narrower grant is suggested next to the GitHub org admin asked for.]),
 ))
 #v(0.3em)
 #v(0.2em)
 - *Form:* a matching key's owner extends it. Owner says no or misses the Tier 2 limit: tool admin gets a new key. Secret never shared.
 - *Decide:* nobody decides their own request. Past the limit: second admin, then security on duty. Limit is per decider.
-- *Outcome:* Slack DM tracks status. Declines give reason and next step. Keys belong to apps or machine accounts, not people.
-- *Renew:* unused 90 days needs a reason. A key used in the last 7 days is never stopped silently (7-day grace).
-- *Existing keys:* unclaimed at 30 days: paused 14, then off, never if used or depended on. Leaver: fallback owner in 7 days.
+- *Outcome:* Slack DM tracks status. Declines give reason and next step. Keys belong to apps, not people.
+- *Renew:* unused 90 days needs a reason. A key used in the last 7 days is never stopped silently.
+- *Existing keys:* unclaimed at 30 days: paused 14, then off, unless used or relied on. Leaver: fallback owner, 7 days.
 - *Load:* 40 requests a month: 8 auto, 32 to tool admins, 15 also to security (about 5 each). 10 in a row approved as asked pre-approves a Tier 2 type.
-- *Designed, not built:* HR and Slack links, pre-approved list, bypass count, approvers who leave. Prototype counts working hours as clock hours.
+- *Designed, not built:* HR and Slack links, pre-approved list, bypass count, leaving approvers, working hours.
 
 #table(
   columns: (1.75fr, 3.6fr, 2.5fr, 2fr, 1.2fr),
@@ -177,18 +177,19 @@ Approval is the cheap moment to capture that answer.
 )
 #v(0.3em)
 #block(breakable: false)[#table(
-  columns: (3.4fr, 2.8fr, 6.6fr),
+  columns: (3.3fr, 3.5fr, 6fr),
   table.header([Request], [Decider], [Outcome]),
-  [R-001 Salesforce, read-only], [None], [Approved under 5 minutes. Shown unused key K-007.],
-  [R-002 GitHub `admin:org`], [Daniel Okafor, Aisha Khan], [Approved narrower: admin on the 6 repos and repo creation in the main org, 14 days, no org admin.],
-  [R-003 Slack alerts to \#deploys], [Arjun Mehta, key owner], [Reused bot K-002, no new key. Duplicate K-004 in use: never paused; tool admin gets it at 30 days.],
-  [R-004 Stripe down, INC-2291], [None. Marcus Reid reviews], [At once, 4 hours. Ownerless K-027 shown, not reused.],
+  [R-001 Salesforce, read-only], [None], [Under 5 minutes. Shown unused key K-007, same job.],
+  [R-002 GitHub org admin], [Daniel Okafor (tool admin), Aisha Khan (security)], [Approved narrower: admin on the 6 repos and repo creation, 14 days, no org admin.],
+  [R-003 Slack alerts to \#deploys], [Arjun Mehta, key owner], [Reused bot key K-002. Duplicate K-004 is in use: never paused; tool admin told at 30 days.],
+  [R-004 Stripe down (incident INC-2291)], [None. Marcus Reid (security) reviews], [At once, 4 hours. Shown the ownerless Stripe key K-027, not reused.],
 )]
+#text(size: 7.5pt, fill: muted)[R-001 to R-004: the four sample requests. K-: keys in the mock sample.]
 
 #section("4", "Priorities", [First stop new keys without owners, then clean up the old ones.])
 + *Request flow* with owner, purpose, scope, expiry. Stops about 40 keys a month.
 + *Emergency path.* A slow one drives bypass.
-+ *Claim campaign* for the roughly 600 old keys. Leak came from one.
++ *Claim campaign:* likely owners keep or turn off the roughly 600 old keys. Leak came from one.
 + *Expiry with renewal.* Keys end.
 + *Leaver handover.* Ownership follows people.
 
@@ -204,7 +205,7 @@ Approval is the cheap moment to capture that answer.
 *Guardrails:* 98% of expired unused keys stopped on time. 100% approvals over 20 decisions, or median under 10 seconds: re-check. Emergency grants under 5%, max 2 a month each.
 
 #section("6", "Assumptions and open questions", [The numbers come from a mock sample.])
-- The 32-key sample is mock; about 600 is an estimate.
+- The 32-key sample is mock (see 2); about 600 is an estimate.
 - Personal tokens may miss audit logs, so bypass may undercount. Quarterly scan checks.
 - Tool admins own per-tool catalogs, with a second admin each. Incident links can be checked.
 - Open: will engineers accept tool admins as deciders? Will targets hold after a quarter?
